@@ -1,0 +1,45 @@
+{
+  "example_only": true,
+  "scope": {
+    "mode": "full",
+    "source": "https://example.com/course/",
+    "source_snapshot": "record the actual revision or capture time",
+    "include_archived": false,
+    "target_parent": "resolve the user-selected Notion page at runtime",
+    "sharing": "preserve existing access unless separately authorized"
+  },
+  "lessons": [
+    {
+      "id": "lesson-001",
+      "order": 1,
+      "source_url": "https://example.com/course/lesson-001/",
+      "source_sha256": null,
+      "source_access": "not_collected",
+      "target_page_id": null,
+      "draft_sha256": null,
+      "state": "discovered",
+      "units": [
+        {
+          "id": "u-001",
+          "kind": "prose",
+          "source_location": "section or source offset",
+          "note_locations": [],
+          "reviewed": false,
+          "readback_evidence": null
+        }
+      ],
+      "personal_content_snapshot": null,
+      "write_attempt": null,
+      "checks": {
+        "coverage": "UNTESTED",
+        "saved_content": "UNTESTED",
+        "interleaved_order": "UNTESTED",
+        "assets_and_tables": "UNTESTED",
+        "personal_content_preserved": "UNTESTED",
+        "visual_usability": "UNTESTED",
+        "practice": "UNTESTED"
+      },
+      "unresolved": []
+    }
+  ]
+}
