@@ -1,0 +1,42 @@
+{
+  "exercise": "按资产编号查询合成的无线接入点清单。所有位置和编号均为虚构。",
+  "instructions": [
+    "人工或聊天演练时，先用 tool.inputSchema 核对每条 arguments，再从 access_points 查找编号，将推得的结果与 expected 对照。记录为「已演练，服务待测」。",
+    "实测时向客户端提供同一组 arguments，记录工具返回的实际内容或拒绝原因。将返回的 JSON 与 expected.result 逐项核对。expected.rejected 表示非法参数应在校验或工具调用时产生错误。仅对有实际运行记录且符合预期的用例标为「通过」。"
+  ],
+  "tool": {
+    "name": "get_access_point",
+    "description": "按区分大小写的资产编号查询单台 AP 的登记位置，仅供读取。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "pattern": "^AP-[0-9]{3}$"
+        }
+      },
+      "required": ["asset_id"]
+    }
+  },
+  "access_points": [
+    {"asset_id": "AP-001", "floor": 2, "location": "东区会议室"},
+    {"asset_id": "AP-002", "floor": 3, "location": "西区走廊"}
+  ],
+  "cases": [
+    {
+      "id": "found",
+      "arguments": {"asset_id": "AP-001"},
+      "expected": {"result": {"access_point": {"asset_id": "AP-001", "floor": 2, "location": "东区会议室"}}}
+    },
+    {
+      "id": "not_found",
+      "arguments": {"asset_id": "AP-999"},
+      "expected": {"result": {"error": "not_found"}}
+    },
+    {
+      "id": "invalid_input",
+      "arguments": {"asset_id": "ap-001"},
+      "expected": {"rejected": true}
+    }
+  ]
+}

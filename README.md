@@ -56,6 +56,7 @@
 | 技能 | 什么时候用，能得到什么 |
 | --- | --- |
 | [skill-creator](skills/skill-creator/README.md) | 编写或改进 Agent Skill，用触发样例和相同任务比较基线与改版的交付效果。 |
+| [mcp-builder](skills/mcp-builder/README.md) | 将 API 或本地数据设计成 MCP 工具，用样本核对输入输出，并通过客户端实际调用 Python 或 TypeScript 服务。 |
 
 ## 安装与调用
 
@@ -65,6 +66,7 @@
 
 - **找资料并学懂一个主题。** 用 `tavily-search` 找到原始论文或官方教程。要综合多份研究时，用 `tavily-research` 整理证据和分歧。确定要读哪篇后，把原文交给 `study-notion-skill`，生成带例题或自测题的学习笔记。
 - **把项目记录交付给客户。** 用 `pdf` 从设备规格书提取带页码的参数，用 `xlsx` 汇总数量和预算，再把已核对的数字交给 `docx` 写进方案，或交给 `pptx` 做成汇报。
+- **把设备清单接入 Agent。** 用 `mcp-builder` 设计按资产编号查询 AP 安装位置的只读工具，再对照样例检查找到记录、查无记录和编号填错三种结果。[合成清单与验收用例](skills/mcp-builder/examples/ap-inventory.json)
 
 ## 仓库维护
 
@@ -87,4 +89,8 @@ python scripts/package_skills.py --output-dir dist
 
 仓库存放可复用的说明、模板和合成样本。项目图纸、私人页面、凭据、受限第三方原件和运行产物留在各自的资料目录。
 
-由 [Cece](https://github.com/cecewu3) 维护，[OpenAI Codex](https://github.com/codex) 协助整理、编写和验证。
+## 维护与贡献
+
+**Cece** 是仓库维护者，确定收录方向和发布安排。[维护者主页](https://github.com/cecewu3)
+
+**OpenAI Codex** 是本仓库的主要 AI 贡献者，参与技能改编、中文使用指南编写、跨平台打包和自动化测试。各技能的原作者、上游版本和许可列在来源索引中。[Codex 主页](https://github.com/codex) · [技能来源索引](SOURCES.md)

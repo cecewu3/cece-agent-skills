@@ -11,6 +11,7 @@
 | [humanizer](skills/humanizer/UPSTREAM.md) | [Siqi Chen（blader）](https://github.com/blader/humanizer) | 改编英文 Humanizer v4.0.0。 |
 | [humanizer-zh](skills/humanizer-zh/UPSTREAM.md) | [歸藏（op7418）](https://github.com/op7418/Humanizer-zh) | 改编中文版，其上游参考英文 Humanizer v3.0.0。 |
 | [internal-comms](skills/internal-comms/UPSTREAM.md) | [Anthropic][anthropic] | 改编团队沟通工作流和四类模板。 |
+| [mcp-builder](skills/mcp-builder/UPSTREAM.md) | [Anthropic][anthropic] | 改编 MCP 服务设计与验收指南，加入合成 AP 清单、只读示例服务和离线用例。 |
 | [pdf](skills/pdf/UPSTREAM.md) | [Anthropic][anthropic] | 改编 PDF 处理与表单工作流。 |
 | [pptx](skills/pptx/UPSTREAM.md) | [Anthropic][anthropic] | 改编演示文稿工作流和幻灯片文本读取脚本。 |
 | [skill-creator](skills/skill-creator/UPSTREAM.md) | [Anthropic][anthropic] | 改编技能编写、校验与评估方法。 |
