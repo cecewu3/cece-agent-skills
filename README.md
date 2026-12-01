@@ -19,7 +19,8 @@
 | [Claude Code](https://code.claude.com/docs/en/skills#skill-locations) | `~/.claude/skills/` | `.claude/skills/` |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `~/.gemini/skills/` | `.gemini/skills/` |
 | [VS Code（GitHub Copilot）](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations) | `~/.copilot/skills/` | `.github/skills/` |
-| [Cursor / Grok Build 图形界面](https://docs.grok.com/build/agents-window/skills) | `~/.cursor/skills/` | `.cursor/skills/` |
+| [Grok Build 桌面端（原 Cursor）](https://docs.grok.com/build/agents-window/skills) | `~/.cursor/skills/` | `.cursor/skills/` |
+| [Grok Build TUI](https://docs.grok.com/build/agents-window/skills#where-each-surface-looks-for-skills) | `~/.grok/skills/` | `.grok/skills/` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `~/.config/opencode/skills/` | `.opencode/skills/` |
 | [OpenClaw](https://docs.openclaw.ai/tools/skills) | `~/.openclaw/skills/`（默认配置） | `<workspace>/skills/` |
 | [Pi](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md#add-it-to-pi) | `~/.agents/skills/` | `.agents/skills/` |
@@ -30,23 +31,23 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 
 实际执行取决于客户端可用的工具和权限。学习资料写入需要有目标页面权限的 Notion 连接器。无线网规的在线步骤需要浏览器和有权限的华为 WLAN Planner 账号，本地审图和导出按步骤使用相应工具。
 
-### Codex 一行安装
+### 使用 GitHub CLI 安装
 
-适用于 macOS 和 Linux 的 Bash 或 Zsh。需要 Python 3、带内置 `skill-installer` 的 Codex，以及能读取仓库的 `gh` 登录会话。下面两条命令分别固定到已审阅的版本。
+如果你的 `gh` 版本提供 [`gh skill install`](https://cli.github.com/manual/gh_skill_install)，可以在目标 Git 项目中用同一个命令安装到不同客户端。私有仓库需要先用有访问权限的账号登录 `gh`。以下两个示例固定到已审阅的版本。
 
 **学习笔记 · [当前修订](https://github.com/cecewu3/cece-agent-skills/tree/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d/study-notion-skill)**
 
 ```sh
-GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo cecewu3/cece-agent-skills --ref a1e2fe9b2eea014612a3d6d2c12093363dcbb85d --path study-notion-skill --method download
+gh skill install cecewu3/cece-agent-skills study-notion-skill/SKILL.md --agent codex --scope project --pin a1e2fe9b2eea014612a3d6d2c12093363dcbb85d
 ```
 
 **无线网规 · [v12](https://github.com/cecewu3/cece-agent-skills/tree/huawei-wlan-planner-v12/huawei-wlan-planner)**
 
 ```sh
-GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo cecewu3/cece-agent-skills --ref huawei-wlan-planner-v12 --path huawei-wlan-planner --method download
+gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent claude-code --scope project --pin huawei-wlan-planner-v12
 ```
 
-安装后重新打开 Codex 会话。同名 Skill 已存在时，安装器会退出并保留本地目录。更新前先对比版本、备份个人修改。
+按需替换 `--agent`，例如 `gemini-cli`、`github-copilot`、`opencode` 或 `pi`。运行 `gh skill install --help` 可查看当前版本支持的客户端。要安装到个人目录，将 `--scope project` 改为 `--scope user`。安装后按客户端提示刷新技能列表或重新打开会话。
 
 ## 调用示例
 
