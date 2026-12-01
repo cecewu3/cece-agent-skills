@@ -4,12 +4,22 @@
 
 ## 选择 Skill
 
-| Skill | 适合什么时候用 | 主要交付 | 安装版本 |
+| Skill | 适合什么时候用 | 主要交付 | 历史固定版本 |
 | --- | --- | --- | --- |
 | [Notion 学习笔记](study-notion-skill/SKILL.md) · `study-notion-skill` | 把网页、课程、书籍或文档整理成可持续学习的笔记，或修订已有学习库 | 逐节整理知识、示例、图表和习题，保留学习记录，并在写入 Notion 后读回核查。 | [`a1e2fe9`](https://github.com/cecewu3/cece-agent-skills/tree/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d/study-notion-skill) |
 | [华为 WLAN 网规](huawei-wlan-planner/SKILL.md) · `huawei-wlan-planner` | 收到客户 DWG 要先审图，或需要按办公、学校、酒店等场景规划 Wi‑Fi | 提取墙线和尺寸，生成截图确认单与 CAD 底图，按期别和频段布放 AP、查看热力图和仿真点、核对导出报告。 | [`huawei-wlan-planner-v12`](https://github.com/cecewu3/cece-agent-skills/tree/huawei-wlan-planner-v12/huawei-wlan-planner) |
 
 ## 安装与调用
+
+上表第一列打开你正在查看的版本。默认安装使用 GitHub 默认分支，试用尚未合并的改动时使用相应分支的构建产物或本地工作副本。最后一列保留旧版本，供复现以前的任务。单个技能的入口、脚本、模板和参考资料应来自同一份源码。
+
+### 网页客户端和无需命令行的安装
+
+1. **下载一个技能包。** v1.0.0 提供两个可直接导入的 ZIP：[Notion 学习笔记](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/study-notion-skill.zip) · [华为 WLAN 网规](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/huawei-wlan-planner.zip)。试用分支改动时，可从该提交的 GitHub Actions 成功运行下载 `skill-zips`，解压外层构建包即可取得两个 ZIP。
+2. **也可以自己压缩。** 解压[默认分支源码 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip)，或打开已有本地副本。选中需要的**单个技能文件夹**，使用系统文件管理器的“压缩为 ZIP”。打开包检查，第一层应为技能名文件夹，下一层能看到 `SKILL.md` 和随附资源。
+3. **导入并验证。** 例如在 Claude 网页版打开 **Customize → Skills**，上传选好的单技能 ZIP 并启用。开启新对话，明确点名该技能并尝试下文的调用示例。其他支持 ZIP 导入的客户端按其技能管理页的提示操作。[Claude 技能包说明](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
+
+客户端只能聊天、没有技能安装入口时，可以将选定的 `SKILL.md` 和本次步骤链接的参考文件作为对话附件，再提供任务输入。也可以由人阅读相同步骤，手动核对或导入结果。这种方式在当前对话生效，后续对话需要重新提供材料。
 
 ### 复制提示词安装
 
@@ -18,7 +28,7 @@
 ```text
 请从 https://github.com/cecewu3/cece-agent-skills 为我当前使用的 Agent 安装 Skill。
 
-读取仓库默认分支的 README。以「选择 Skill」索引中的目录和仓库顶层包含 SKILL.md 的独立技能目录为准，按目录去重。默认安装全部 Skill。如果我在这段提示词后指定了名称，只安装指定的 Skill。每项以索引的「安装版本」列为准。有固定版本链接时，使用链接对应的提交或标签。标为 main 或尚未列入索引时，使用本次读取的默认分支版本。
+若我给了本地仓库，使用该副本；否则读取仓库默认分支，并记录本次读取的提交。按「选择 Skill」索引及仓库顶层的独立 SKILL.md 目录去重，同一次安装使用同一份源码。默认安装全部 Skill。如果我在这段提示词后指定了名称，只安装指定的 Skill。仅在我明确要求复现历史版本时使用表中旧提交或标签。
 
 识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
 
@@ -27,7 +37,7 @@
 
 ### 手动安装
 
-[下载默认分支 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip) 或克隆本仓库，把所需 Skill 的**整个目录**复制到客户端的技能目录。需要固定版本时，从索引的「安装版本」列找到对应的提交或标签。
+解压源码或单技能 ZIP，把所需 Skill 的**整个目录**复制到客户端的技能目录。以 Codex 项目为例，最终应看到 `.agents/skills/study-notion-skill/SKILL.md`。下表的 `~/` 表示当前用户主目录，Windows 文件资源管理器可在地址栏输入 `%USERPROFILE%` 打开该目录。
 
 | 客户端 | 个人技能目录 | 项目或工作区技能目录 |
 | --- | --- | --- |
@@ -45,11 +55,23 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 
 安装后可以在对话里直接说「使用 study-notion-skill」或「使用 huawei-wlan-planner」。也可以使用客户端提供的命令，例如 Codex 的 `$study-notion-skill` 和 Claude Code 的 `/study-notion-skill`。
 
-实际执行取决于客户端可用的工具和权限。学习资料写入需要有目标页面权限的 Notion 连接器。无线网规的在线步骤需要浏览器和有权限的华为 WLAN Planner 账号，本地审图和导出按步骤使用相应工具。
+| 当前条件 | 可以完成的工作 | 完成后如何核实 |
+| --- | --- | --- |
+| 有可读学习材料 | 生成 Markdown 学习笔记，自行导入或交给拥有 Notion 权限的同事 | 对照来源核对章节、示例及习题，注明草稿状态 |
+| 客户端能读写指定 Notion 页面 | 写入笔记并保留原有学习记录 | 重新读取保存后的页面，核对正文和个人记录 |
+| 能查看图纸或已有图片 | 由本机 CAD 工具、桌面查看器或人工识图，整理带位置的客户问题 | 对照原图检查楼层、尺寸和截图位置，记录无法辨认的部分 |
+| 有可操作的浏览器及获授权的华为工程 | 保存点位、运行仿真，或由有权限的工程师按步骤操作 | 重新打开目标工程，核对点位、热力图和导出结果 |
 
 ### 使用 GitHub CLI 安装
 
-需要支持 [`gh skill install`](https://cli.github.com/manual/gh_skill_install) 的 GitHub CLI。如果 `gh` 提示需要登录，先运行 `gh auth login`。请在目标 Git 项目目录下执行。下面两条命令都以 Codex 为例，使用索引中的固定版本。
+从本地安装当前版本时，在目标 Git 项目内执行下面的命令，将 `../cece-agent-skills` 换为本地仓库目录。需要支持 `gh skill install --from-local` 的 GitHub CLI。[GitHub CLI 安装手册](https://cli.github.com/manual/gh_skill_install)
+
+```sh
+gh skill install "../cece-agent-skills" study-notion-skill --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" huawei-wlan-planner --from-local --agent codex --scope project
+```
+
+**复现历史版本**时才使用下列两条固定版本命令。如果 `gh` 提示需要登录，先运行 `gh auth login`。
 
 **Notion 学习笔记**
 
@@ -70,10 +92,10 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 **整理学习资料**
 
 ```text
-使用 study-notion-skill 把这份课程整理到我指定的 Notion 页面。按章节保留原理、示例、练习和答案，写入后核查。
+使用 study-notion-skill，根据这份课程为初学者写第一节的 Markdown 草稿，保留原理、示例和练习，在对话里给我看。
 ```
 
-请提供资料来源和目标页面。需要写入时，使用具有权限的 Notion 连接器。[学习笔记模板](study-notion-skill/assets/lesson-note-template.md) · [写入和核验说明](study-notion-skill/references/notion-write-and-verify.md)
+草稿只需提供可读材料。需要发布时，可说「把这节笔记写入我指定的 Notion 页面，保留已有学习记录，写后读回核对」，并提供目标页。当前客户端缺少写权限时，可以先取走草稿，页面状态记为待写入。[学习笔记模板](study-notion-skill/assets/lesson-note-template.md) · [写入和核验说明](study-notion-skill/references/notion-write-and-verify.md)
 
 **审查客户图纸或做无线规划**
 
@@ -85,7 +107,18 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 
 ## 仓库维护
 
-在仓库顶层为每个 Skill 建独立目录，入口为 `<skill-name>/SKILL.md`。该目录进入默认分支后，即使还未列进索引，也会被通用提示词纳入全量安装。新增或更新时，审阅脚本、依赖和权限，验证入口与相对链接，并同步更新索引的「安装版本」列。没有固定版本时填写 `main`。详细步骤和适用限制放在对应的 Skill 目录。
+在仓库顶层为每个 Skill 建独立目录，入口为 `<skill-name>/SKILL.md`。新增或更新时，同步维护索引、审阅脚本所需权限、验证入口与相对链接。详细步骤和适用限制放在对应的 Skill 目录。
+
+在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML；CI 在三种系统上使用 Python 3.12，并安装 ezdxf、Pillow 10.1+、xlrd 和 openpyxl 以运行完整样本。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
+
+```sh
+python -m unittest discover -s tests -v
+python scripts/package_skills.py --output-dir dist
+```
+
+打包脚本以 Git 跟踪的文件名单为准，读取工作副本中的当前内容，在 `dist/` 生成每个技能独立的 ZIP。新增资源需先纳入 Git 跟踪。要分发可复现版本，请从目标提交的干净工作副本打包或取该提交的 Actions 构建产物。在线 Notion 写入和华为仿真需要在相应客户端及有权限的目标上另行验证。
+
+维护者发布整仓版本时，在要发布的提交推送形如 `v1.0.0` 的新标签。三平台检查通过后，Actions 会把同次构建的单技能 ZIP 上传到对应的 GitHub Release。
 
 仓库存放可复用的说明、模板和合成样本。项目图纸、私人页面、凭据、受限第三方原件和运行产物留在各自的资料目录。
 

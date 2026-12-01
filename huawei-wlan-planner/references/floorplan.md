@@ -25,7 +25,7 @@
 }
 ```
 
-从技能根目录运行，使用已具备 `ezdxf` 的 Python 3.10+。可将 `python3` 换成已有项目虚拟环境的解释器。若本机缺少依赖，先说明缺项及已有 CAD 绘制路线，是否安装由用户决定。将下列路径替换为项目实际路径。输出目录必须为新目录，上级目录须已存在。
+从技能根目录运行，使用已通过 CAD 出图自检的 Python 3.9+ 和与其兼容的 `ezdxf`。可将 `python3` 换成已有项目虚拟环境的解释器。若本机缺少依赖，先说明缺项及已有 CAD 绘制路线，是否安装由用户决定。将下列路径替换为项目实际路径。输出目录必须为新目录，上级目录须已存在。
 
 ```sh
 python3 scripts/make_floorplan.py /path/to/project/office.json /path/to/project/floor-v1

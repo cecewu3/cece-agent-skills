@@ -21,6 +21,8 @@
 python3 scripts/remap_dxf_font.py input.dxf reviewed.dxf --style HZ --slot bigfont --from-shx oldhz.shx --to-shx /path/to/approved/replacement.shx
 ```
 
+在 macOS 和 Linux 上，把输出选在支持硬链接的卷中，脚本会在校验后生成新文件。要交付到 exFAT 等卷时，可在本机生成后再将完整副本复制到交付目录。
+
 ## 怎样确认真的修好了
 
 重新打开工作副本，记录是否还提示缺字；在原来的模型与布局位置查看中文房间名、尺寸数字、特殊符号以及 MTEXT 换行是否溢出。用相同布局／视口打印或导出，对照同版 PDF 的内容、字宽、遮挡、轴号和标注端点。对照来源、字体替换表和前后截图应能对应到同一实体。脚本写入成功只证明样式引用已改。对可读性、视觉一致和客户确认的文字含义分别记录验证结果。

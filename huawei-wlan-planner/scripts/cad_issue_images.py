@@ -76,6 +76,9 @@ def write_pair(source, issue, box, output):
 
 
 def main():
+    from cli_output import configure_output
+
+    configure_output()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="单页 CAD 截图或核对过的出图 PNG/JPEG")
     parser.add_argument("output", type=Path, help="全新输出目录，上一级目录须已存在")

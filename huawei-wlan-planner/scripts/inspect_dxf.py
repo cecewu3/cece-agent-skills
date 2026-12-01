@@ -128,6 +128,9 @@ def inspect(doc, sample_limit):
 
 
 def main():
+    from cli_output import configure_output
+
+    configure_output()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--samples", type=int, default=6, help="每类文字实体样本数，0–30")

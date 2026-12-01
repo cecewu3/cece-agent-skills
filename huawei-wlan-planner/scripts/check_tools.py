@@ -132,8 +132,9 @@ def collect(args):
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    from cli_output import configure_output
+
+    configure_output()
     parser = argparse.ArgumentParser(description="离线检查无线网规的本地可用工具。默认检查所有工作项。")
     parser.add_argument("--task", choices=TASKS, action="append", help="可重复；仅检查选中的步骤")
     parser.add_argument("--python", action="append", metavar="EXE", help="选用指定的可信解释器，可重复")
