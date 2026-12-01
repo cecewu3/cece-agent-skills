@@ -1,6 +1,6 @@
 # Cece 的 Agent Skills
 
-收录学习资料整理和无线网络规划工作流的个人技能库。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
+持续收录可复用工作流的个人技能库，涵盖学习资料整理、无线网络规划等场景。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
 ## 选择 Skill
 
@@ -13,14 +13,16 @@
 
 ### 复制提示词安装
 
-将下面整段复制到你正在使用的 Agent 对话中。默认安装两个 Skill，只需一个时可删掉另一个名称。
+将下面整段复制到你正在使用的 Agent 对话中。默认安装仓库当前提供的全部 Skill。只想安装部分时，在提示词末尾加上要安装的 Skill 名称。
 
 ```text
-请把 https://github.com/cecewu3/cece-agent-skills 中的 study-notion-skill 和 huawei-wlan-planner 安装到我当前使用的 Agent。
+请从 https://github.com/cecewu3/cece-agent-skills 为我当前使用的 Agent 安装 Skill。
 
-识别当前客户端，按仓库 README 标注的固定版本安装。默认装到当前项目的技能目录。没有当前项目时，使用该客户端的个人技能目录。请保留每个 Skill 的完整目录。已有同名 Skill 时，保留现有版本并告诉我。
+读取仓库默认分支的 README。以「选择 Skill」索引中的目录和仓库顶层包含 SKILL.md 的独立技能目录为准，按目录去重。默认安装全部 Skill。如果我在这段提示词后指定了名称，只安装指定的 Skill。某项 Skill 在 README 中有固定版本时用该版本，其余使用本次读取的默认分支版本。
 
-请直接完成安装，用客户端的技能列表确认是否识别，并告诉我安装位置。客户端没有技能列表时，请核对已安装的目录和 SKILL.md 并说明核对结果。如果需要我登录 GitHub 或手动导入，请告诉我具体需要做哪一步。
+识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
+
+请直接完成安装，用客户端的技能列表确认识别状态，并告诉我安装位置。客户端没有技能列表时，请核对已安装的目录和 SKILL.md 并说明核对结果。如果需要我登录 GitHub 或手动导入，请告诉我具体需要做哪一步。
 ```
 
 ### 手动安装
