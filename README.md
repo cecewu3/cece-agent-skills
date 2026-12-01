@@ -1,6 +1,6 @@
 # Cece 的 Agent Skills
 
-持续收录可复用工作流的个人技能库，涵盖中英文写作、Office 文档、学习资料整理和无线网络规划。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
+持续收录可复用工作流的个人技能库，涵盖中英文写作、Office 和 PDF 文档、学习资料、无线网络规划与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
 ## 选择 Skill
 
@@ -12,6 +12,10 @@
 | [PowerPoint 演示文稿](pptx/SKILL.md) · `pptx` | 按客户模板制作汇报，或更新已有幻灯片 | 演示文件、演讲者备注和逐页核对方法。 | — |
 | [Word 文档](docx/SKILL.md) · `docx` | 新建正式方案，或修改合同、报告和模板副本 | 有标题层级和表格的 Word 成稿，可核对修改范围与版式。 | — |
 | [文档共创](doc-coauthoring/SKILL.md) · `doc-coauthoring` | 需要和作者一起写清提案、决策说明或学习讲义 | 供讨论的草稿、读者反馈，以及仍需补充的证据。 | — |
+| [PDF 处理](pdf/SKILL.md) · `pdf` | 提取规格书里的参数表，处理扫描讲义、拆分附件或填写表单 | 带来源页码的摘录、表格或另存的 PDF 副本。 | — |
+| [技能创建与评估](skill-creator/SKILL.md) · `skill-creator` | 编写新技能，或判断改版是否让不同 Agent 更容易完成任务 | 可试用的技能、触发样例、基线与改版的对照记录。 | — |
+| [团队沟通](internal-comms/SKILL.md) · `internal-comms` | 把勘测记录整理成项目周报，给负责人写进展更新，或回答组内常见问题 | 按受众组织的沟通草稿，标明进展、障碍和待确认项。 | — |
+| [Claude 学习资源](academy-guide/SKILL.md) · `academy-guide` | 查找 Claude 功能、开发工具或团队上手培训资料 | 与问题匹配的官方课程或教程，或对应的 Academy 入口。 | — |
 | [Notion 学习笔记](study-notion-skill/SKILL.md) · `study-notion-skill` | 把网页、课程、书籍或文档整理成可持续学习的笔记，或修订已有学习库 | 逐节整理知识、示例、图表和习题，保留学习记录，并在写入 Notion 后读回核查。 | [`a1e2fe9`](https://github.com/cecewu3/cece-agent-skills/tree/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d/study-notion-skill) |
 | [华为 WLAN 网规](huawei-wlan-planner/SKILL.md) · `huawei-wlan-planner` | 收到客户 DWG 要先审图，或需要按办公、学校、酒店等场景规划 Wi‑Fi | 提取墙线和尺寸，生成截图确认单与 CAD 底图，按期别和频段布放 AP、查看热力图和仿真点、核对导出报告。 | [`huawei-wlan-planner-v12`](https://github.com/cecewu3/cece-agent-skills/tree/huawei-wlan-planner-v12/huawei-wlan-planner) |
 
@@ -82,6 +86,10 @@ gh skill install "../cece-agent-skills" doc-coauthoring --from-local --agent cod
 gh skill install "../cece-agent-skills" docx --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" xlsx --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" pptx --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" pdf --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" skill-creator --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" internal-comms --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" academy-guide --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" study-notion-skill --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" huawei-wlan-planner --from-local --agent codex --scope project
 ```
@@ -106,10 +114,12 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 
 **从 WLAN 方案到客户交付**
 
+- 资料：「用 pdf 从设备规格书提取每个 AP 型号的最大功耗和供电标准，保留单位和原始页码，便于核对 PoE 预算。」
 - 预算：「用 xlsx 按楼层汇总 AP 数量和单价，保留输入列和预算公式。用一个已知小计复核总价。」
 - 方案：「用 doc-coauthoring 写一份给客户经理的 WLAN 方案。分清仿真结果和现场待测项，让首次读到方案的人指出还需要确认的决定。」
 - 正式文件：「用 docx 把定稿填入客户 Word 模板副本，保留页眉页脚，核对预算表和标题层级。」
 - 汇报：「用 pptx 把已确认的预算和覆盖图放进客户演示模板。把待验证项写进演讲者备注，检查每页的图例和文字有没有被裁掉。」
+- 周报：「用 internal-comms 把本周勘测记录整理成发给项目组的草稿。把已经完成的楼层、下周安排和等客户确认的问题分开写。」
 
 学习时也可以先用 doc-coauthoring 把课堂笔记整理成同学能读懂的讲义，再用 pptx 做一场十分钟的分享。每个技能均可单独使用。
 
@@ -126,6 +136,11 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 
 草稿只需提供可读材料。需要发布时，可说「把这节笔记写入我指定的 Notion 页面，保留已有学习记录，写后读回核对」，并提供目标页。当前客户端缺少写权限时，可以先取走草稿，页面状态记为待写入。[学习笔记模板](study-notion-skill/assets/lesson-note-template.md) · [写入和核验说明](study-notion-skill/references/notion-write-and-verify.md)
 
+**学习 Claude，或改进自己的技能**
+
+- 「用 academy-guide 帮我找一份官方入门材料。我想在 Claude 里把同一个项目的文档放在一起，供后续对话参考。」能查到有效官方目录时按学习目标选具体条目，否则使用对应的 Academy 入口。
+- 「用 skill-creator 评估我的周报技能。给两个 Agent 同一份勘测记录，各自对比启用技能与未启用时的结果。核查有没有把待确认项写成事实，并附原文证据。」
+
 **审查客户图纸或做无线规划**
 
 ```text
@@ -138,7 +153,7 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 
 在仓库顶层为每个 Skill 建独立目录，入口为 `<skill-name>/SKILL.md`。新增或更新时，同步维护索引、审阅脚本所需权限、验证入口与相对链接。详细步骤和适用限制放在对应的 Skill 目录。
 
-在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML。CI 在三种系统上使用 Python 3.12，并安装 ezdxf、Pillow 10.1+、xlrd、openpyxl、python-docx 和 python-pptx 以运行完整样本。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
+在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML。三平台 CI 使用 Python 3.12，完整样本所需的 Office、PDF 和 CAD 依赖列在[检查工作流](.github/workflows/check-skills.yml)的安装步骤中。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
 
 ```sh
 python -m unittest discover -s tests -v
