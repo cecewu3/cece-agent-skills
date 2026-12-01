@@ -1,0 +1,4 @@
+interface:
+  display_name: "华为办公 WLAN 网规"
+  short_description: "检测本机网规工具，审查客户 CAD、整理截图并核验无线布点仿真"
+  default_prompt: "使用 $huawei-wlan-planner 根据办公楼图纸规划无线覆盖，按建设分期评估 5 GHz 覆盖、干扰和忙时容量。"

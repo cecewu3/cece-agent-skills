@@ -9,6 +9,7 @@
 | Skill | 调用标识 | 入口 | 用途 |
 | --- | --- | --- | --- |
 | Study_Notion_Skill | `$study-notion-skill` | [查看说明](study-notion-skill/SKILL.md) | 审阅学习资料，改写为详细 Notion 笔记，保留学习内容并核查写入结果 |
+| 华为 WLAN Planner | `$huawei-wlan-planner` | [查看说明](huawei-wlan-planner/SKILL.md) | 审查 CAD、按场景规划无线覆盖、在 Planner 布点并核验仿真 |
 
 新增 Skill 时同步更新本表。具体功能、依赖、权限和使用限制，以对应目录中的 `SKILL.md` 为准。
 
@@ -19,12 +20,18 @@
 ```text
 skills/
 ├── README.md
-└── study-notion-skill/
+├── study-notion-skill/
+│   ├── SKILL.md
+│   ├── agents/
+│   │   └── openai.yaml
+│   ├── references/
+│   └── assets/
+└── huawei-wlan-planner/
     ├── SKILL.md
     ├── agents/
-    │   └── openai.yaml
+    ├── assets/
     ├── references/
-    └── assets/
+    └── scripts/
 ```
 
 后续技能与 `study-notion-skill/` 并列。每个目录必须有 `SKILL.md`；其他文件按实际需要添加，不建立没有用途的空目录。
@@ -38,6 +45,18 @@ skills/
 | `assets/` | 模板、示例和输出所需素材，可选 |
 
 ## 安装与使用
+
+### 一行安装 WLAN Planner Skill
+
+在 macOS 或 Linux 的终端运行以下命令。需要 Python 3、Codex 内置的 `skill-installer`，以及能够读取本私有仓库的 GitHub CLI 登录。命令引用 v12 的版本标签，安装器检测到已有同名目录时会提示先处理现有版本。
+
+```sh
+GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo cecewu3/skills --ref huawei-wlan-planner-v12 --path huawei-wlan-planner --method download
+```
+
+安装后重新打开 Codex，使用 `$huawei-wlan-planner`。进行在线网规前，根据当前任务检查本地工具和资料。[本地工具检测](huawei-wlan-planner/references/local-tools.md) · [资料盘点](huawei-wlan-planner/references/intake.md)
+
+### 手动安装和更新
 
 1. 在索引中选择需要的 Skill，先阅读其说明及相关脚本、依赖和权限要求。
 2. 将该 Skill 的整个目录放入当前客户端支持的技能目录，不必一次安装整个仓库。
