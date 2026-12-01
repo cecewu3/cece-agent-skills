@@ -1,38 +1,49 @@
-# Cece 的 Codex Skills
+# Cece 的 Agent Skills
 
-可按需安装的个人技能库。目前收录学习资料整理和无线网络规划两个 Skill。
+收录学习资料整理和无线网络规划工作流的个人技能库。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到 Codex、Claude Code 等支持该格式的客户端。
 
 ## 选择 Skill
 
 | Skill | 适合什么时候用 | 主要交付 |
 | --- | --- | --- |
-| [Study_Notion_Skill](study-notion-skill/SKILL.md) · `$study-notion-skill` | 把网页、课程、书籍或文档整理成可持续学习的笔记，或修订已有学习库 | 逐节整理知识、示例、图表和习题，保留学习记录，并在写入 Notion 后读回核查。 |
-| [华为 WLAN Planner](huawei-wlan-planner/SKILL.md) · `$huawei-wlan-planner` | 收到客户 DWG 要先审图，或需要按办公、学校、酒店等场景规划 Wi‑Fi | 提取墙线和尺寸，生成截图确认单与 CAD 底图，按期别和频段布放 AP、查看热力图和仿真点、核对导出报告。 |
+| [Study_Notion_Skill](study-notion-skill/SKILL.md) · `study-notion-skill` | 把网页、课程、书籍或文档整理成可持续学习的笔记，或修订已有学习库 | 逐节整理知识、示例、图表和习题，保留学习记录，并在写入 Notion 后读回核查。 |
+| [华为 WLAN Planner](huawei-wlan-planner/SKILL.md) · `huawei-wlan-planner` | 收到客户 DWG 要先审图，或需要按办公、学校、酒店等场景规划 Wi‑Fi | 提取墙线和尺寸，生成截图确认单与 CAD 底图，按期别和频段布放 AP、查看热力图和仿真点、核对导出报告。 |
 
-## 一行安装
+## 安装与调用
 
-适用于 macOS 和 Linux 的 Bash 或 Zsh。需要 Python 3、带内置 `skill-installer` 的 Codex，以及已登录且能读取此私有仓库的 `gh`。下面两条命令分别固定到已审阅的版本。
+下载或克隆本仓库，把所需 Skill 的**整个目录**复制到客户端的技能目录。仓库为私有时，下载需要有访问权限的 GitHub 账号。
 
-**学习笔记 · [当前修订](https://github.com/cecewu3/skills/tree/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d/study-notion-skill)**
+| 客户端 | 个人技能目录 | 调用方式 |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) | `~/.agents/skills/` | 在会话中输入 `$study-notion-skill` 或 `$huawei-wlan-planner` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | 在会话中输入 `/study-notion-skill` 或 `/huawei-wlan-planner` |
+
+其他支持 Agent Skills 的客户端可按各自文档安装。实际执行取决于客户端可用的工具和权限。学习资料写入需要有目标页面权限的 Notion 连接器。无线网规的在线步骤需要浏览器和有权限的华为 WLAN Planner 账号，本地审图和导出按步骤使用相应工具。
+
+### Codex 一行安装
+
+适用于 macOS 和 Linux 的 Bash 或 Zsh。需要 Python 3、带内置 `skill-installer` 的 Codex，以及能读取仓库的 `gh` 登录会话。下面两条命令分别固定到已审阅的版本。
+
+**学习笔记 · [当前修订](https://github.com/cecewu3/cece-agent-skills/tree/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d/study-notion-skill)**
 
 ```sh
-GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo cecewu3/skills --ref a1e2fe9b2eea014612a3d6d2c12093363dcbb85d --path study-notion-skill --method download
+GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo cecewu3/cece-agent-skills --ref a1e2fe9b2eea014612a3d6d2c12093363dcbb85d --path study-notion-skill --method download
 ```
 
-**无线网规 · [v12](https://github.com/cecewu3/skills/tree/huawei-wlan-planner-v12/huawei-wlan-planner)**
+**无线网规 · [v12](https://github.com/cecewu3/cece-agent-skills/tree/huawei-wlan-planner-v12/huawei-wlan-planner)**
 
 ```sh
-GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo cecewu3/skills --ref huawei-wlan-planner-v12 --path huawei-wlan-planner --method download
+GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo cecewu3/cece-agent-skills --ref huawei-wlan-planner-v12 --path huawei-wlan-planner --method download
 ```
 
-安装后重新打开 Codex 会话，用 `$技能标识` 调用。同名 Skill 已存在时，安装器会退出并保留本地目录。更新前先对比版本、备份个人修改。也可以把完整的 Skill 目录复制到当前客户端的技能目录。
+安装后重新打开 Codex 会话。同名 Skill 已存在时，安装器会退出并保留本地目录。更新前先对比版本、备份个人修改。
 
 ## 调用示例
 
 **整理学习资料**
 
 ```text
-使用 $study-notion-skill，把这份课程整理到我指定的 Notion 页面。按章节保留原理、示例、练习和答案，写入后核查。
+使用 study-notion-skill 把这份课程整理到我指定的 Notion 页面。按章节保留原理、示例、练习和答案，写入后核查。
 ```
 
 请提供资料来源和目标页面。需要写入时，使用具有权限的 Notion 连接器。[学习笔记模板](study-notion-skill/assets/lesson-note-template.md) · [写入和核验说明](study-notion-skill/references/notion-write-and-verify.md)
@@ -40,7 +51,7 @@ GITHUB_TOKEN="$(gh auth token --hostname github.com)" python3 "${CODEX_HOME:-$HO
 **审查客户图纸或做无线规划**
 
 ```text
-使用 $huawei-wlan-planner，先审这份 DWG，列出已知信息和当前缺项，再整理带截图的客户确认单。
+使用 huawei-wlan-planner 先审这份 DWG，列出已知信息和当前缺项，再整理带截图的客户确认单。
 ```
 
 只有 DWG 也可以先审图。进入在线布点和仿真时，按当前任务核对工程、楼层和可上传的底图。[资料盘点](huawei-wlan-planner/references/intake.md) · [本地工具检测](huawei-wlan-planner/references/local-tools.md) · [场景化网规参考](huawei-wlan-planner/references/scenario-guides.md)
