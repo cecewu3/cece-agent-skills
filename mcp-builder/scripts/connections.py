@@ -1,4 +1,6 @@
-"""Lightweight connection handling for MCP servers."""
+"""MCP connections adapted by cece-agent-skills for paginated, read-only evaluation."""
+
+from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from contextlib import AsyncExitStack
@@ -52,22 +54,41 @@ class MCPConnection(ABC):
         self.session = None
         self._stack = None
 
-    async def list_tools(self) -> list[dict[str, Any]]:
-        """Retrieve available tools from the MCP server."""
-        response = await self.session.list_tools()
-        return [
-            {
-                "name": tool.name,
-                "description": tool.description,
-                "input_schema": tool.inputSchema,
-            }
-            for tool in response.tools
-        ]
+    async def list_tools(self, allowed_names: list[str] | None = None) -> list[dict[str, Any]]:
+        """Select read-only tools and export their schemas for the model."""
+        requested = set(allowed_names or [])
+        tools = []
+        cursor = None
+        while True:
+            page = await self.session.list_tools(cursor=cursor)
+            for tool in page.tools:
+                annotations = tool.annotations
+                read_only = annotations.readOnlyHint if annotations else None
+                destructive = annotations.destructiveHint if annotations else None
+                if requested and tool.name not in requested:
+                    continue
+                if destructive or read_only is False or (read_only is None and not requested):
+                    continue
+                tools.append({
+                    "name": tool.name,
+                    "description": tool.description or "",
+                    "input_schema": tool.inputSchema,
+                })
+            cursor = page.nextCursor
+            if not cursor:
+                break
+        unavailable = requested.difference(tool["name"] for tool in tools)
+        if unavailable:
+            raise ValueError("Unknown or writable tools: " + ", ".join(sorted(unavailable)))
+        if not tools:
+            raise ValueError("No read-only tools found. Review the server and use --allow-tool NAME for an unannotated read-only tool.")
+        return tools
 
     async def call_tool(self, tool_name: str, arguments: dict[str, Any]) -> Any:
-        """Call a tool on the MCP server with provided arguments."""
+        """Serialize MCP content blocks and structured results before passing them to the model."""
         result = await self.session.call_tool(tool_name, arguments=arguments)
-        return result.content
+        return result.model_dump(mode="json", by_alias=True, exclude_none=True,
+                                 include={"content", "structuredContent", "isError"})
 
 
 class MCPConnectionStdio(MCPConnection):

@@ -1,5 +1,7 @@
 # MCP Server Evaluation Guide
 
+本文由 cece-agent-skills 根据 Anthropic 原版改编。初次接入时，先用包里的两道 AP 查询题，各调用一次工具，用已知答案核对从请求到报告的流程。评估复杂服务时，可按实际工作流扩展到约 10 道独立题，覆盖分页、关联查询、歧义和错误处理。[两道示例题](../scripts/example_evaluation.xml)
+
 ## Overview
 
 This document provides guidance on creating comprehensive evaluations for MCP servers. Evaluations test whether LLMs can effectively use your MCP server to answer realistic, complex questions using only the tools provided.
@@ -9,9 +11,9 @@ This document provides guidance on creating comprehensive evaluations for MCP se
 ## Quick Reference
 
 ### Evaluation Requirements
-- Create 10 human-readable questions
+- Start with the two bundled questions for a smoke test. For a broader evaluation, aim for about ten representative questions.
 - Questions must be READ-ONLY, INDEPENDENT, NON-DESTRUCTIVE
-- Each question requires multiple tool calls (potentially dozens)
+- Include multi-tool questions when the workflow requires several lookups or an aggregation.
 - Answers must be single, verifiable values
 - Answers must be STABLE (won't change over time)
 
@@ -33,11 +35,11 @@ The measure of quality of an MCP server is NOT how well or comprehensively the s
 
 ## Evaluation Overview
 
-Create 10 human-readable questions requiring ONLY READ-ONLY, INDEPENDENT, NON-DESTRUCTIVE, and IDEMPOTENT operations to answer. Each question should be:
+Choose enough human-readable questions to cover the workflows being evaluated. Each question should be:
 - Realistic
 - Clear and concise
 - Unambiguous
-- Complex, requiring potentially dozens of tool calls or steps
+- Matched to the workflow, from one direct lookup to a multi-tool investigation
 - Answerable with a single, verifiable value that you identify in advance
 
 ## Question Guidelines
@@ -48,29 +50,29 @@ Create 10 human-readable questions requiring ONLY READ-ONLY, INDEPENDENT, NON-DE
    - Each question should NOT depend on the answer to any other question
    - Should not assume prior write operations from processing another question
 
-2. **Questions MUST require ONLY NON-DESTRUCTIVE AND IDEMPOTENT tool use**
+2. **Questions MUST require ONLY READ-ONLY tool use**
    - Should not instruct or require modifying state to arrive at the correct answer
 
-3. **Questions must be REALISTIC, CLEAR, CONCISE, and COMPLEX**
-   - Must require another LLM to use multiple (potentially dozens of) tools or steps to answer
+3. **Keep questions realistic, clear and concise**
+   - Include multi-step cases when testing whether a model can plan across tools.
 
 ### Complexity and Depth
 
-4. **Questions must require deep exploration**
+4. **Use deep exploration cases for research workflows**
    - Consider multi-hop questions requiring multiple sub-questions and sequential tool calls
-   - Each step should benefit from information found in previous questions
+   - Each step can use information found earlier in the same question
 
 5. **Questions may require extensive paging**
    - May need paging through multiple pages of results
    - May require querying old data (1-2 years out-of-date) to find niche information
-   - The questions must be DIFFICULT
+   - Include paging where the service returns fewer records than the workflow needs.
 
-6. **Questions must require deep understanding**
+6. **Test understanding in multi-step cases**
    - Rather than surface-level knowledge
    - May pose complex ideas as True/False questions requiring evidence
    - May use multiple-choice format where LLM must search different hypotheses
 
-7. **Questions must not be solvable with straightforward keyword search**
+7. **For a research task, go beyond one keyword lookup**
    - Do not include specific keywords from the target content
    - Use synonyms, related concepts, or paraphrases
    - Require multiple searches, analyzing multiple related items, extracting context, then deriving the answer
@@ -89,7 +91,7 @@ Create 10 human-readable questions requiring ONLY READ-ONLY, INDEPENDENT, NON-DE
 9. **Questions should MOSTLY reflect real human use cases**
    - The kinds of information retrieval tasks that HUMANS assisted by an LLM would care about
 
-10. **Questions may require dozens of tool calls**
+10. **Include enough calls to complete each workflow**
     - This challenges LLMs with limited context
     - Encourages MCP server tools to reduce information returned
 
@@ -111,7 +113,7 @@ Create 10 human-readable questions requiring ONLY READ-ONLY, INDEPENDENT, NON-DE
     - Create challenging and complex questions
     - Some may not be solvable with the available MCP server tools
     - Questions may require specific output formats (datetime vs. epoch time, JSON vs. MARKDOWN)
-    - Questions may require dozens of tool calls to complete
+    - Record how many calls each workflow actually takes.
 
 ## Answer Guidelines
 
@@ -178,8 +180,7 @@ Create 10 human-readable questions requiring ONLY READ-ONLY, INDEPENDENT, NON-DE
 Read the documentation of the target API to understand:
 - Available endpoints and functionality
 - If ambiguity exists, fetch additional information from the web
-- Parallelize this step AS MUCH AS POSSIBLE
-- Ensure each subagent is ONLY examining documentation from the file system or on the web
+- Read the API and SDK documentation available to the user. Saved documentation also works offline.
 
 ### Step 2: Tool Inspection
 
@@ -204,8 +205,7 @@ After understanding the API and tools, USE the MCP server tools:
 - Goal: identify specific content (e.g., users, channels, messages, projects, tasks) for creating realistic questions
 - Should NOT call any tools that modify state
 - Will NOT read the code of the MCP server implementation itself
-- Parallelize this step with individual sub-agents pursuing independent explorations
-- Ensure each subagent is only performing READ-ONLY, NON-DESTRUCTIVE, and IDEMPOTENT operations
+- Work through independent questions in sequence or divide them among reviewers. Give each reviewer the same read-only permissions and test data.
 - BE CAREFUL: SOME TOOLS may return LOTS OF DATA which would cause you to run out of CONTEXT
 - Make INCREMENTAL, SMALL, AND TARGETED tool calls for exploration
 - In all tool call requests, use the `limit` parameter to limit results (<10)
@@ -213,7 +213,7 @@ After understanding the API and tools, USE the MCP server tools:
 
 ### Step 5: Task Generation
 
-After inspecting the content, create 10 human-readable questions:
+After inspecting the content, write the questions for the chosen workflows:
 - An LLM should be able to answer these with the MCP server
 - Follow all question and answer guidelines above
 
@@ -356,17 +356,17 @@ This question is poor because:
 After creating evaluations:
 
 1. **Examine the XML file** to understand the schema
-2. **Load each task instruction** and in parallel using the MCP server and tools, identify the correct answer by attempting to solve the task YOURSELF
+2. **Run each task** with the available read-only tools and independently check the expected answer.
 3. **Flag any operations** that require WRITE or DESTRUCTIVE operations
 4. **Accumulate all CORRECT answers** and replace any incorrect answers in the document
 5. **Remove any `<qa_pair>`** that require WRITE or DESTRUCTIVE operations
 
-Remember to parallelize solving tasks to avoid running out of context, then accumulate all answers and make changes to the file at the end.
+Record the observed results next to the expected answers. A walkthrough based on a fixture can establish an expected answer. A live pass requires a recorded tool call.
 
 ## Tips for Creating Quality Evaluations
 
 1. **Think Hard and Plan Ahead** before generating tasks
-2. **Parallelize Where Opportunity Arises** to speed up the process and manage context
+2. **Keep questions independent** so a single reviewer or several reviewers can reproduce them
 3. **Focus on Realistic Use Cases** that humans would actually want to accomplish
 4. **Create Challenging Questions** that test the limits of the MCP server's capabilities
 5. **Ensure Stability** by using historical data and closed concepts
@@ -375,228 +375,40 @@ Remember to parallelize solving tasks to avoid running out of context, then accu
 
 ---
 
-# Running Evaluations
+# 运行评估
 
-After creating your evaluation file, you can use the provided evaluation harness to test your MCP server.
+用同一份题目分别交给人工或支持 MCP 的 Agent，记录工具名、实参、返回值和最终答案，即可对比结果。离线时可以先用[合成 AP 清单](../examples/ap-inventory.json)推演预期值。运行中的 MCP 客户端可以实际调用并核对同一份数据。[技能入口](../SKILL.md)
 
-## Setup
+## 可选的 Anthropic 自动评估器
 
-1. **Install Dependencies**
+[评估脚本](../scripts/evaluation.py)通过 Anthropic Messages API 让模型调用你指定的 MCP 测试服务，再逐题按字符串比对答案。调用会将问题、已选工具的描述和参数定义、工具返回及错误信息发送给 Anthropic API。请用只读凭据和允许发送到该 API 的测试数据。工具上的只读标记由服务提供，实际权限由服务和凭据决定。
 
-   ```bash
-   pip install -r scripts/requirements.txt
+以下命令从解压或安装后的 **mcp-builder 技能目录**执行。评估器使用 Python 3.10+。如果使用虚拟环境，请在该环境内执行命令，或将示例中的两个 `python` 都替换为同一个解释器的完整路径。Windows 可用 `py -3`，macOS/Linux 可用 `python3` 选择解释器。对于本地服务的 `-c` 参数，填写单一可执行文件路径。运行 `python -c "import sys; print(sys.executable)"` 可取得该路径。PowerShell 中，若完整路径含空格，用调用运算符启动，例如 `& "C:\My Env\Scripts\python.exe" scripts/evaluation.py --help`。同一路径作为 `-c` 的值时只需加引号。
+
+1. 为在线评估安装[依赖](../scripts/requirements.txt)。
+
+   ```sh
+   python -m pip install -r scripts/requirements.txt
    ```
 
-   Or install manually:
-   ```bash
-   pip install anthropic mcp
+2. 通过当前环境的凭据管理方式提供 `ANTHROPIC_API_KEY`。将命令里的 `YOUR_MODEL_ID` 替换为账户可调用且支持工具使用的模型 ID。也可设置环境变量 `ANTHROPIC_MODEL`，命令行 `--model` 优先。工具列表和评估数据可由服务或同事在本地查验，运行 `python scripts/evaluation.py --help` 可查看 CLI 参数。
+
+3. 本地使用 **stdio** 时，评估器会自行启动服务。下面的例子会运行包内的[只读 AP 示例](../examples/ap_inventory_server.py)，按[两道测试题](../scripts/example_evaluation.xml)查询位置和楼层，再写入 UTF-8 Markdown 报告。
+
+   ```sh
+   python scripts/evaluation.py scripts/example_evaluation.xml --model YOUR_MODEL_ID --allow-tool get_access_point -c python --arg examples/ap_inventory_server.py -o "AP 评估.md"
    ```
 
-2. **Set API Key**
+   每个服务参数可以单独重复 `--arg`，带空格的路径作为一个参数加引号，以短横线开头的服务参数写成 `--arg=--config`。原有多值选项 `-a/--args`、`-e/--env` 和 `-H/--header` 仍可用，XML 路径放在这些选项之前。使用 `-e` 配置子进程需要的环境变量，各操作系统均支持 `-e "KEY=value"`。
 
-   ```bash
-   export ANTHROPIC_API_KEY=your_api_key_here
+4. 远程服务先由维护者启动。将 URL 和工具名替换为测试端点的值。使用 Streamable HTTP 时执行下列命令，已有 SSE 服务将 `-t http` 换为 `-t sse`。如服务需要请求头，使用 `-H "Header-Name: value"`。
+
+   ```sh
+   python scripts/evaluation.py cases.xml --model YOUR_MODEL_ID -t http -u "https://example.com/mcp" --allow-tool list_records -o report.md
    ```
 
-## Evaluation File Format
+### 工具范围与结果
 
-Evaluation files use XML format with `<qa_pair>` elements:
+默认选取服务明确声明 `readOnlyHint: true` 的工具。指定一个或多个 `--allow-tool NAME` 会将可用工具限定为这些名称，也适合经人工确认仅供读取、但缺少标记的旧服务。未知名称、声明 `readOnlyHint: false` 或 `destructiveHint: true` 的工具会使选择失败。脚本会校验模型每次请求的工具是否在选定范围内。
 
-```xml
-<evaluation>
-   <qa_pair>
-      <question>Find the project created in Q2 2024 with the highest number of completed tasks. What is the project name?</question>
-      <answer>Website Redesign</answer>
-   </qa_pair>
-   <qa_pair>
-      <question>Search for issues labeled as "bug" that were closed in March 2024. Which user closed the most issues? Provide their username.</question>
-      <answer>sarah_dev</answer>
-   </qa_pair>
-</evaluation>
-```
-
-## Running Evaluations
-
-The evaluation script (`scripts/evaluation.py`) supports three transport types:
-
-**Important:**
-- **stdio transport**: The evaluation script automatically launches and manages the MCP server process for you. Do not run the server manually.
-- **sse/http transports**: You must start the MCP server separately before running the evaluation. The script connects to the already-running server at the specified URL.
-
-### 1. Local STDIO Server
-
-For locally-run MCP servers (script launches the server automatically):
-
-```bash
-python scripts/evaluation.py \
-  -t stdio \
-  -c python \
-  -a my_mcp_server.py \
-  evaluation.xml
-```
-
-With environment variables:
-```bash
-python scripts/evaluation.py \
-  -t stdio \
-  -c python \
-  -a my_mcp_server.py \
-  -e API_KEY=abc123 \
-  -e DEBUG=true \
-  evaluation.xml
-```
-
-### 2. Server-Sent Events (SSE)
-
-For SSE-based MCP servers (you must start the server first):
-
-```bash
-python scripts/evaluation.py \
-  -t sse \
-  -u https://example.com/mcp \
-  -H "Authorization: Bearer token123" \
-  -H "X-Custom-Header: value" \
-  evaluation.xml
-```
-
-### 3. HTTP (Streamable HTTP)
-
-For HTTP-based MCP servers (you must start the server first):
-
-```bash
-python scripts/evaluation.py \
-  -t http \
-  -u https://example.com/mcp \
-  -H "Authorization: Bearer token123" \
-  evaluation.xml
-```
-
-## Command-Line Options
-
-```
-usage: evaluation.py [-h] [-t {stdio,sse,http}] [-m MODEL] [-c COMMAND]
-                     [-a ARGS [ARGS ...]] [-e ENV [ENV ...]] [-u URL]
-                     [-H HEADERS [HEADERS ...]] [-o OUTPUT]
-                     eval_file
-
-positional arguments:
-  eval_file             Path to evaluation XML file
-
-optional arguments:
-  -h, --help            Show help message
-  -t, --transport       Transport type: stdio, sse, or http (default: stdio)
-  -m, --model           Claude model to use (default: claude-3-7-sonnet-20250219)
-  -o, --output          Output file for report (default: print to stdout)
-
-stdio options:
-  -c, --command         Command to run MCP server (e.g., python, node)
-  -a, --args            Arguments for the command (e.g., server.py)
-  -e, --env             Environment variables in KEY=VALUE format
-
-sse/http options:
-  -u, --url             MCP server URL
-  -H, --header          HTTP headers in 'Key: Value' format
-```
-
-## Output
-
-The evaluation script generates a detailed report including:
-
-- **Summary Statistics**:
-  - Accuracy (correct/total)
-  - Average task duration
-  - Average tool calls per task
-  - Total tool calls
-
-- **Per-Task Results**:
-  - Prompt and expected response
-  - Actual response from the agent
-  - Whether the answer was correct (✅/❌)
-  - Duration and tool call details
-  - Agent's summary of its approach
-  - Agent's feedback on the tools
-
-### Save Report to File
-
-```bash
-python scripts/evaluation.py \
-  -t stdio \
-  -c python \
-  -a my_server.py \
-  -o evaluation_report.md \
-  evaluation.xml
-```
-
-## Complete Example Workflow
-
-Here's a complete example of creating and running an evaluation:
-
-1. **Create your evaluation file** (`my_evaluation.xml`):
-
-```xml
-<evaluation>
-   <qa_pair>
-      <question>Find the user who created the most issues in January 2024. What is their username?</question>
-      <answer>alice_developer</answer>
-   </qa_pair>
-   <qa_pair>
-      <question>Among all pull requests merged in Q1 2024, which repository had the highest number? Provide the repository name.</question>
-      <answer>backend-api</answer>
-   </qa_pair>
-   <qa_pair>
-      <question>Find the project that was completed in December 2023 and had the longest duration from start to finish. How many days did it take?</question>
-      <answer>127</answer>
-   </qa_pair>
-</evaluation>
-```
-
-2. **Install dependencies**:
-
-```bash
-pip install -r scripts/requirements.txt
-export ANTHROPIC_API_KEY=your_api_key
-```
-
-3. **Run evaluation**:
-
-```bash
-python scripts/evaluation.py \
-  -t stdio \
-  -c python \
-  -a github_mcp_server.py \
-  -e GITHUB_TOKEN=ghp_xxx \
-  -o github_eval_report.md \
-  my_evaluation.xml
-```
-
-4. **Review the report** in `github_eval_report.md` to:
-   - See which questions passed/failed
-   - Read the agent's feedback on your tools
-   - Identify areas for improvement
-   - Iterate on your MCP server design
-
-## Troubleshooting
-
-### Connection Errors
-
-If you get connection errors:
-- **STDIO**: Verify the command and arguments are correct
-- **SSE/HTTP**: Check the URL is accessible and headers are correct
-- Ensure any required API keys are set in environment variables or headers
-
-### Low Accuracy
-
-If many evaluations fail:
-- Review the agent's feedback for each task
-- Check if tool descriptions are clear and comprehensive
-- Verify input parameters are well-documented
-- Consider whether tools return too much or too little data
-- Ensure error messages are actionable
-
-### Timeout Issues
-
-If tasks are timing out:
-- Use a more capable model (e.g., `claude-3-7-sonnet-20250219`)
-- Check if tools are returning too much data
-- Verify pagination is working correctly
-- Consider simplifying complex questions
+报告列出每道题的期望值、实际值、通过状态、耗时及成功调用次数。通过要求答案逐字相符，且至少实际成功调用过一个选定工具。XML 需要一个 `<evaluation>` 根元素，且每个 `<qa_pair>` 都有非空的 `<question>` 与 `<answer>`。请使用稳定的样本和能逐字核对的答案。遇到模型权限错误时，核对凭据和模型 ID。工具不可用时，核对实际服务返回的名称、只读标记和测试账号权限。

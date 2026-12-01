@@ -1,6 +1,6 @@
 # Node/TypeScript MCP Server Implementation Guide (SDK v2)
 
-This guide covers building MCP servers with **v2 of the MCP TypeScript SDK** (`@modelcontextprotocol/server`), the current stable release. If the project already depends on the v1 package `@modelcontextprotocol/sdk`, use the [v1 guide](./node_mcp_server.md) or migrate first (see [Migrating a v1 Server](#migrating-a-v1-server)).
+> Adapted from Anthropic’s Apache-2.0 guide for projects using `@modelcontextprotocol/server` 2.x. Check the SDK major in the manifest and lockfile before choosing examples. Projects using `@modelcontextprotocol/sdk` 1.x have a separate [v1 guide](./node_mcp_server.md). [Source and local changes](../UPSTREAM.md)
 
 Code patterns are adapted from the [MCP TypeScript SDK examples](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples). The full v2 documentation index is `https://ts.sdk.modelcontextprotocol.io/v2/llms.txt`; every page is also served as markdown at its `.md` URL.
 
@@ -11,10 +11,11 @@ Code patterns are adapted from the [MCP TypeScript SDK examples](https://github.
 ### Install
 
 ```bash
-npm install @modelcontextprotocol/server zod
-npm install @modelcontextprotocol/express @modelcontextprotocol/node express   # Streamable HTTP only
-npm install -D @modelcontextprotocol/client typescript tsx @types/node @types/express
+npm install @modelcontextprotocol/server@2 zod@4
+npm install -D @modelcontextprotocol/client@2 typescript tsx @types/node
 ```
+
+For Streamable HTTP, also install `@modelcontextprotocol/express@2`, `@modelcontextprotocol/node@2`, `express@5` and the `@types/express` development dependency. Use your project’s package manager and retain its lockfile.
 
 ### A Server in One Screen
 
@@ -43,6 +44,8 @@ function createServer(): McpServer {
 serveStdio(createServer);
 console.error("example-mcp-server running on stdio"); // stderr: stdout carries the protocol
 ```
+
+To check this example, build it as the project entry point. In any stdio-capable MCP client, set the command to the Node executable and pass the absolute path to `dist/index.js` as one argument. Initialize, list tools, and call `example_greet` with `{"name":"MCP"}`. Expect `Hello, MCP!` in the returned text.
 
 ### v1 → v2 at a Glance
 
@@ -638,17 +641,18 @@ Write a self-check script that starts the built server, calls its tools as a cli
 ```typescript
 /**
  * Self-check: starts the built server over stdio, calls its tools, and exits non-zero on any failure.
- * Run with: npm run build && npm run smoke
+ * Run npm run build, then npm run smoke from the project root.
  */
 import { strict as assert } from "node:assert";
+import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 const client = new Client({ name: "smoke-test", version: "1.0.0" });
 await client.connect(
   new StdioClientTransport({
-    command: "node",
-    args: ["dist/index.js"],
+    command: process.execPath,
+    args: [fileURLToPath(new URL("../dist/index.js", import.meta.url))],
     // The child gets only a safe default environment; pass the server's own variables explicitly
     env: { ...getDefaultEnvironment(), EXAMPLE_API_KEY: process.env.EXAMPLE_API_KEY ?? "" }
   })
@@ -680,7 +684,7 @@ console.error("Smoke test passed");
 
 - Call read-only tools with realistic arguments; check that one invalid input is rejected
 - `StdioClientTransport` gives the child process only a safe default environment (`PATH`, `HOME`, and similar), so pass API keys and other settings in `env`
-- For an HTTP server, start it (`TRANSPORT=http npm start`) and connect with `new StreamableHTTPClientTransport(new URL("http://127.0.0.1:3000/mcp"))` from `@modelcontextprotocol/client` instead
+- For an HTTP server, set the `TRANSPORT` environment variable to `http` in the launcher and run `npm start`. Connect with `new StreamableHTTPClientTransport(new URL("http://127.0.0.1:3000/mcp"))` from `@modelcontextprotocol/client`.
 - For manual exploration, `npx @modelcontextprotocol/inspector node dist/index.js` opens an interactive UI
 - More test patterns, including in-process tests without a subprocess: `https://ts.sdk.modelcontextprotocol.io/v2/testing.md`
 
@@ -706,11 +710,10 @@ Each linked example is a runnable server and client pair from the SDK repository
 
 ## Migrating a v1 Server
 
-To move an existing `@modelcontextprotocol/sdk` server to v2, run the official codemod at the package root, then fix what it marks:
+When migrating a v1 project, run a reviewed version of the official codemod at the package root. Replace `VERSION` with the version selected for the migration.
 
 ```bash
-npx @modelcontextprotocol/codemod@latest v1-to-v2 .
-grep -rn '@mcp-codemod-error' .   # Spots the codemod could not rewrite safely
+npx @modelcontextprotocol/codemod@VERSION v1-to-v2 .
 npx tsc --noEmit
 ```
 

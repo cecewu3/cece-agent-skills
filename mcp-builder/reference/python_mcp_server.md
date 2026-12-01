@@ -1,5 +1,7 @@
 # Python MCP Server Implementation Guide
 
+> Adapted from Anthropic’s Apache-2.0 guide. The local examples target the official `mcp` 1.x package. [Source and local changes](../UPSTREAM.md)
+
 ## Overview
 
 This document provides Python-specific best practices and examples for implementing MCP servers using the MCP Python SDK. It covers server setup, tool registration patterns, input validation with Pydantic, error handling, and complete working examples.
@@ -17,18 +19,25 @@ from enum import Enum
 import httpx
 ```
 
-### Server Initialization
+### Run a local tool
+
+Save this as `server.py` in a project using the official Python SDK (`mcp` 1.x). It works with a stdio-capable MCP client and reads no external service.
+
 ```python
-mcp = FastMCP("service_mcp")
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("example_mcp")
+
+@mcp.tool()
+def example_greet(name: str) -> str:
+    """Greet someone by name."""
+    return f"Hello, {name}!"
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")
 ```
 
-### Tool Registration Pattern
-```python
-@mcp.tool(name="tool_name", annotations={...})
-async def tool_function(params: InputModel) -> str:
-    # Implementation
-    pass
-```
+Give the client the absolute path to the project’s Python executable as the command and the absolute path to `server.py` as one argument. For a virtual environment, the executable is typically `.venv/bin/python` on macOS/Linux or `.venv\Scripts\python.exe` on Windows. With a new environment, install `"mcp>=1.29,<2"` using that interpreter’s `-m pip install`. For existing projects, use the declared dependencies and lockfile. Initialize the session, list tools, and call `example_greet` with `{"name":"MCP"}`. Expect a text result of `Hello, MCP!`.
 
 ---
 
@@ -39,8 +48,7 @@ The official MCP Python SDK provides FastMCP, a high-level framework for buildin
 - Pydantic model integration for input validation
 - Decorator-based tool registration with `@mcp.tool`
 
-**For complete SDK documentation, use WebFetch to load:**
-`https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md`
+Use the SDK documentation corresponding to the project's installed version. With no network access, inspect the local package signatures for the APIs used below. [Python SDK v1.29 reference](https://github.com/modelcontextprotocol/python-sdk/tree/v1.29.0)
 
 ## Server Naming Convention
 
@@ -489,38 +497,26 @@ async def advanced_search(query: str, ctx: Context) -> str:
     '''Advanced tool with context access for logging and progress.'''
 
     # Report progress for long operations
-    await ctx.report_progress(0.25, "Starting search...")
+    await ctx.report_progress(1, total=4, message="Starting search...")
 
     # Log information for debugging
-    await ctx.log_info("Processing query", {"query": query, "timestamp": datetime.now()})
+    await ctx.info("Processing query")
 
     # Perform search
     results = await search_api(query)
-    await ctx.report_progress(0.75, "Formatting results...")
+    await ctx.report_progress(3, total=4, message="Formatting results...")
 
     # Access server configuration
     server_name = ctx.fastmcp.name
 
     return format_results(results)
 
-@mcp.tool()
-async def interactive_tool(resource_id: str, ctx: Context) -> str:
-    '''Tool that can request additional input from users.'''
-
-    # Request sensitive information when needed
-    api_key = await ctx.elicit(
-        prompt="Please provide your API key:",
-        input_type="password"
-    )
-
-    # Use the provided key
-    return await api_call(resource_id, api_key)
 ```
 
 **Context capabilities:**
-- `ctx.report_progress(progress, message)` - Report progress for long operations
-- `ctx.log_info(message, data)` / `ctx.log_error()` / `ctx.log_debug()` - Logging
-- `ctx.elicit(prompt, input_type)` - Request input from users
+- `ctx.report_progress(progress, total=..., message=...)` - Report progress for long operations
+- `ctx.info(message)` / `ctx.error(message)` / `ctx.debug(message)` - Logging
+- `ctx.elicit(message, schema)` - Request non-sensitive input when the client supports elicitation. Otherwise, accept the same input as a normal tool argument. Configure upstream API keys on the server or use a separate OAuth authorization flow for user credentials.
 - `ctx.fastmcp.name` - Access server configuration
 - `ctx.read_resource(uri)` - Read MCP resources
 
@@ -529,6 +525,10 @@ async def interactive_tool(resource_id: str, ctx: Context) -> str:
 Expose data as resources for efficient, template-based access:
 
 ```python
+from pathlib import Path
+
+DOCUMENTS = {"overview": Path(__file__).resolve().parent / "docs" / "overview.md"}
+
 @mcp.resource("file://documents/{name}")
 async def get_document(name: str) -> str:
     '''Expose documents as MCP resources.
@@ -536,9 +536,9 @@ async def get_document(name: str) -> str:
     Resources are useful for static or semi-static data that doesn't
     require complex parameters. They use URI templates for flexible access.
     '''
-    document_path = f"./docs/{name}"
-    with open(document_path, "r") as f:
-        return f.read()
+    if name not in DOCUMENTS:
+        raise ValueError("Unknown document")
+    return DOCUMENTS[name].read_text(encoding="utf-8")
 
 @mcp.resource("config://settings/{key}")
 async def get_setting(key: str, ctx: Context) -> str:
@@ -594,40 +594,43 @@ Initialize resources that persist across requests:
 from contextlib import asynccontextmanager
 
 @asynccontextmanager
-async def app_lifespan():
+async def app_lifespan(server: FastMCP):
     '''Manage resources that live for the server's lifetime.'''
     # Initialize connections, load config, etc.
     db = await connect_to_database()
     config = load_configuration()
 
     # Make available to all tools
-    yield {"db": db, "config": config}
-
-    # Cleanup on shutdown
-    await db.close()
+    try:
+        yield {"db": db, "config": config}
+    finally:
+        await db.close()
 
 mcp = FastMCP("example_mcp", lifespan=app_lifespan)
 
 @mcp.tool()
 async def query_data(query: str, ctx: Context) -> str:
     '''Access lifespan resources through context.'''
-    db = ctx.request_context.lifespan_state["db"]
+    db = ctx.request_context.lifespan_context["db"]
     results = await db.query(query)
     return format_results(results)
 ```
 
 ### Transport Options
 
-FastMCP supports two main transport mechanisms:
+Choose one transport at startup. For a local HTTP test, set the host and port when constructing the server, before registering the tools.
 
 ```python
-# stdio transport (for local tools) - default
-if __name__ == "__main__":
-    mcp.run()
+import os
 
-# Streamable HTTP transport (for remote servers)
+mcp = FastMCP("example_mcp", host="127.0.0.1", port=3000)
+# Register the tools on this instance.
+
 if __name__ == "__main__":
-    mcp.run(transport="streamable_http", port=8000)
+    if os.getenv("TRANSPORT") == "http":
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run(transport="stdio")
 ```
 
 **Transport selection:**
@@ -713,7 +716,7 @@ Before finalizing your Python MCP server implementation, ensure:
 - [ ] Constants are defined at module level in UPPER_CASE
 
 ### Testing
-- [ ] Server runs successfully: `python your_server.py --help`
+- [ ] The MCP client initializes a session, discovers the expected tool and calls it with a known input. For the [local example](#run-a-local-tool), check the greeting in the returned text.
 - [ ] All imports resolve correctly
 - [ ] Sample tool calls work as expected
 - [ ] Error scenarios handled gracefully

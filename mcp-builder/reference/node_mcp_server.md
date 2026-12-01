@@ -1,6 +1,6 @@
 # Node/TypeScript MCP Server Implementation Guide
 
-> **This guide covers v1 of the TypeScript SDK (`@modelcontextprotocol/sdk`).** Use it only for projects that already depend on v1. For new servers, use the [v2 guide](./node_mcp_server_v2.md).
+> Adapted from Anthropic’s Apache-2.0 guide for projects using `@modelcontextprotocol/sdk` 1.x. Check the project’s manifest and lockfile for its SDK major. Projects using `@modelcontextprotocol/server` 2.x have a separate [v2 guide](./node_mcp_server_v2.md). [Source and local changes](../UPSTREAM.md)
 
 ## Overview
 
@@ -15,7 +15,6 @@ This document provides Node/TypeScript-specific best practices and examples for 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import express from "express";
 import { z } from "zod";
 ```
 
@@ -539,18 +538,18 @@ async function getUser(id: string): Promise<any> {
   "scripts": {
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "clean": "rm -rf dist"
+    "build": "tsc"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.6.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "axios": "^1.7.9",
-    "zod": "^3.23.8"
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/express": "^5.0.0",
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
@@ -585,177 +584,46 @@ async function getUser(id: string): Promise<any> {
 
 ## Complete Example
 
+Save the tool factory as `src/server.ts`. The two sample records let any MCP client verify the result without a service account.
+
 ```typescript
-#!/usr/bin/env node
-/**
- * MCP Server for Example Service.
- *
- * This server provides tools to interact with Example API, including user search,
- * project management, and data export capabilities.
- */
-
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import axios, { AxiosError } from "axios";
 
-// Constants
-const API_BASE_URL = "https://api.example.com/v1";
-const CHARACTER_LIMIT = 25000;
+const users = [
+  { id: "U1", name: "Lin" },
+  { id: "U2", name: "Rosa" }
+];
 
-// Enums
-enum ResponseFormat {
-  MARKDOWN = "markdown",
-  JSON = "json"
-}
-
-// Zod schemas
-const UserSearchInputSchema = z.object({
-  query: z.string()
-    .min(2, "Query must be at least 2 characters")
-    .max(200, "Query must not exceed 200 characters")
-    .describe("Search string to match against names/emails"),
-  limit: z.number()
-    .int()
-    .min(1)
-    .max(100)
-    .default(20)
-    .describe("Maximum results to return"),
-  offset: z.number()
-    .int()
-    .min(0)
-    .default(0)
-    .describe("Number of results to skip for pagination"),
-  response_format: z.nativeEnum(ResponseFormat)
-    .default(ResponseFormat.MARKDOWN)
-    .describe("Output format: 'markdown' for human-readable or 'json' for machine-readable")
-}).strict();
-
-type UserSearchInput = z.infer<typeof UserSearchInputSchema>;
-
-// Shared utility functions
-async function makeApiRequest<T>(
-  endpoint: string,
-  method: "GET" | "POST" | "PUT" | "DELETE" = "GET",
-  data?: any,
-  params?: any
-): Promise<T> {
-  try {
-    const response = await axios({
-      method,
-      url: `${API_BASE_URL}/${endpoint}`,
-      data,
-      params,
-      timeout: 30000,
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      }
-    });
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
-}
-
-function handleApiError(error: unknown): string {
-  if (error instanceof AxiosError) {
-    if (error.response) {
-      switch (error.response.status) {
-        case 404:
-          return "Error: Resource not found. Please check the ID is correct.";
-        case 403:
-          return "Error: Permission denied. You don't have access to this resource.";
-        case 429:
-          return "Error: Rate limit exceeded. Please wait before making more requests.";
-        default:
-          return `Error: API request failed with status ${error.response.status}`;
-      }
-    } else if (error.code === "ECONNABORTED") {
-      return "Error: Request timed out. Please try again.";
+export function createServer(): McpServer {
+  const server = new McpServer({ name: "example-mcp-server", version: "1.0.0" });
+  server.registerTool(
+    "example_search_users",
+    {
+      description: "Find names in the sample directory.",
+      inputSchema: { query: z.string().min(1) },
+      annotations: { readOnlyHint: true, openWorldHint: false }
+    },
+    async ({ query }) => {
+      const matches = users.filter(user => user.name.toLowerCase().includes(query.toLowerCase()));
+      return { content: [{ type: "text", text: JSON.stringify(matches) }] };
     }
-  }
-  return `Error: Unexpected error occurred: ${error instanceof Error ? error.message : String(error)}`;
-}
-
-// Create MCP server instance
-const server = new McpServer({
-  name: "example-mcp",
-  version: "1.0.0"
-});
-
-// Register tools
-server.registerTool(
-  "example_search_users",
-  {
-    title: "Search Example Users",
-    description: `[Full description as shown above]`,
-    inputSchema: UserSearchInputSchema,
-    annotations: {
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: true
-    }
-  },
-  async (params: UserSearchInput) => {
-    // Implementation as shown above
-  }
-);
-
-// Main function
-// For stdio (local):
-async function runStdio() {
-  if (!process.env.EXAMPLE_API_KEY) {
-    console.error("ERROR: EXAMPLE_API_KEY environment variable is required");
-    process.exit(1);
-  }
-
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error("MCP server running via stdio");
-}
-
-// For streamable HTTP (remote):
-async function runHTTP() {
-  if (!process.env.EXAMPLE_API_KEY) {
-    console.error("ERROR: EXAMPLE_API_KEY environment variable is required");
-    process.exit(1);
-  }
-
-  const app = express();
-  app.use(express.json());
-
-  app.post('/mcp', async (req, res) => {
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-      enableJsonResponse: true
-    });
-    res.on('close', () => transport.close());
-    await server.connect(transport);
-    await transport.handleRequest(req, res, req.body);
-  });
-
-  const port = parseInt(process.env.PORT || '3000');
-  app.listen(port, () => {
-    console.error(`MCP server running on http://localhost:${port}/mcp`);
-  });
-}
-
-// Choose transport based on environment
-const transport = process.env.TRANSPORT || 'stdio';
-if (transport === 'http') {
-  runHTTP().catch(error => {
-    console.error("Server error:", error);
-    process.exit(1);
-  });
-} else {
-  runStdio().catch(error => {
-    console.error("Server error:", error);
-    process.exit(1);
-  });
+  );
+  return server;
 }
 ```
+
+Save the stdio entry point as `src/index.ts`.
+
+```typescript
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createServer } from "./server.js";
+
+await createServer().connect(new StdioServerTransport());
+```
+
+Run `npm run build` from the directory containing `package.json`. Configure the client with the Node executable as its command and the absolute path to `dist/index.js` as one argument. List tools and call `example_search_users` with `{"query":"lin"}`. The returned text decodes to `[{"id":"U1","name":"Lin"}]`. An empty query should give a tool error.
+
 
 ---
 
@@ -766,48 +634,28 @@ if (transport === 'http') {
 Expose data as resources for efficient, URI-based access:
 
 ```typescript
-import { ResourceTemplate } from "@modelcontextprotocol/sdk/types.js";
+import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 
-// Register a resource with URI template
+const documents = new Map([["overview", "Example directory overview"]]);
+const template = new ResourceTemplate("example://documents/{name}", {
+  list: async () => ({
+    resources: Array.from(documents.keys(), name => ({
+      uri: `example://documents/${encodeURIComponent(name)}`,
+      name,
+      mimeType: "text/plain"
+    }))
+  })
+});
 server.registerResource(
-  {
-    uri: "file://documents/{name}",
-    name: "Document Resource",
-    description: "Access documents by name",
-    mimeType: "text/plain"
-  },
-  async (uri: string) => {
-    // Extract parameter from URI
-    const match = uri.match(/^file:\/\/documents\/(.+)$/);
-    if (!match) {
-      throw new Error("Invalid URI format");
-    }
-
-    const documentName = match[1];
-    const content = await loadDocument(documentName);
-
-    return {
-      contents: [{
-        uri,
-        mimeType: "text/plain",
-        text: content
-      }]
-    };
+  "document",
+  template,
+  { description: "Read a sample document", mimeType: "text/plain" },
+  async (uri, { name }) => {
+    const text = typeof name === "string" ? documents.get(name) : undefined;
+    if (text === undefined) throw new Error("Unknown document");
+    return { contents: [{ uri: uri.href, mimeType: "text/plain", text }] };
   }
 );
-
-// List available resources dynamically
-server.registerResourceList(async () => {
-  const documents = await getAvailableDocuments();
-  return {
-    resources: documents.map(doc => ({
-      uri: `file://documents/${doc.name}`,
-      name: doc.name,
-      mimeType: "text/plain",
-      description: doc.description
-    }))
-  };
-});
 ```
 
 **When to use Resources vs Tools:**
@@ -820,30 +668,31 @@ server.registerResourceList(async () => {
 
 The TypeScript SDK supports two main transport mechanisms:
 
-#### Streamable HTTP (Recommended for Remote Servers)
+#### Streamable HTTP
+
+For a local HTTP test, use this alternative `src/index.ts` with the tool factory from the complete example. Each request gets a fresh server and transport. The application binds to the loopback interface and uses the v1 SDK’s host validation.
 
 ```typescript
+import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import express from "express";
+import { createServer } from "./server.js";
 
-const app = express();
-app.use(express.json());
-
-app.post('/mcp', async (req, res) => {
-  // Create new transport for each request (stateless, prevents request ID collisions)
+const host = "127.0.0.1";
+const app = createMcpExpressApp({ host });
+app.post("/mcp", async (req, res) => {
+  const server = createServer();
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true
   });
-
-  res.on('close', () => transport.close());
-
+  res.on("close", () => { void server.close(); });
   await server.connect(transport);
   await transport.handleRequest(req, res, req.body);
 });
-
-app.listen(3000);
+app.listen(3000, host);
 ```
+
+Connect an HTTP-capable client to `http://127.0.0.1:3000/mcp`. Remote deployment also requires TLS, validation of the served hosts and allowed origins, and authentication and authorization for incoming requests.
 
 #### stdio (For Local Integrations)
 
@@ -863,15 +712,8 @@ await server.connect(transport);
 Notify clients when server state changes:
 
 ```typescript
-// Notify when tools list changes
-server.notification({
-  method: "notifications/tools/list_changed"
-});
-
-// Notify when resources change
-server.notification({
-  method: "notifications/resources/list_changed"
-});
+server.sendToolListChanged();
+server.sendResourceListChanged();
 ```
 
 Use notifications sparingly - only when server capabilities genuinely change.

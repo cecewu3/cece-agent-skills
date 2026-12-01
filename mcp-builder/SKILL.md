@@ -1,252 +1,49 @@
 ---
 name: mcp-builder
-description: Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).
-license: Complete terms in LICENSE.txt
+description: "设计、实现或验收 MCP（Model Context Protocol）服务，把 API 或本地数据提供给 Agent 调用。Use to design MCP tools, build a Python or TypeScript MCP server, or verify tools/list and tools/call from a client."
+license: Apache-2.0
 ---
 
-# MCP Server Development Guide
+# 设计、实现和验收 MCP 服务
 
-## Overview
+本库改编自 Anthropic 的 MCP Builder，供业务同事、开发者和测试人员使用。[上游版本与改编说明](UPSTREAM.md)
 
-Create MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. The quality of an MCP server is measured by how well it enables LLMs to accomplish real-world tasks.
+先用一句话写出使用者要完成的任务。例如「现场同事报出 AP 资产编号后，Agent 能查到安装位置」。据此确定要交付工具设计、可运行的服务，还是一份现有服务的验收记录。沿用项目的工作语言、依赖版本和客户端。
 
----
+| 手头的条件 | 可以交付什么 | 怎样核对 |
+| --- | --- | --- |
+| 只有对话、接口文档或几行样本 | 可复制的工具契约，包括用途、输入、返回值、权限和验收用例 | 让需求方用一条已知记录和一个反例核对预期，标为「设计已核对」 |
+| 能读写项目和运行命令 | 服务代码、依赖、启动方式，以及本地调用记录 | 编译或导入后，用 MCP 客户端列出工具、实际调用并比对返回值 |
+| 能使用现成的 MCP 客户端或测试环境 | 指定客户端、传输和数据范围内的验收结果 | 记录客户端实际发现的工具、调用参数和返回值。外部服务尚未连通时，保留用于复测的输入 |
 
-# Process
+## 1. 把一个任务写成工具契约
 
-## 🚀 High-Level Workflow
+- 从用户会说的请求出发，为动作选稳定的工具名。说明谁会调用、数据来自哪里、返回哪些字段。查询工具写清筛选、分页或无记录的行为。写入工具还要说明副作用、所需权限，以及重试是否会重复写入。
+- 用 JSON Schema 描述必填字段、类型和限制。给出一组输入和对应输出，区分格式错误、无记录和上游暂时不可用。给只显示文本的客户端提供可读结果，有结构化输出时让两者表达相同的值。
+- 同事可以直接打开[合成 AP 清单与用例](examples/ap-inventory.json)演练。试着问「`AP-001` 安装在哪里？」先从清单独立查出预期，再对照用例。随后试一个合法但不存在的编号和一个格式错误的编号。填入的预期值可交给开发者用作验收依据。[工具设计参考](reference/mcp_best_practices.md)
 
-Creating a high-quality MCP server involves four main phases:
+只有对话时，把契约和用例直接交给用户。有本地文档就按其版本设计。能联网时可查项目所用版本的规范和 SDK。无法核实的接口、字段或版本写为待确认。[MCP 规范](https://modelcontextprotocol.io/specification)
 
-### Phase 1: Deep Research and Planning
+## 2. 在项目里实现
 
-#### 1.1 Understand Modern MCP Design
+先查看依赖清单和锁文件。Python 可按项目版本使用 FastMCP，TypeScript 根据实际包名和主版本选择指南。保留已有调用方使用的工具名、字段和传输。桌面客户端能启动本地进程时可选 stdio，只接受远程 URL 的客户端需要它支持的 HTTP 端点。[Python](reference/python_mcp_server.md) · [TypeScript v1](reference/node_mcp_server.md) · [TypeScript v2](reference/node_mcp_server_v2.md)
 
-**API Coverage vs. Workflow Tools:**
-Balance comprehensive API endpoint coverage with specialized workflow tools. Workflow tools can be more convenient for specific tasks, while comprehensive coverage gives agents flexibility to compose operations. Performance varies by client—some clients benefit from code execution that combines basic tools, while others work better with higher-level workflows. When uncertain, prioritize comprehensive API coverage.
+实现时把输入校验、调用上游和格式化结果分开。stdio 的标准输出用于协议消息，诊断信息写到标准错误。远程服务按预期调用方配置身份验证和访问范围。把可用工具限制在该任务确实需要的操作，工具注解只描述行为，权限由服务或凭据实际控制。
 
-**Tool Naming and Discoverability:**
-Clear, descriptive tool names help agents find the right tools quickly. Use consistent prefixes (e.g., `github_create_issue`, `github_list_repos`) and action-oriented naming.
+**用包里的只读示例试接一个客户端。** 这个示例从同目录的 JSON 读取合成数据，启动与调用均可离线。参考服务需要 Python 3.10 或更高版本。若环境还没有依赖，先用该环境的解释器安装 `python -m pip install "mcp>=1.12,<2"`。Windows 可用 `py -3`、macOS/Linux 可用 `python3` 选择解释器。安装和启动应使用同一个环境。
 
-**Context Management:**
-Agents benefit from concise tool descriptions and the ability to filter/paginate results. Design tools that return focused, relevant data. Some clients support code execution which can help agents filter and process data efficiently.
+在支持 stdio 的客户端创建本地服务。启动命令填写该环境的 Python 可执行文件，参数列表只放一个元素，即解压目录内 [ap_inventory_server.py](examples/ap_inventory_server.py) 的完整路径。路径包含空格也作为一个参数传入。客户端负责启动子进程。直接在终端启动时进程会等待客户端消息。
 
-**Actionable Error Messages:**
-Error messages should guide agents toward solutions with specific suggestions and next steps.
+## 3. 验收并交接
 
-#### 1.2 Study MCP Protocol Documentation
+1. 用客户端的工具列表或协议方法 `tools/list` 查找工具，核对输入 schema。使用 AP 示例时应找到 `get_access_point`。
+2. 用客户端的调用界面或 `tools/call` 传入 `{"asset_id":"AP-001"}`，预期返回二楼「东区会议室」。再查 `AP-999`，预期为 `not_found`。小写的 `ap-001` 应触发输入错误。在自己的服务上，用同样的方法替换为获准使用的测试记录。
+3. 记录每项的**输入、预期、实际返回和状态**。仅讨论过的写「未运行」，执行并满足预期的写「通过」，不一致时附错误与复现输入。记录 SDK、客户端和测试数据来源，方便下一位同事复测。只在本地样本上通过时，单独列出目标客户端或真实 API 仍待验证的项目。
 
-**Navigate the MCP specification:**
+要评估模型能否自主选对工具，可让同事或任一支持 MCP 的 Agent 用相同的问题操作，比较答案与调用记录。也可以按[评估指南](reference/evaluation.md)使用可选的 Anthropic 脚本。后者需要网络、API 凭据和账户可用的模型，问题、工具描述和返回结果会发给该 API。设计、样本演练和本地 MCP 调用均可独立完成。
 
-Start with the sitemap to find relevant pages: `https://modelcontextprotocol.io/sitemap.xml`
+## English quick start
 
-Then fetch specific pages with `.md` suffix for markdown format (e.g., `https://modelcontextprotocol.io/specification/draft.md`).
+With chat alone, use the [sample inventory](examples/ap-inventory.json) to write a tool contract and predict the three outcomes. Mark them as a walkthrough. To run the same cases, configure a stdio client with your Python interpreter as the command and the absolute path to [ap_inventory_server.py](examples/ap_inventory_server.py) as its single argument. The example needs Python 3.10+ and `mcp>=1.12,<2`.
 
-Key pages to review:
-- Specification overview and architecture
-- Transport mechanisms (streamable HTTP, stdio)
-- Tool, resource, and prompt definitions
-
-#### 1.3 Study Framework Documentation
-
-**Recommended stack:**
-- **Language**: TypeScript (high-quality SDK support and good compatibility in many execution environments e.g. MCPB. Plus AI models are good at generating TypeScript code, benefiting from its broad usage, static typing and good linting tools)
-- **Transport**: Streamable HTTP for remote servers, using stateless JSON (simpler to scale and maintain, as opposed to stateful sessions and streaming responses). stdio for local servers.
-
-**Load framework documentation:**
-
-- **MCP Best Practices**: [📋 View Best Practices](./reference/mcp_best_practices.md) - Core guidelines
-
-**For TypeScript (recommended):**
-
-The TypeScript SDK has two major versions. Pick one before writing code:
-- **v2** (`@modelcontextprotocol/server`): the current stable release. Use it for new servers.
-- **v1** (`@modelcontextprotocol/sdk`): receives bug and security fixes only. Use it only when the project's `package.json` already depends on `@modelcontextprotocol/sdk`, or migrate that project with `npx @modelcontextprotocol/codemod@latest v1-to-v2 .`
-
-If the project already uses v1, tell the user once, in a sentence or two, that v2 (`@modelcontextprotocol/server`) is the current stable release, that v1 receives only bug and security fixes, and that `npx @modelcontextprotocol/codemod@latest v1-to-v2 .` migrates the project. Then continue with v1 unless the user asks to migrate.
-
-Don't mix the two in one project: v1 code samples (imports from `@modelcontextprotocol/sdk/...`) don't apply to v2.
-
-- **TypeScript SDK (v2)**: Use WebFetch to load `https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md`; the full docs index is `https://ts.sdk.modelcontextprotocol.io/v2/llms.txt`
-- [⚡ TypeScript Guide (v2)](./reference/node_mcp_server_v2.md) - TypeScript patterns and examples
-- For v1 projects only: `https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/v1.x/README.md` and the [TypeScript Guide (v1)](./reference/node_mcp_server.md)
-
-**For Python:**
-- **Python SDK**: Use WebFetch to load `https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md`
-- [🐍 Python Guide](./reference/python_mcp_server.md) - Python patterns and examples
-
-#### 1.4 Plan Your Implementation
-
-**Understand the API:**
-Review the service's API documentation to identify key endpoints, authentication requirements, and data models. Use web search and WebFetch as needed.
-
-**Tool Selection:**
-Prioritize comprehensive API coverage. List endpoints to implement, starting with the most common operations.
-
----
-
-### Phase 2: Implementation
-
-#### 2.1 Set Up Project Structure
-
-See language-specific guides for project setup:
-- [⚡ TypeScript Guide (v2)](./reference/node_mcp_server_v2.md) - Project structure, package.json, tsconfig.json ([v1](./reference/node_mcp_server.md) for existing v1 projects)
-- [🐍 Python Guide](./reference/python_mcp_server.md) - Module organization, dependencies
-
-#### 2.2 Implement Core Infrastructure
-
-Create shared utilities:
-- API client with authentication
-- Error handling helpers
-- Response formatting (JSON/Markdown)
-- Pagination support
-
-#### 2.3 Implement Tools
-
-For each tool:
-
-**Input Schema:**
-- Use Zod (TypeScript) or Pydantic (Python)
-- Include constraints and clear descriptions
-- Add examples in field descriptions
-
-**Output Schema:**
-- Define `outputSchema` where possible for structured data
-- Use `structuredContent` in tool responses (TypeScript SDK feature)
-- Helps clients understand and process tool outputs
-
-**Tool Description:**
-- Concise summary of functionality
-- Parameter descriptions
-- Return type schema
-
-**Implementation:**
-- Async/await for I/O operations
-- Proper error handling with actionable messages
-- Support pagination where applicable
-- Return both text content and structured data when using modern SDKs
-
-**Annotations:**
-- `readOnlyHint`: true/false
-- `destructiveHint`: true/false
-- `idempotentHint`: true/false
-- `openWorldHint`: true/false
-
----
-
-### Phase 3: Review and Test
-
-#### 3.1 Code Quality
-
-Review for:
-- No duplicated code (DRY principle)
-- Consistent error handling
-- Full type coverage
-- Clear tool descriptions
-
-#### 3.2 Build and Test
-
-**TypeScript:**
-- Run `npm run build` to verify compilation
-- v2 projects: run the self-check script from the [v2 guide](./reference/node_mcp_server_v2.md#verify-your-server) against the built server
-- Test with MCP Inspector: `npx @modelcontextprotocol/inspector`
-
-**Python:**
-- Verify syntax: `python -m py_compile your_server.py`
-- Test with MCP Inspector
-
-See language-specific guides for detailed testing approaches and quality checklists.
-
----
-
-### Phase 4: Create Evaluations
-
-After implementing your MCP server, create comprehensive evaluations to test its effectiveness.
-
-**Load [✅ Evaluation Guide](./reference/evaluation.md) for complete evaluation guidelines.**
-
-#### 4.1 Understand Evaluation Purpose
-
-Use evaluations to test whether LLMs can effectively use your MCP server to answer realistic, complex questions.
-
-#### 4.2 Create 10 Evaluation Questions
-
-To create effective evaluations, follow the process outlined in the evaluation guide:
-
-1. **Tool Inspection**: List available tools and understand their capabilities
-2. **Content Exploration**: Use READ-ONLY operations to explore available data
-3. **Question Generation**: Create 10 complex, realistic questions
-4. **Answer Verification**: Solve each question yourself to verify answers
-
-#### 4.3 Evaluation Requirements
-
-Ensure each question is:
-- **Independent**: Not dependent on other questions
-- **Read-only**: Only non-destructive operations required
-- **Complex**: Requiring multiple tool calls and deep exploration
-- **Realistic**: Based on real use cases humans would care about
-- **Verifiable**: Single, clear answer that can be verified by string comparison
-- **Stable**: Answer won't change over time
-
-#### 4.4 Output Format
-
-Create an XML file with this structure:
-
-```xml
-<evaluation>
-  <qa_pair>
-    <question>Find discussions about AI model launches with animal codenames. One model needed a specific safety designation that uses the format ASL-X. What number X was being determined for the model named after a spotted wild cat?</question>
-    <answer>3</answer>
-  </qa_pair>
-<!-- More qa_pairs... -->
-</evaluation>
-```
-
----
-
-# Reference Files
-
-## 📚 Documentation Library
-
-Load these resources as needed during development:
-
-### Core MCP Documentation (Load First)
-- **MCP Protocol**: Start with sitemap at `https://modelcontextprotocol.io/sitemap.xml`, then fetch specific pages with `.md` suffix
-- [📋 MCP Best Practices](./reference/mcp_best_practices.md) - Universal MCP guidelines including:
-  - Server and tool naming conventions
-  - Response format guidelines (JSON vs Markdown)
-  - Pagination best practices
-  - Transport selection (streamable HTTP vs stdio)
-  - Security and error handling standards
-
-### SDK Documentation (Load During Phase 1/2)
-- **Python SDK**: Fetch from `https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md`
-- **TypeScript SDK (v2)**: Fetch from `https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md`; full docs index at `https://ts.sdk.modelcontextprotocol.io/v2/llms.txt`
-- **TypeScript SDK (v1, existing v1 projects only)**: Fetch from `https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/v1.x/README.md`
-
-### Language-Specific Implementation Guides (Load During Phase 2)
-- [🐍 Python Implementation Guide](./reference/python_mcp_server.md) - Complete Python/FastMCP guide with:
-  - Server initialization patterns
-  - Pydantic model examples
-  - Tool registration with `@mcp.tool`
-  - Complete working examples
-  - Quality checklist
-
-- [⚡ TypeScript Implementation Guide (SDK v2)](./reference/node_mcp_server_v2.md) - Complete TypeScript guide for `@modelcontextprotocol/server` with:
-  - Project setup and the server factory
-  - Tool design: Zod 4 schemas, output formats, pagination, errors
-  - A complete example serving stdio and Streamable HTTP, plus bearer auth
-  - Resources, prompts, and notifications
-  - A self-check script to verify the built server
-  - Links to SDK examples for advanced features
-  - A v1 → v2 translation table, migration steps, and a quality checklist
-
-- [⚡ TypeScript Implementation Guide (SDK v1)](./reference/node_mcp_server.md) - The equivalent guide for existing `@modelcontextprotocol/sdk` projects
-
-### Evaluation Guide (Load During Phase 4)
-- [✅ Evaluation Guide](./reference/evaluation.md) - Complete evaluation creation guide with:
-  - Question creation guidelines
-  - Answer verification strategies
-  - XML format specifications
-  - Example questions and answers
-  - Running an evaluation with the provided scripts
+List the tools, then call `get_access_point` with `{"asset_id":"AP-001"}`. Expect floor 2 and location `东区会议室`. Compare the missing and invalid IDs in the fixture as well. Hand off the expected and observed results, client and SDK version. Record any case you could not run as untested.

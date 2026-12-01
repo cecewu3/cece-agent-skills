@@ -53,7 +53,7 @@
 | 技能 | 什么时候用，能得到什么 |
 | --- | --- |
 | [skill-creator](skill-creator/SKILL.md) | 编写或改进 Agent Skill，用触发样例和相同任务比较基线与改版的交付效果。 |
-| [mcp-builder](mcp-builder/SKILL.md) | 用 TypeScript 或 Python 将外部 API 封装成 MCP 服务，设计工具的输入输出，并用评估用例验证模型能否完成实际任务。 |
+| [mcp-builder](mcp-builder/SKILL.md) | 将 API 或本地数据设计成 MCP 工具。业务同事可用合成样本核对输入输出，开发者可用 Python 或 TypeScript 实现服务，在客户端验证实际调用。 |
 
 ## 安装与调用
 
@@ -172,6 +172,10 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 
 - 「用 academy-guide 帮我找一份官方入门材料。我想在 Claude 里把同一个项目的文档放在一起，供后续对话参考。」能查到有效官方目录时按学习目标选具体条目，否则使用对应的 Academy 入口。
 - 「用 skill-creator 评估我的周报技能。给两个 Agent 同一份勘测记录，各自对比启用技能与未启用时的结果。核查有没有把待确认项写成事实，并附原文证据。」
+
+**把设备清单做成 MCP 工具**
+
+「用 mcp-builder 设计一个按资产编号查询 AP 安装位置的工具。先用包里的合成清单给我看查到、查无记录和编号填错时分别会得到什么。如果能启动本地服务，再通过 MCP 客户端实际调用，把结果填在预期旁边。」[合成清单与验收用例](mcp-builder/examples/ap-inventory.json)
 
 **审查客户图纸或做无线规划**
 

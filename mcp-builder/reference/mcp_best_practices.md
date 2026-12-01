@@ -1,5 +1,7 @@
 # MCP Server Best Practices
 
+> Adapted from Anthropic’s Apache-2.0 guide with guidance for client capability negotiation and portable stdio configuration. [Source and local changes](../UPSTREAM.md)
+
 ## Quick Reference
 
 ### Server Naming
@@ -136,7 +138,7 @@ Example pagination response:
 - Integrating with desktop applications
 - Single-user, single-session scenarios
 
-**Note**: stdio servers should NOT log to stdout (use stderr for logging)
+Keep stdout dedicated to protocol messages and send logs to stderr. In the client configuration, set the executable and argument list separately, using absolute paths for a project interpreter and entry point. A path containing spaces stays a single argument. Desktop clients can launch in a different working directory and with a different `PATH` from a terminal.
 
 ### Transport Selection
 
@@ -145,7 +147,9 @@ Example pagination response:
 | **Deployment** | Local | Remote |
 | **Clients** | Single | Multiple |
 | **Complexity** | Low | Medium |
-| **Real-time** | No | Yes |
+| **Messages and notifications** | Over the subprocess pipes | Over the HTTP connection |
+
+Check which transport the actual client supports. During initialization, inspect the negotiated capabilities before relying on optional features such as elicitation. A client that only calls tools can still accept normal arguments and show text results.
 
 ---
 
