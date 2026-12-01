@@ -32,6 +32,35 @@ class SkillPackages(unittest.TestCase):
             cwd=cls.work, check=True,
         )
 
+    def test_readme_lists_each_skill_once_in_a_named_category(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        # Links in installation examples or in commented-out tables cannot serve as index entries.
+        visible = re.sub(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$|<!--.*?-->", "",
+                         readme, flags=re.MULTILINE | re.DOTALL)
+        section = re.search(r"^##[ \t]+按用途查找技能[ \t]*\n(.*?)(?=^##[ \t]+|\Z)",
+                            visible, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(section, "README is missing the skill index: ## 按用途查找技能")
+        categories = []
+        for line in section[1].splitlines():
+            heading = re.fullmatch(r"###(?:[ \t]+(.*))?", line.strip())
+            if heading:
+                title = (heading[1] or "").strip()
+                self.assertTrue(title.strip("# "), "Skill index category heading is empty")
+                categories.append((title, []))
+                continue
+            entry = re.match(r"^\s*\|\s*\[([^\]|]+)\]\(([^\s)]+)\)\s*\|", line)
+            if entry:
+                name, target = entry.groups()
+                self.assertTrue(categories, f"{name} must appear under a ### category")
+                self.assertEqual(target, f"{name}/SKILL.md", f"Wrong skill index link for {name}")
+                categories[-1][1].append(name)
+        self.assertTrue(categories, "Skill index has no named categories")
+        listed = []
+        for title, names in categories:
+            self.assertTrue(names, f"Skill index category has no entries: {title}")
+            listed.extend(names)
+        self.assertCountEqual(listed, self.skills)
+
     def test_archive_matches_skill_and_references(self):
         self.assertTrue(self.skills)
         self.assertEqual(sorted(p.stem for p in self.work.glob("*.zip")), self.skills)
