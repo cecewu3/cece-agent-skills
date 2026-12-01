@@ -2,6 +2,34 @@
 
 从[首页分类表](README.md#按用途查找技能)选一个技能。想用正式版，可下载 Release 里的同名 ZIP；想试尚未合并的改动，可下载该 PR 的构建产物，或安装对应分支的本地副本。入口、脚本、模板和参考资料都应取自所选版本。
 
+## 先审查再安装
+
+把待安装或更新的单个技能放到临时资料目录。如果下载的是 ZIP，先用能安全处理不可信压缩包的解压工具解开，找到直接包含 `SKILL.md` 的文件夹。让 Agent 从另一个可信项目开始审查，把候选保留在所有客户端的自动发现目录之外。
+
+**第一次准备工具。** 从你信任的版本取得本仓库的完整副本，核对[审查脚本](scripts/review_install.py)和随附的[静态检查器](skills/skill-scanner/)。这份副本与待审技能分别存放。在独立 Python 环境安装 Cisco CLI，下面以已配置的 pipx 为例。安装依赖需要网络，基础扫描在本地进行。受控安装还需要支持 `gh skill install --from-local` 的 GitHub CLI。
+
+```sh
+pipx install --python python3.12 "cisco-ai-skill-scanner==2.3.2"
+```
+
+**检查候选。** 在准备安装技能的目标项目中执行下面的命令。将脚本和候选路径换成本机的路径。在 Windows 可用 `py -3` 运行脚本，并为 pipx 指定本机已有的 Python 3.12 解释器路径；Linux 和 macOS 可使用 `python3`。扫描器位于 PATH 之外时，用 `--scanner` 指定可信 CLI 的绝对路径。
+
+```sh
+python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-skill
+```
+
+先看静态检查列出的文件和位置，再让审查者结合授权范围给出结论。可使用随包的[中文复核流程](skills/check-skills-zh/README.md)或已启用的 OpenAI 官方 `check-skills`。例如，查询用的 Skill 要写全局配置，就应说明具体用途、改动位置和原因；需要收窄权限时，在候选副本中修改，再从头扫描。缺失文件、未检查的内容及扫描失败要单列。云端 Agent 复核时，提交给模型的文件内容受该客户端的数据设置约束。
+
+**安装已复核的版本。** 确认复核结论为 `PASS` 后，把该次审查的目录摘要填入下方命令。这个摘要绑定技能内容，和下载 ZIP 本身的哈希有区别。安装入口会再次检查临时快照，并使用同一份快照调用 GitHub CLI。以后更新时重新审查新版本。
+
+```sh
+python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-skill --install --agent codex --scope project --reviewed-sha256 REVIEWED_SHA256
+```
+
+此入口能阻断经它发起的安装。手动复制、网页上传以及直接执行 `gh skill install` 都由相应客户端处理。使用这些入口时，先完成上面的检查，再导入同一份已审材料。
+
+自动检查与语义复核有不同的覆盖范围。例如，含 DWG 或 XLS 二进制夹具的技能可能通过 Cisco 的高危阈值，但本地文本检查仍会将夹具列为未覆盖，受控入口此时会暂停。先取得能独立核实的材料，或由维护者提供可完整检查的变体，再为新快照复核。仅持有摘要不能消除覆盖缺口。
+
 ## 网页客户端和无需命令行的安装
 
 1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
@@ -17,7 +45,9 @@
 ```text
 请从 https://github.com/cecewu3/cece-agent-skills 为我当前使用的 Agent 安装 Skill。
 
-若我给了本地仓库、分支或 PR，使用指定副本或提交；否则读取仓库默认分支，并记录本次读取的提交。从所选版本 README 的「按用途查找技能」打开技能链接，定位同目录的 SKILL.md，安装它所在的整个文件夹。同一次安装使用同一份源码。默认安装全部 Skill。如果我指定了名称或分类，只安装所选技能。仅在我明确要求复现历史版本时使用旧提交或标签。
+若我给了本地仓库、分支或 PR，使用指定副本或提交；否则读取仓库默认分支，并记录本次读取的提交。从所选版本 README 的「按用途查找技能」打开技能链接，定位同目录的 SKILL.md。同一次安装使用同一份源码。默认安装全部 Skill。如果我指定了名称或分类，只安装所选技能。仅在我明确要求复现历史版本时使用旧提交或标签。
+
+先把候选放在不会被客户端加载的地方，按可信副本 INSTALL.md 的「先审查再安装」逐个扫描并复核。高危或复核未通过、扫描出错、覆盖不全时暂停该技能，列出原因和修复建议。对通过项安装同一已审快照；手动导入时告诉我该选哪一个包。
 
 识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
 

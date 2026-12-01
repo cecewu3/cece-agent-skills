@@ -1,5 +1,7 @@
 # MCP Server Evaluation Guide
 
+随包评估器每题最多调用模型 12 轮。如果最后一轮仍请求工具，该题记为未完成，报告保留已有调用记录，随后继续下一题。
+
 本文由 cece-agent-skills 根据 Anthropic 原版改编。初次接入时，先用包里的两道 AP 查询题，各调用一次工具，用已知答案核对从请求到报告的流程。评估复杂服务时，可按实际工作流扩展到约 10 道独立题，覆盖分页、关联查询、歧义和错误处理。[两道示例题](../scripts/example_evaluation.xml)
 
 ## Overview

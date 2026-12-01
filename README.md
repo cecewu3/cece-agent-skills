@@ -8,7 +8,7 @@
 
 ## 按用途查找技能
 
-[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [网络规划](#网络规划) · [技能开发与评估](#技能开发与评估)
+[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [网络规划](#网络规划) · [技能开发与评估](#技能开发与评估) · [安装前安全审查](#安装前安全审查)
 
 点技能名可查看中文介绍、使用方法和可复制的案例。每份指南都链接到 Agent 使用的 `SKILL.md` 和该技能的来源说明。
 
@@ -58,9 +58,17 @@
 | [skill-creator](skills/skill-creator/README.md) | 编写或改进 Agent Skill，用触发样例和相同任务比较基线与改版的交付效果。 |
 | [mcp-builder](skills/mcp-builder/README.md) | 将 API 或本地数据设计成 MCP 工具，用样本核对输入输出，并通过客户端实际调用 Python 或 TypeScript 服务。 |
 
+### 安装前安全审查
+
+| 技能 | 什么时候用，能得到什么 |
+| --- | --- |
+| [skill-scanner](skills/skill-scanner/README.md) | 新增或更新技能时，先对候选文件做本地静态检查，取得可定位的风险线索和中文修复建议。方法来源为 Sentry。 |
+| [check-skills-zh](skills/check-skills-zh/README.md) | 结合技能用途和实际权限复核线索，区分误报、越权和未检查部分。可独立使用，也可选用 OpenAI 官方审查技能。 |
+| [cisco-skill-scanner](skills/cisco-skill-scanner/README.md) | 用 Cisco CLI 检查固定版本的技能，对高危发现和扫描失败阻断后续步骤。适合本地安装和 CI。 |
+
 ## 安装与调用
 
-下载所需技能的 ZIP 并导入客户端，或从本版源码的 `skills/` 中复制对应的技能文件夹。安装后，在对话中点名技能，再粘贴其指南里的案例即可。正式版安装包见 [GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases/latest)，PR 试用包见对应 Actions 构建中的 `skill-zips`。[各客户端安装方法](INSTALL.md) · [复制提示词安装](INSTALL.md#复制提示词安装)
+首次引入或更新技能时，先把候选目录放在客户端不会自动加载的位置。需要按检查结果控制安装时，从可信仓库副本运行[安装前审查入口](INSTALL.md#先审查再安装)。正式版安装包见 [GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases/latest)，PR 试用包见对应 Actions 构建中的 `skill-zips`。安装后可直接使用各指南里的案例。[各客户端安装方法](INSTALL.md) · [复制提示词安装](INSTALL.md#复制提示词安装)
 
 ## 调用示例
 
@@ -77,6 +85,8 @@
 **记录来源**时，在技能目录内填写 `UPSTREAM.md`，从 `SKILL.md` 链接到它，并在[来源索引](SOURCES.md)登记。改编外部技能时写明作者或项目、实际采用的固定版本、许可及本地改动，随包保留适用的许可和署名文件。仅参考公开方法时说明参考范围。本仓库起步的技能可链接首次收录提交。更新上游版本时同步更新来源记录。测试会核对分类、来源索引与安装包内的来源入口。
 
 在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML。三平台 CI 使用 Python 3.12，完整样本所需的 Office、PDF 和 CAD 依赖列在[检查工作流](.github/workflows/check-skills.yml)的安装步骤中。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
+
+CI 在运行仓库测试之前，先用固定版本的 Cisco CLI 逐个检查技能目录。出现高危或严重发现、扫描器出错或报告不完整时，后续测试、打包和发布任务都会停止。安装方还需对照自己的权限和数据范围进行语义复核。[本地受控安装](INSTALL.md#先审查再安装)
 
 ```sh
 python -m unittest discover -s tests -v
