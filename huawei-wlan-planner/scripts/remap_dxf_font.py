@@ -144,7 +144,7 @@ def remap(source, output, style, slot, old, target):
     if original.decode(encoding) != old:
         raise ValueError("所选字段与 --from-shx 不完全相同，未替换")
     replacement = new.encode(encoding)
-    # 同目录临时写入并校验，再原子发布。硬链接在目标已存在时失败。
+    # 同目录校验后再发布；出现同名目标时保留对方文件。
     parts = memoryview(data)[:pos], replacement, memoryview(data)[pos + len(original):]
     digest = hashlib.sha256()
     staged = NamedTemporaryFile(dir=output.parent, prefix=".remap-font-", delete=False)
@@ -160,7 +160,11 @@ def remap(source, output, style, slot, old, target):
                 actual.update(chunk)
         if actual.digest() != digest.digest():
             raise OSError("写后重读校验失败")
-        os.link(staging, output)
+        if os.name == "nt":
+            # Windows rename refuses an existing destination, including on exFAT.
+            os.rename(staging, output)
+        else:
+            os.link(staging, output)
     finally:
         staging.unlink(missing_ok=True)
     return {"样式": style, "字段": slot, "原字体": old, "目标字体": new, "输出": str(output),
@@ -169,6 +173,9 @@ def remap(source, output, style, slot, old, target):
 
 
 def main():
+    from cli_output import configure_output
+
+    configure_output()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)

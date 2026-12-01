@@ -1,4 +1,4 @@
 interface:
-  display_name: "Study_Notion_Skill"
-  short_description: "将网页、课程和文档审阅改写为详细 Notion 笔记，并核查完整性"
+  display_name: "学习资料审阅与 Notion 笔记"
+  short_description: "审阅学习资料，交付 Markdown 草稿或写入 Notion 并核查完整性"
   default_prompt: "请使用 $study-notion-skill，把这些资料审核后整理到指定 Notion 页面，保留学习细节并完成写入后的核查。"

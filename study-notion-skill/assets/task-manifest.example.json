@@ -2,6 +2,7 @@
   "example_only": true,
   "scope": {
     "mode": "full",
+    "delivery": "notion",
     "source": "https://example.com/course/",
     "source_snapshot": "record the actual revision or capture time",
     "include_archived": false,
@@ -17,6 +18,10 @@
       "source_access": "not_collected",
       "target_page_id": null,
       "draft_sha256": null,
+      "last_verified": {
+        "draft_sha256": null,
+        "target_revision_or_fingerprint": null
+      },
       "state": "discovered",
       "units": [
         {

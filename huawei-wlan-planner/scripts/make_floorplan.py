@@ -149,6 +149,9 @@ def write_plan(folder, vertices, segments):
 
 
 def main():
+    from cli_output import configure_output
+
+    configure_output()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="以米为单位的平面 JSON")
     parser.add_argument("output_dir", type=Path, help="新的输出目录，上级目录须存在")

@@ -133,9 +133,7 @@ def child(tasks, library):
         if task in tasks:
             probe(capability, lambda: f"已导入 {package} {import_module(package).__version__}",
                   missing=package, status="DETECTED")
-            if helper == "cad_helpers" and (sys.version_info < (3, 10) or not hasattr(Path, "hardlink_to")):
-                emit(helper, "UNTESTED", "底图制作脚本需要 Python 3.10+ 和 Path.hardlink_to")
-            elif results[capability] == "DETECTED":
+            if results[capability] == "DETECTED":
                 probe(helper, lambda: check(work))
             else:
                 emit(helper, "UNTESTED", f"依赖 {package} 未通过导入检查")
