@@ -60,7 +60,7 @@
 
 ### 网页客户端和无需命令行的安装
 
-1. **下载一个技能包。** 发布版 v1.0.0 提供 [Notion 学习笔记](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/study-notion-skill.zip) 和 [华为 WLAN 网规](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/huawei-wlan-planner.zip)。试用 PR 中的技能时，打开对应提交的 GitHub Actions 成功运行，下载 `skill-zips` 并解开外层 ZIP。选择与技能同名的安装包导入，例如 `xlsx.zip`。
+1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
 2. **也可以自己压缩。** 解压[默认分支源码 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip)，或打开已有本地副本。选中需要的**单个技能文件夹**，使用系统文件管理器的“压缩为 ZIP”。打开包检查，第一层应为技能名文件夹，下一层能看到 `SKILL.md` 和随附资源。
 3. **导入并验证。** 例如在 Claude 网页版打开 **Customize → Skills**，上传选好的单技能 ZIP 并启用。开启新对话，明确点名该技能并尝试下文的调用示例。其他支持 ZIP 导入的客户端按其技能管理页的提示操作。[Claude 技能包说明](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
 
