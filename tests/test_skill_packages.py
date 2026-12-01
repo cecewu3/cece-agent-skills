@@ -1,6 +1,7 @@
 """Exercise the same standalone ZIPs that users import."""
 
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,12 @@ def visible_markdown(text):
     # Examples and comments are not navigation links.
     return re.sub(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$|<!--.*?-->", "", text,
                   flags=re.MULTILINE | re.DOTALL)
+
+
+def archived_markdown(archive, member):
+    # Match Path.read_text() newline handling on Windows checkouts.
+    with io.TextIOWrapper(archive.open(member), encoding="utf-8") as stream:
+        return stream.read()
 
 
 class SkillPackages(unittest.TestCase):
@@ -73,19 +80,19 @@ class SkillPackages(unittest.TestCase):
         for name, target in entries:
             with self.subTest(skill=name), ZipFile(self.work / f"{name}.zip") as archive:
                 self.assertEqual(target, f"skills/{name}/UPSTREAM.md")
-                notice = archive.read(f"{name}/UPSTREAM.md").decode("utf-8")
+                notice = archived_markdown(archive, f"{name}/UPSTREAM.md")
                 self.assertTrue(notice.strip(), f"Empty source notice: {target}")
-                entry = archive.read(f"{name}/SKILL.md").decode("utf-8")
+                entry = archived_markdown(archive, f"{name}/SKILL.md")
                 self.assertIn("[来源与改编说明](UPSTREAM.md)", visible_markdown(entry))
 
     def test_packaged_user_guides_have_instructions_examples_and_entry_links(self):
         for name in self.skills:
             with self.subTest(skill=name), ZipFile(self.work / f"{name}.zip") as archive:
-                guide = archive.read(f"{name}/README.md").decode("utf-8")
+                guide = archived_markdown(archive, f"{name}/README.md")
                 navigation = visible_markdown(guide)
                 self.assertIn("[技能指令](SKILL.md)", navigation)
                 self.assertIn("[来源与改编说明](UPSTREAM.md)", navigation)
-                entry = archive.read(f"{name}/SKILL.md").decode("utf-8")
+                entry = archived_markdown(archive, f"{name}/SKILL.md")
                 self.assertRegex(visible_markdown(entry), r"\[[^\]\n]+\]\(README\.md\)")
                 # Keep fenced prompts, but exclude comments and the common navigation links.
                 body = re.sub(r"<!--.*?-->|\[[^\]\n]+\]\((?:SKILL|UPSTREAM)\.md\)", "", guide, flags=re.DOTALL)
