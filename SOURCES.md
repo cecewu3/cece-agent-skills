@@ -5,6 +5,8 @@
 | 技能及来源说明 | 作者或项目 | 收录方式 |
 | --- | --- | --- |
 | [academy-guide](skills/academy-guide/UPSTREAM.md) | [Anthropic][anthropic] | 改编官方 Academy 学习资源指引。 |
+| [check-skills-zh](skills/check-skills-zh/UPSTREAM.md) | Cece Agent Skills，参考 [OpenAI Codex Security](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/codex-security) | 本仓库独立编写的中文安装审查流程，出处链接到官方原版。 |
+| [cisco-skill-scanner](skills/cisco-skill-scanner/UPSTREAM.md) | Cece Agent Skills，工具来自 [Cisco AI Defense](https://github.com/cisco-ai-defense/skill-scanner) | 本仓库为独立发布的 Cisco CLI 编写使用指南，记录固定发行版及阻断条件。 |
 | [doc-coauthoring](skills/doc-coauthoring/UPSTREAM.md) | Cece Agent Skills，方法参考 [Anthropic][anthropic] | 本仓库独立编写协作流程和示例。 |
 | [docx](skills/docx/UPSTREAM.md) | [Anthropic][anthropic] | 改编 Word 文档工作流。 |
 | [huawei-wlan-planner](skills/huawei-wlan-planner/UPSTREAM.md) | Cece · [首次收录](https://github.com/cecewu3/cece-agent-skills/commit/13bc30369fcd779506523a6337c5b79df93efb1b) | 本仓库维护的网规流程，技术参考包括华为官方规划指南。 |
@@ -15,6 +17,7 @@
 | [pdf](skills/pdf/UPSTREAM.md) | [Anthropic][anthropic] | 改编 PDF 处理与表单工作流。 |
 | [pptx](skills/pptx/UPSTREAM.md) | [Anthropic][anthropic] | 改编演示文稿工作流和幻灯片文本读取脚本。 |
 | [skill-creator](skills/skill-creator/UPSTREAM.md) | [Anthropic][anthropic] | 改编技能编写、校验与评估方法。 |
+| [skill-scanner](skills/skill-scanner/UPSTREAM.md) | [Sentry](https://github.com/getsentry/skills) | 根据上游安装前扫描工作流提供本地静态检查与中文修复报告。 |
 | [study-notion-skill](skills/study-notion-skill/UPSTREAM.md) | Cece · [首次收录](https://github.com/cecewu3/cece-agent-skills/commit/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d) | 本仓库维护的学习资料审阅与笔记工作流。 |
 | [tavily-research](skills/tavily-research/UPSTREAM.md) | [Tavily][tavily] | 改编多轮检索、核实分歧和撰写调研报告的流程。 |
 | [tavily-search](skills/tavily-search/UPSTREAM.md) | [Tavily][tavily] | 改编搜索技能，参考同项目的网页提取与站点检索指引。 |

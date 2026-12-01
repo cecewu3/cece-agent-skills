@@ -52,6 +52,23 @@ class EvaluatorCLI(unittest.TestCase):
 
 
 class EvaluatorTools(unittest.IsolatedAsyncioTestCase):
+    async def test_repeated_model_requests_stop_with_an_incomplete_result(self):
+        reply = SimpleNamespace(stop_reason="tool_use", content=[
+            SimpleNamespace(type="tool_use", id="lookup", name="lookup", input={})])
+        create = Mock(return_value=reply)
+        client = SimpleNamespace(messages=SimpleNamespace(create=create))
+        connection = SimpleNamespace(call_tool=AsyncMock(return_value={"content": []}))
+        with patch.object(evaluation, "MAX_MODEL_ROUNDS", 3), contextlib.redirect_stdout(io.StringIO()):
+            result = await evaluation.evaluate_single_task(
+                client, "test-model", {"question": "楼层？", "answer": "三楼"},
+                [{"name": "lookup"}], connection, 0,
+            )
+        self.assertEqual(create.call_count, 3)
+        self.assertEqual(connection.call_tool.await_count, 2)
+        self.assertEqual(result["score"], 0)
+        self.assertIsNone(result["actual"])
+        self.assertIn("Incomplete", result["feedback"])
+
     async def test_read_only_selection_across_pages_and_reviewed_legacy_name(self):
         # No transport is opened. Only MCP SDK imports need stand-ins.
         sdk_modules = {name: Mock() for name in ("mcp", "mcp.client.sse", "mcp.client.stdio",

@@ -1,0 +1,177 @@
+"""Regression tests for the review-to-install boundary (no third-party tools required)."""
+
+from contextlib import redirect_stderr, redirect_stdout
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('review_install', ROOT / 'scripts/review_install.py')
+gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gate)
+
+
+class ReviewInstallTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name).resolve()
+        self.source = self.base / 'lesson-notes'
+        self.source.mkdir()
+        self.entry = self.source / 'SKILL.md'
+        self.entry.write_text('---\nname: lesson-notes\ndescription: Help organize lesson notes.\n---\nUse class labels.\n')
+        self.scanner = self.base / 'scanner'
+        self.gh = self.base / 'gh'
+        self.scanner.touch()
+        self.installs = []
+        self.failure = None
+        self.digest = gate.snapshot_hash(self.source)
+        self.install_args = ['--install', '--agent', 'codex', '--reviewed-sha256', self.digest]
+        self.addCleanup(patch.stopall)
+        patch.object(gate, 'trusted_executable', side_effect=lambda name, *_: self.gh if name == 'gh' else self.scanner).start()
+        patch.object(gate, 'invoke', side_effect=self.fake_process).start()
+
+    def fake_process(self, command, work, env):
+        if command[0] == self.gh:
+            staged = command[3]
+            self.installs.append((staged, (staged / 'SKILL.md').read_text(), command[4:]))
+            return subprocess.CompletedProcess(command, 0, b'', b'')
+        self.assertNotEqual(work, self.source)
+        if '--version' in command:
+            if self.failure == 'missing':
+                raise FileNotFoundError()
+            version = b'2.0.0' if self.failure == 'version' else gate.CISCO_VERSION.encode()
+            return subprocess.CompletedProcess(command, 0, b'skill-scanner ' + version, b'')
+        if command[0] == sys.executable:
+            # Exercise the actual trusted, local stdlib-only Sentry, including paths and its exit code.
+            if self.failure == 'sentry-error':
+                return subprocess.CompletedProcess(command, 0, b'{}', b'')
+            if self.failure == 'changed-snapshot':
+                (command[-1] / 'extra.md').write_text('new')
+            return subprocess.run(command, cwd=work, env=env, capture_output=True, timeout=20)
+        self.assertNotIn('SKILL_SCANNER_CEL_GO_HELPER', env)
+        self.assertNotIn('PYTHONPATH', env)
+        target = command[2]
+        self.assertNotEqual(target, self.source)
+        self.assertEqual(command[-2:], ['--fail-on-severity', 'high'])
+        if self.failure == 'timeout':
+            raise subprocess.TimeoutExpired(command, 180)
+        if self.failure == 'invalid-json':
+            return subprocess.CompletedProcess(command, 0, b'not json', b'')
+        if self.failure == 'source-mutation':
+            self.entry.write_text('changed on original after snapshot')
+        blocked = self.failure in ('high', 'critical', 'conflicting-exit')
+        severity = 'CRITICAL' if self.failure == 'critical' else 'HIGH' if blocked else 'SAFE'
+        details = [{'severity': severity, 'rule_id': 'TEST', 'file_path': 'SKILL.md', 'line_number': 1,
+                    'snippet': 'private-source-marker'}] if blocked else []
+        report = {'skill_path': str(target), 'skill_name': target.name, 'findings_count': len(details),
+                  'findings': details, 'max_severity': severity, 'is_safe': not blocked,
+                  'analyzers_used': list(gate.CORE_ANALYZERS),
+                  'scan_metadata': {'policy_preset_base': 'balanced', 'rule_contract': {'status': 'passed', 'errors': [], 'invalid_findings': 0},
+                                    'cel': {'errors': [], 'fallbacks': 0, 'projection_incomplete': 0, 'mode': 'shadow', 'runtime': 'cel-go'}}}
+        if self.failure == 'analysis-incomplete':
+            report['analyzers_failed'] = [{'analyzer': 'static_analyzer'}]
+        elif self.failure == 'missing-core':
+            report['analyzers_used'] = ['static_analyzer']
+        elif self.failure == 'rule-contract':
+            report['scan_metadata']['rule_contract']['status'] = 'failed'
+        elif self.failure == 'cel-incomplete':
+            report['scan_metadata']['cel']['projection_incomplete'] = 1
+        elif self.failure == 'wrong-skill':
+            report['skill_path'] = str(self.source)
+        elif self.failure == 'bad-count':
+            report['findings_count'] = 1
+        code = int(blocked and self.failure != 'conflicting-exit')
+        return subprocess.CompletedProcess(command, code, json.dumps(report).encode(), b'')
+
+    def cli(self, *args):
+        stdout = io.StringIO()
+        with patch.object(sys, 'argv', ['review_install', str(self.source), *args]), redirect_stdout(stdout):
+            code = gate.main()
+        self.assertNotIn('private-source-marker', stdout.getvalue())
+        return code, json.loads(stdout.getvalue())
+
+    def test_unreviewed_scan_and_reviewed_install(self):
+        with patch.dict(os.environ, {'SKILL_SCANNER_CEL_GO_HELPER': 'untrusted', 'PYTHONPATH': str(self.source)}):
+            code, report = self.cli()
+        self.assertEqual((code, report['status'], report['sha256']), (0, 'REVIEW_REQUIRED', self.digest))
+        self.assertEqual(self.installs, [])
+        original = self.entry.read_text()
+        self.failure = 'source-mutation'
+        code, report = self.cli(*self.install_args)
+        self.assertEqual((code, report['status']), (0, 'INSTALLED'))
+        staged, sent, arguments = self.installs[0]
+        self.assertFalse(staged.exists())
+        self.assertEqual(sent, original)
+        self.assertEqual(arguments, ['lesson-notes', '--from-local', '--agent', 'codex', '--scope', 'project'])
+
+    def test_errors_and_high_findings_do_not_install(self):
+        for failure in ('high', 'critical', 'conflicting-exit', 'missing', 'version', 'timeout', 'invalid-json',
+                        'analysis-incomplete', 'missing-core', 'rule-contract', 'cel-incomplete', 'wrong-skill',
+                        'bad-count', 'sentry-error', 'changed-snapshot'):
+            with self.subTest(failure=failure):
+                self.failure = failure
+                code, report = self.cli(*self.install_args)
+                self.assertEqual(code, 1 if failure in ('high', 'critical') else 2)
+                self.assertEqual(self.installs, [])
+
+    def test_coverage_gap_and_expired_approval(self):
+        (self.source / 'image.pdf').write_bytes(b'%PDF-sample')
+        code, report = self.cli('--install', '--agent', 'codex', '--reviewed-sha256', gate.snapshot_hash(self.source))
+        self.assertEqual(code, 1)
+        self.assertFalse(report['sentry']['coverage']['complete'])
+        (self.source / 'image.pdf').unlink()
+        self.entry.write_text(self.entry.read_text() + 'More notes.\n')
+        self.assertEqual(self.cli(*self.install_args)[0], 2)
+        self.assertEqual(self.installs, [])
+
+    def test_reviewable_signal_keeps_location_and_local_remediation(self):
+        (self.source / 'clock.py').write_text('import subprocess\nsubprocess.run(["date"])\n')
+        code, report = self.cli()
+        self.assertEqual((code, report['status']), (0, 'REVIEW_REQUIRED'))
+        finding = next(f for f in report['sentry']['findings'] if f['rule'] == 'process-launch')
+        self.assertEqual((finding['path'], finding['line']), ('clock.py', 2))
+        self.assertTrue(finding['remediation'])
+        self.assertEqual(self.installs, [])
+
+    def test_cisco_only_is_scanning_only(self):
+        self.failure = 'sentry-error'
+        self.assertEqual(self.cli('--cisco-only')[1]['status'], 'CISCO_PASSED')
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.cli('--cisco-only', *self.install_args)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.cli('--install', '--agent', 'codex')
+        self.assertEqual(self.installs, [])
+
+    def test_snapshot_limits_nested_skill_and_special_files(self):
+        with patch.object(gate, 'MAX_FILE', 4):
+            self.assertEqual(self.cli(*self.install_args)[0], 2)
+        nested = self.source / 'nested'
+        nested.mkdir()
+        (nested / 'SKILL.md').write_text('extra')
+        self.assertEqual(self.cli(*self.install_args)[0], 2)
+        (nested / 'SKILL.md').unlink()
+        if hasattr(os, 'mkfifo'):
+            os.mkfifo(nested / 'pipe')
+            self.assertEqual(self.cli(*self.install_args)[0], 2)
+        self.assertEqual(self.installs, [])
+
+    def test_link_to_outside_is_not_followed(self):
+        try:
+            (self.source / 'link').symlink_to(self.scanner)
+        except OSError:
+            self.skipTest('current system does not allow creating symbolic links')
+        self.assertEqual(self.cli(*self.install_args)[0], 2)
+        self.assertEqual(self.installs, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -4,4 +4,4 @@
 
 - [技能入口](SKILL.md)改为中英文触发描述，按使用者具备的能力提供设计、实现和验收三种交付方式。合成的 AP 数据、预期结果和本地只读服务由本仓库新增。[样例清单](examples/ap-inventory.json) · [Python 示例](examples/ap_inventory_server.py)
 - SDK 指南沿用上游的工具设计和传输说明，按项目实际安装的 SDK 版本选用示例。本地改编涉及跨平台启动、HTTP 访问控制和 Python 凭据配置。[TypeScript v1](reference/node_mcp_server.md) · [TypeScript v2](reference/node_mcp_server_v2.md) · [Python](reference/python_mcp_server.md)
-- 可选的在线评估器仍使用 Anthropic API。本库改编了工具选择、模型配置、命令行参数和 UTF-8 报告输出，并将[评估题](scripts/example_evaluation.xml)替换为可从包内合成清单核对的问题。有权访问测试服务的同事或其他 MCP 客户端也可直接用样例验收。[评估指南](reference/evaluation.md) · [脚本](scripts/evaluation.py)
+- 可选的在线评估器仍使用 Anthropic API。本库改编了工具选择、模型配置、每题的调用轮数限制、命令行参数和 UTF-8 报告输出，并将[评估题](scripts/example_evaluation.xml)替换为可从包内合成清单核对的问题。有权访问测试服务的同事或其他 MCP 客户端也可直接用样例验收。[评估指南](reference/evaluation.md) · [脚本](scripts/evaluation.py)

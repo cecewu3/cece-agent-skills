@@ -11,7 +11,90 @@ permissions:
   contents: read
 
 jobs:
+  scan:
+    name: Cisco skill security scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the candidate skill files
+        uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /skills/
+            /scripts/review_install.py
+      - name: Check out the trusted review tool
+        uses: actions/checkout@v4
+        with:
+          # For a push to the default branch, use the preceding trusted revision.
+          ref: >-
+            ${{ github.event.pull_request.base.sha ||
+                (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+                 github.event.before != '0000000000000000000000000000000000000000' && github.event.before) ||
+                format('refs/heads/{0}', github.event.repository.default_branch) }}
+          path: policy
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/review_install.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan every skill before running repository code
+        shell: bash
+        env:
+          # Reviewed bootstrap copy for base revisions that predate the gate.
+          BOOTSTRAP_SHA256: ce88f275b709b8f3ec76375f71635f6808552088caa3dd33d21044387b4602db
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d "$RUNNER_TEMP/skill-scan.XXXXXXXX")
+          cd "$scratch"
+          policy="$GITHUB_WORKSPACE/policy"
+          candidate="$GITHUB_WORKSPACE/candidate"
+          tool=scripts/review_install.py
+          policy_entry=$(git -C "$policy" ls-tree HEAD -- "$tool")
+          if [[ -n "$policy_entry" ]]; then
+            git -C "$policy" show "HEAD:$tool" > review_install.py
+          else
+            git -C "$candidate" show "HEAD:$tool" > review_install.py
+            printf '%s  review_install.py\n' "$BOOTSTRAP_SHA256" | sha256sum --check
+          fi
+
+          python -I -m venv venv
+          venv/bin/python -I -m pip --isolated install --disable-pip-version-check \
+            --index-url https://pypi.org/simple cisco-ai-skill-scanner==2.3.2
+
+          [[ -d "$candidate/skills" && ! -L "$candidate/skills" ]]
+          shopt -s nullglob dotglob
+          count=0
+          status=0
+          for skill in "$candidate"/skills/*; do
+            if [[ -L "$skill" ]]; then
+              echo "Symbolic link at the top level of skills/" >&2
+              exit 1
+            fi
+            [[ -d "$skill" ]] || continue
+            name=${skill##*/}
+            if [[ ! "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ${#name} -gt 64 ]]; then
+              echo "Invalid skill directory name" >&2
+              exit 1
+            fi
+            count=$((count + 1))
+            echo "Scanning $name"
+            env -i PATH="$scratch/venv/bin:/usr/bin:/bin" LD_LIBRARY_PATH="$pythonLocation/lib" \
+              LANG=C.UTF-8 TMPDIR="$scratch" \
+              "$scratch/venv/bin/python" -I review_install.py "$skill" \
+              --scanner "$scratch/venv/bin/skill-scanner" --cisco-only || status=1
+          done
+          if (( count == 0 )); then
+            echo "No skill directories to scan" >&2
+            exit 1
+          fi
+          exit "$status"
+
   check:
+    needs: scan
     strategy:
       fail-fast: false
       matrix:

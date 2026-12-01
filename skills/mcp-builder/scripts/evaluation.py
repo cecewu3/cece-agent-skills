@@ -19,6 +19,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from anthropic import Anthropic
 
+MAX_MODEL_ROUNDS = 12
+
 EVALUATION_PROMPT = """You are an AI assistant with access to tools.
 
 When given a task, you MUST:
@@ -93,7 +95,7 @@ async def agent_loop(
 
     allowed_names = {tool["name"] for tool in tools}
     tool_metrics = {}
-    while True:
+    for round_number in range(1, MAX_MODEL_ROUNDS + 1):
         response = await asyncio.to_thread(
             client.messages.create, model=model, max_tokens=4096,
             system=EVALUATION_PROMPT, messages=messages, tools=tools,
@@ -101,6 +103,8 @@ async def agent_loop(
         if response.stop_reason != "tool_use":
             text = "\n".join(block.text for block in response.content if block.type == "text")
             return text, tool_metrics
+        if round_number == MAX_MODEL_ROUNDS:
+            break
 
         messages.append({"role": "assistant", "content": response.content})
         results = []
@@ -129,6 +133,8 @@ async def agent_loop(
         if not results:
             raise ValueError("The model requested tool use without supplying a tool call.")
         messages.append({"role": "user", "content": results})
+
+    return f"<feedback>Incomplete: model round limit ({MAX_MODEL_ROUNDS}) reached.</feedback>", tool_metrics
 
 
 async def evaluate_single_task(
