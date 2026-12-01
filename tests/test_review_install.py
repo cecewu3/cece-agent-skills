@@ -1,6 +1,6 @@
 """Regression tests for the review-to-install boundary (no third-party tools required)."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import json
@@ -133,12 +133,21 @@ class ReviewInstallTests(unittest.TestCase):
         self.assertEqual(self.cli(*self.install_args)[0], 2)
         self.assertEqual(self.installs, [])
 
+    def test_reviewable_signal_keeps_location_and_local_remediation(self):
+        (self.source / 'clock.py').write_text('import subprocess\nsubprocess.run(["date"])\n')
+        code, report = self.cli()
+        self.assertEqual((code, report['status']), (0, 'REVIEW_REQUIRED'))
+        finding = next(f for f in report['sentry']['findings'] if f['rule'] == 'process-launch')
+        self.assertEqual((finding['path'], finding['line']), ('clock.py', 2))
+        self.assertTrue(finding['remediation'])
+        self.assertEqual(self.installs, [])
+
     def test_cisco_only_is_scanning_only(self):
         self.failure = 'sentry-error'
         self.assertEqual(self.cli('--cisco-only')[1]['status'], 'CISCO_PASSED')
-        with self.assertRaises(SystemExit):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.cli('--cisco-only', *self.install_args)
-        with self.assertRaises(SystemExit):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.cli('--install', '--agent', 'codex')
         self.assertEqual(self.installs, [])
 
