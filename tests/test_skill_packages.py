@@ -68,6 +68,19 @@ class SkillPackages(unittest.TestCase):
                         self.assertTrue(target.is_relative_to(skill.resolve()), f"{doc.name} → {href}")
                         self.assertTrue(target.exists(), f"{doc.name} → {href}")
 
+    def test_humanizer_zips_include_upstream_notices(self):
+        notices = [
+            ("humanizer", "LICENSE", "Copyright (c) 2025 Siqi Chen"),
+            ("humanizer-zh", "LICENSE", "Copyright (c) 2026 歸藏"),
+            ("humanizer-zh", "LICENSE.blader", "Copyright (c) 2025 Siqi Chen"),
+        ]
+        for name, filename, notice in notices:
+            with self.subTest(skill=name, file=filename), ZipFile(self.work / f"{name}.zip") as archive:
+                license_text = archive.read(f"{name}/{filename}").decode("utf-8")
+                self.assertIn(notice, license_text)
+                self.assertIn("Permission is hereby granted", license_text)
+                self.assertIn("THE SOFTWARE IS PROVIDED", license_text)
+
     def test_installed_wlan_with_and_without_optional_tools(self):
         installed = self.work / "standalone"
         with ZipFile(self.work / "huawei-wlan-planner.zip") as archive:

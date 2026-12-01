@@ -1,0 +1,4 @@
+interface:
+  display_name: "Humanizer (English)"
+  short_description: "Polish English drafts and preserve the author's voice and facts"
+  default_prompt: "Use $humanizer to edit this English draft for its intended reader, keeping my meaning and voice."

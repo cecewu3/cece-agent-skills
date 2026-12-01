@@ -1,11 +1,13 @@
 # Cece 的 Agent Skills
 
-持续收录可复用工作流的个人技能库，涵盖学习资料整理、无线网络规划等场景。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
+持续收录可复用工作流的个人技能库，涵盖中英文写作、学习资料整理和无线网络规划。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
 ## 选择 Skill
 
 | Skill | 适合什么时候用 | 主要交付 | 历史固定版本 |
 | --- | --- | --- | --- |
+| [Humanizer](humanizer/SKILL.md) · `humanizer` | 编辑已有的英文邮件、方案或技术说明 | 精简空话，保留原作者的语气、术语和数据。改编自 [blader/humanizer](https://github.com/blader/humanizer)。 | — |
+| [Humanizer-zh](humanizer-zh/SKILL.md) · `humanizer-zh` | 编辑已有的中文周报、客户说明或学习笔记 | 理顺句子，保留事实、引文和结论的确定程度。改编自 [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)。 | — |
 | [Notion 学习笔记](study-notion-skill/SKILL.md) · `study-notion-skill` | 把网页、课程、书籍或文档整理成可持续学习的笔记，或修订已有学习库 | 逐节整理知识、示例、图表和习题，保留学习记录，并在写入 Notion 后读回核查。 | [`a1e2fe9`](https://github.com/cecewu3/cece-agent-skills/tree/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d/study-notion-skill) |
 | [华为 WLAN 网规](huawei-wlan-planner/SKILL.md) · `huawei-wlan-planner` | 收到客户 DWG 要先审图，或需要按办公、学校、酒店等场景规划 Wi‑Fi | 提取墙线和尺寸，生成截图确认单与 CAD 底图，按期别和频段布放 AP、查看热力图和仿真点、核对导出报告。 | [`huawei-wlan-planner-v12`](https://github.com/cecewu3/cece-agent-skills/tree/huawei-wlan-planner-v12/huawei-wlan-planner) |
 
@@ -15,7 +17,7 @@
 
 ### 网页客户端和无需命令行的安装
 
-1. **下载一个技能包。** v1.0.0 提供两个可直接导入的 ZIP：[Notion 学习笔记](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/study-notion-skill.zip) · [华为 WLAN 网规](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/huawei-wlan-planner.zip)。试用分支改动时，可从该提交的 GitHub Actions 成功运行下载 `skill-zips`，解压外层构建包即可取得两个 ZIP。
+1. **下载一个技能包。** 发布版 v1.0.0 提供 [Notion 学习笔记](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/study-notion-skill.zip) 和 [华为 WLAN 网规](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/huawei-wlan-planner.zip)。试用本分支的写作技能时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层构建包，再选 `humanizer.zip` 或 `humanizer-zh.zip` 导入。
 2. **也可以自己压缩。** 解压[默认分支源码 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip)，或打开已有本地副本。选中需要的**单个技能文件夹**，使用系统文件管理器的“压缩为 ZIP”。打开包检查，第一层应为技能名文件夹，下一层能看到 `SKILL.md` 和随附资源。
 3. **导入并验证。** 例如在 Claude 网页版打开 **Customize → Skills**，上传选好的单技能 ZIP 并启用。开启新对话，明确点名该技能并尝试下文的调用示例。其他支持 ZIP 导入的客户端按其技能管理页的提示操作。[Claude 技能包说明](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
 
@@ -28,7 +30,7 @@
 ```text
 请从 https://github.com/cecewu3/cece-agent-skills 为我当前使用的 Agent 安装 Skill。
 
-若我给了本地仓库，使用该副本；否则读取仓库默认分支，并记录本次读取的提交。按「选择 Skill」索引及仓库顶层的独立 SKILL.md 目录去重，同一次安装使用同一份源码。默认安装全部 Skill。如果我在这段提示词后指定了名称，只安装指定的 Skill。仅在我明确要求复现历史版本时使用表中旧提交或标签。
+若我给了本地仓库、分支或 PR，使用指定副本或提交；否则读取仓库默认分支，并记录本次读取的提交。按「选择 Skill」索引及仓库顶层的独立 SKILL.md 目录去重，同一次安装使用同一份源码。默认安装全部 Skill。如果我在这段提示词后指定了名称，只安装指定的 Skill。仅在我明确要求复现历史版本时使用表中旧提交或标签。
 
 识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
 
@@ -57,6 +59,7 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 
 | 当前条件 | 可以完成的工作 | 完成后如何核实 |
 | --- | --- | --- |
+| 有一份待润色的中文或英文草稿 | 将原文贴到对话中，按正文语言调用对应的 Humanizer | 对照原稿检查数字、引文和限定条件，按需采用修改 |
 | 有可读学习材料 | 生成 Markdown 学习笔记，自行导入或交给拥有 Notion 权限的同事 | 对照来源核对章节、示例及习题，注明草稿状态 |
 | 客户端能读写指定 Notion 页面 | 写入笔记并保留原有学习记录 | 重新读取保存后的页面，核对正文和个人记录 |
 | 能查看图纸或已有图片 | 由本机 CAD 工具、桌面查看器或人工识图，整理带位置的客户问题 | 对照原图检查楼层、尺寸和截图位置，记录无法辨认的部分 |
@@ -67,6 +70,8 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 从本地安装当前版本时，在目标 Git 项目内执行下面的命令，将 `../cece-agent-skills` 换为本地仓库目录。需要支持 `gh skill install --from-local` 的 GitHub CLI。[GitHub CLI 安装手册](https://cli.github.com/manual/gh_skill_install)
 
 ```sh
+gh skill install "../cece-agent-skills" humanizer --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" humanizer-zh --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" study-notion-skill --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" huawei-wlan-planner --from-local --agent codex --scope project
 ```
@@ -85,9 +90,14 @@ gh skill install cecewu3/cece-agent-skills study-notion-skill/SKILL.md --agent c
 gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent codex --scope project --pin huawei-wlan-planner-v12
 ```
 
-使用其他客户端时，将两条命令的 `--agent` 一起换成对应值，例如 `claude-code`、`gemini-cli`、`github-copilot`、`opencode` 或 `pi`。运行 `gh skill install --help` 可查看当前版本支持的客户端。要安装到个人目录，将 `--scope project` 改为 `--scope user`。安装后按客户端提示刷新技能列表或重新打开会话。
+使用其他客户端时，将命令的 `--agent` 换成对应值，例如 `claude-code`、`gemini-cli`、`github-copilot`、`opencode` 或 `pi`。运行 `gh skill install --help` 可查看当前版本支持的客户端。要安装到个人目录，将 `--scope project` 改为 `--scope user`。安装后按客户端提示刷新技能列表或重新打开会话。
 
 ## 调用示例
+
+**润色已有草稿**
+
+- 中文客户说明：「用 humanizer-zh 润色这段 WLAN 验收说明，给客户项目经理看。保留 5 GHz、−65 dBm 和『仅为仿真结果，待现场验证』。」
+- 英文技术邮件：「Use humanizer to edit the following email for our deployment team. Keep the AP model, measurements, and quoted customer comments exactly as written.」
 
 **整理学习资料**
 
