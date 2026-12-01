@@ -32,6 +32,35 @@ class SkillPackages(unittest.TestCase):
             cwd=cls.work, check=True,
         )
 
+    def test_readme_lists_each_skill_once_in_a_named_category(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        # Links in installation examples or in commented-out tables cannot serve as index entries.
+        visible = re.sub(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$|<!--.*?-->", "",
+                         readme, flags=re.MULTILINE | re.DOTALL)
+        section = re.search(r"^##[ \t]+按用途查找技能[ \t]*\n(.*?)(?=^##[ \t]+|\Z)",
+                            visible, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(section, "README is missing the skill index: ## 按用途查找技能")
+        categories = []
+        for line in section[1].splitlines():
+            heading = re.fullmatch(r"###(?:[ \t]+(.*))?", line.strip())
+            if heading:
+                title = (heading[1] or "").strip()
+                self.assertTrue(title.strip("# "), "Skill index category heading is empty")
+                categories.append((title, []))
+                continue
+            entry = re.match(r"^\s*\|\s*\[([^\]|]+)\]\(([^\s)]+)\)\s*\|", line)
+            if entry:
+                name, target = entry.groups()
+                self.assertTrue(categories, f"{name} must appear under a ### category")
+                self.assertEqual(target, f"{name}/SKILL.md", f"Wrong skill index link for {name}")
+                categories[-1][1].append(name)
+        self.assertTrue(categories, "Skill index has no named categories")
+        listed = []
+        for title, names in categories:
+            self.assertTrue(names, f"Skill index category has no entries: {title}")
+            listed.extend(names)
+        self.assertCountEqual(listed, self.skills)
+
     def test_archive_matches_skill_and_references(self):
         self.assertTrue(self.skills)
         self.assertEqual(sorted(p.stem for p in self.work.glob("*.zip")), self.skills)
@@ -67,6 +96,19 @@ class SkillPackages(unittest.TestCase):
                         target = (doc.parent / unquote(ref.path)).resolve()
                         self.assertTrue(target.is_relative_to(skill.resolve()), f"{doc.name} → {href}")
                         self.assertTrue(target.exists(), f"{doc.name} → {href}")
+
+    def test_humanizer_zips_include_upstream_notices(self):
+        notices = [
+            ("humanizer", "LICENSE", "Copyright (c) 2025 Siqi Chen"),
+            ("humanizer-zh", "LICENSE", "Copyright (c) 2026 歸藏"),
+            ("humanizer-zh", "LICENSE.blader", "Copyright (c) 2025 Siqi Chen"),
+        ]
+        for name, filename, notice in notices:
+            with self.subTest(skill=name, file=filename), ZipFile(self.work / f"{name}.zip") as archive:
+                license_text = archive.read(f"{name}/{filename}").decode("utf-8")
+                self.assertIn(notice, license_text)
+                self.assertIn("Permission is hereby granted", license_text)
+                self.assertIn("THE SOFTWARE IS PROVIDED", license_text)
 
     def test_installed_wlan_with_and_without_optional_tools(self):
         installed = self.work / "standalone"

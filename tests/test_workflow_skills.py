@@ -1,0 +1,123 @@
+"""Run local workflow helpers on disposable documents and catalog records."""
+
+from datetime import datetime, timedelta, timezone
+from importlib.util import find_spec
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_script(script, directory, *args, stdin=None):
+    return subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / script), *map(str, args)],
+                          cwd=directory, input=stdin, capture_output=True, encoding="utf-8", timeout=60)
+
+
+class WorkflowSkills(unittest.TestCase):
+    def test_academy_catalog_preserves_verified_links_and_rejects_stale_records(self):
+        now = datetime.now(timezone.utc)
+        course = {
+            "title": "Project rules for Claude Code",
+            "url": "https://academy.claude.com/courses/project-rules?language=en#lesson-2",
+            "kind": "course", "summary": "Using project rules in Claude Code.",
+            "visibility": "gated", "products": ["Claude Code"], "tags": ["development"], "level": "beginner",
+        }
+        unrelated = dict(course, title="Unverified mirror", url="https://example.org/courses/project-rules")
+        catalog = {"schemaVersion": 1, "generatedAt": now.isoformat(),
+                   "staleAfter": (now + timedelta(days=2)).isoformat(), "items": [unrelated, course]}
+        checker = "academy-guide/scripts/check_catalog.py"
+        with TemporaryDirectory() as temp:
+            live = run_script(checker, temp, stdin=json.dumps(catalog))
+            self.assertEqual(live.returncode, 0, live.stderr)
+            checked = json.loads(live.stdout)
+            self.assertTrue(checked["usable"])
+            self.assertEqual([(r["url"], r["title"], r["visibility"]) for r in checked["items"]],
+                             [(course["url"], course["title"], "gated")])
+            # A recent generation time must not overrule an explicit expired or malformed expiry.
+            for expiry in ((now - timedelta(seconds=60)).isoformat(), "not a timestamp"):
+                with self.subTest(stale_after=expiry):
+                    result = run_script(checker, temp, stdin=json.dumps(dict(catalog, staleAfter=expiry)))
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    unavailable = json.loads(result.stdout)
+                    self.assertFalse(unavailable["usable"])
+                    self.assertEqual(unavailable["items"], [])
+            for age, expected in [(29, True), (31, False)]:
+                with self.subTest(generated_days_ago=age):
+                    generated = {"items": [course], "generatedAt": (now - timedelta(days=age)).isoformat()}
+                    result = run_script(checker, temp, stdin=json.dumps(generated))
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    checked = json.loads(result.stdout)
+                    self.assertEqual(checked["usable"], expected)
+                    self.assertEqual([item["url"] for item in checked["items"]], [course["url"]] if expected else [])
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
+    @unittest.skipUnless(all(find_spec(p) for p in ("pypdf", "pdfplumber", "reportlab")),
+                         "PDF integration uses pypdf, pdfplumber and ReportLab")
+    def test_table_page_can_be_extracted_and_reassembled_without_overwriting(self):
+        import pdfplumber
+        from reportlab.lib import colors
+        from reportlab.pdfgen.canvas import Canvas
+        from reportlab.platypus import Table, TableStyle
+
+        with TemporaryDirectory() as temp:
+            folder = Path(temp) / "现场 验证"
+            folder.mkdir()
+            original, page, merged = (folder / name for name in ("规划.pdf", "规格页.pdf", "交接.pdf"))
+            canvas = Canvas(str(original))
+            canvas.drawString(48, 730, "WLAN survey summary")
+            canvas.showPage()
+            canvas.drawString(48, 730, "Radio specifications")
+            rows = [["Model", "Bandwidth", "Max power"], ["AP-X1", "80 MHz", "18.5 W"]]
+            table = Table(rows, colWidths=[110, 110, 110], rowHeights=[26, 26])
+            table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 1, colors.black)]))
+            table.wrapOn(canvas, 400, 100)
+            table.drawOn(canvas, 48, 600)
+            canvas.save()
+            original_bytes = original.read_bytes()
+
+            read = run_script("pdf/scripts/read_pdf.py", folder, original, "--first", 2, "--last", 2, "--tables")
+            self.assertEqual(read.returncode, 0, read.stderr)
+            payload = json.loads(read.stdout)
+            self.assertEqual(payload["page_count"], 2)
+            self.assertEqual([p["number"] for p in payload["pages"]], [2])
+            self.assertIn("Radio specifications", payload["pages"][0]["text"])
+            self.assertEqual(payload["pages"][0]["tables"], [rows])
+
+            compose = "pdf/scripts/compose_pages.py"
+            split = run_script(compose, folder, page, original, "--range", 2, 2)
+            self.assertEqual(split.returncode, 0, split.stderr)
+            joined = run_script(compose, folder, merged, page, original)
+            self.assertEqual(joined.returncode, 0, joined.stderr)
+            with pdfplumber.open(merged) as document:
+                self.assertEqual([p.extract_text().splitlines()[0] for p in document.pages],
+                                 ["Radio specifications", "WLAN survey summary", "Radio specifications"])
+                self.assertEqual(document.pages[0].extract_table(), rows)
+            saved = merged.read_bytes()
+            self.assertNotEqual(run_script(compose, folder, merged, original).returncode, 0)
+            self.assertEqual(merged.read_bytes(), saved)
+            invalid = folder / "out-of-range.pdf"
+            self.assertNotEqual(run_script(compose, folder, invalid, original, "--range", 2, 3).returncode, 0)
+            self.assertFalse(invalid.exists())
+            self.assertEqual(original.read_bytes(), original_bytes)
+
+    @unittest.skipUnless(find_spec("yaml"), "skill metadata validation requires PyYAML")
+    def test_created_skill_can_be_validated_without_changing_its_source(self):
+        template = (ROOT / "skill-creator/assets/handover-table.example.md").read_bytes()
+        validator = "skill-creator/scripts/quick_validate.py"
+        with TemporaryDirectory() as temp:
+            draft = Path(temp) / "交接 演练" / "handover-table"
+            draft.mkdir(parents=True)
+            entry = draft / "SKILL.md"
+            entry.write_bytes(template)
+            valid = run_script(validator, temp, draft)
+            self.assertEqual(valid.returncode, 0, valid.stdout + valid.stderr)
+            self.assertEqual(entry.read_bytes(), template)
+            wrong_name = draft.rename(draft.with_name("different-skill"))
+            invalid = run_script(validator, temp, wrong_name)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertEqual((wrong_name / "SKILL.md").read_bytes(), template)
