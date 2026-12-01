@@ -53,6 +53,7 @@
 | 技能 | 什么时候用，能得到什么 |
 | --- | --- |
 | [skill-creator](skill-creator/SKILL.md) | 编写或改进 Agent Skill，用触发样例和相同任务比较基线与改版的交付效果。 |
+| [mcp-builder](mcp-builder/SKILL.md) | 用 TypeScript 或 Python 将外部 API 封装成 MCP 服务，设计工具的输入输出，并用评估用例验证模型能否完成实际任务。 |
 
 ## 安装与调用
 
