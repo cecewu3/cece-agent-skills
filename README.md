@@ -1,6 +1,6 @@
 # Cece 的 Agent Skills
 
-持续收录可复用工作流的个人技能库，涵盖中英文写作、学习资料整理和无线网络规划。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
+持续收录可复用工作流的个人技能库，涵盖中英文写作、Office 文档、学习资料整理和无线网络规划。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
 ## 选择 Skill
 
@@ -8,6 +8,10 @@
 | --- | --- | --- | --- |
 | [Humanizer](humanizer/SKILL.md) · `humanizer` | 编辑已有的英文邮件、方案或技术说明 | 精简空话，保留原作者的语气、术语和数据。改编自 [blader/humanizer](https://github.com/blader/humanizer)。 | — |
 | [Humanizer-zh](humanizer-zh/SKILL.md) · `humanizer-zh` | 编辑已有的中文周报、客户说明或学习笔记 | 理顺句子，保留事实、引文和结论的确定程度。改编自 [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)。 | — |
+| [Excel 工作簿](xlsx/SKILL.md) · `xlsx` | 从清单或 CSV 整理预算，或修改已有工作簿 | 可编辑的工作表、公式和汇总，附关键数值的核算结果。 | — |
+| [PowerPoint 演示文稿](pptx/SKILL.md) · `pptx` | 按客户模板制作汇报，或更新已有幻灯片 | 演示文件、演讲者备注和逐页核对方法。 | — |
+| [Word 文档](docx/SKILL.md) · `docx` | 新建正式方案，或修改合同、报告和模板副本 | 有标题层级和表格的 Word 成稿，可核对修改范围与版式。 | — |
+| [文档共创](doc-coauthoring/SKILL.md) · `doc-coauthoring` | 需要和作者一起写清提案、决策说明或学习讲义 | 供讨论的草稿、读者反馈，以及仍需补充的证据。 | — |
 | [Notion 学习笔记](study-notion-skill/SKILL.md) · `study-notion-skill` | 把网页、课程、书籍或文档整理成可持续学习的笔记，或修订已有学习库 | 逐节整理知识、示例、图表和习题，保留学习记录，并在写入 Notion 后读回核查。 | [`a1e2fe9`](https://github.com/cecewu3/cece-agent-skills/tree/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d/study-notion-skill) |
 | [华为 WLAN 网规](huawei-wlan-planner/SKILL.md) · `huawei-wlan-planner` | 收到客户 DWG 要先审图，或需要按办公、学校、酒店等场景规划 Wi‑Fi | 提取墙线和尺寸，生成截图确认单与 CAD 底图，按期别和频段布放 AP、查看热力图和仿真点、核对导出报告。 | [`huawei-wlan-planner-v12`](https://github.com/cecewu3/cece-agent-skills/tree/huawei-wlan-planner-v12/huawei-wlan-planner) |
 
@@ -17,7 +21,7 @@
 
 ### 网页客户端和无需命令行的安装
 
-1. **下载一个技能包。** 发布版 v1.0.0 提供 [Notion 学习笔记](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/study-notion-skill.zip) 和 [华为 WLAN 网规](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/huawei-wlan-planner.zip)。试用本分支的写作技能时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层构建包，再选 `humanizer.zip` 或 `humanizer-zh.zip` 导入。
+1. **下载一个技能包。** 发布版 v1.0.0 提供 [Notion 学习笔记](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/study-notion-skill.zip) 和 [华为 WLAN 网规](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.0.0/huawei-wlan-planner.zip)。试用 PR 中的技能时，打开对应提交的 GitHub Actions 成功运行，下载 `skill-zips` 并解开外层 ZIP。选择与技能同名的安装包导入，例如 `xlsx.zip`。
 2. **也可以自己压缩。** 解压[默认分支源码 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip)，或打开已有本地副本。选中需要的**单个技能文件夹**，使用系统文件管理器的“压缩为 ZIP”。打开包检查，第一层应为技能名文件夹，下一层能看到 `SKILL.md` 和随附资源。
 3. **导入并验证。** 例如在 Claude 网页版打开 **Customize → Skills**，上传选好的单技能 ZIP 并启用。开启新对话，明确点名该技能并尝试下文的调用示例。其他支持 ZIP 导入的客户端按其技能管理页的提示操作。[Claude 技能包说明](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
 
@@ -60,6 +64,8 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 | 当前条件 | 可以完成的工作 | 完成后如何核实 |
 | --- | --- | --- |
 | 有一份待润色的中文或英文草稿 | 将原文贴到对话中，按正文语言调用对应的 Humanizer | 对照原稿检查数字、引文和限定条件，按需采用修改 |
+| 有待讨论的方案和读者问题 | 用 doc-coauthoring 在对话或 Markdown 里起草、请读者试读 | 让读者指出要做的决定、依据和下一步，记录仍答不出的问题 |
+| Agent 或本机软件能编辑 Office 文件 | 用 xlsx、pptx、docx 生成文件或修改副本；仅能聊天时可先取得公式、逐页提纲或正文 | 重新打开输出，核对公式结果、演示备注或 Word 段落。排版检查需打开文件查看或渲染页面 |
 | 有可读学习材料 | 生成 Markdown 学习笔记，自行导入或交给拥有 Notion 权限的同事 | 对照来源核对章节、示例及习题，注明草稿状态 |
 | 客户端能读写指定 Notion 页面 | 写入笔记并保留原有学习记录 | 重新读取保存后的页面，核对正文和个人记录 |
 | 能查看图纸或已有图片 | 由本机 CAD 工具、桌面查看器或人工识图，整理带位置的客户问题 | 对照原图检查楼层、尺寸和截图位置，记录无法辨认的部分 |
@@ -72,6 +78,10 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 ```sh
 gh skill install "../cece-agent-skills" humanizer --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" humanizer-zh --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" doc-coauthoring --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" docx --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" xlsx --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" pptx --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" study-notion-skill --from-local --agent codex --scope project
 gh skill install "../cece-agent-skills" huawei-wlan-planner --from-local --agent codex --scope project
 ```
@@ -93,6 +103,15 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 使用其他客户端时，将命令的 `--agent` 换成对应值，例如 `claude-code`、`gemini-cli`、`github-copilot`、`opencode` 或 `pi`。运行 `gh skill install --help` 可查看当前版本支持的客户端。要安装到个人目录，将 `--scope project` 改为 `--scope user`。安装后按客户端提示刷新技能列表或重新打开会话。
 
 ## 调用示例
+
+**从 WLAN 方案到客户交付**
+
+- 预算：「用 xlsx 按楼层汇总 AP 数量和单价，保留输入列和预算公式。用一个已知小计复核总价。」
+- 方案：「用 doc-coauthoring 写一份给客户经理的 WLAN 方案。分清仿真结果和现场待测项，让首次读到方案的人指出还需要确认的决定。」
+- 正式文件：「用 docx 把定稿填入客户 Word 模板副本，保留页眉页脚，核对预算表和标题层级。」
+- 汇报：「用 pptx 把已确认的预算和覆盖图放进客户演示模板。把待验证项写进演讲者备注，检查每页的图例和文字有没有被裁掉。」
+
+学习时也可以先用 doc-coauthoring 把课堂笔记整理成同学能读懂的讲义，再用 pptx 做一场十分钟的分享。每个技能均可单独使用。
 
 **润色已有草稿**
 
@@ -119,7 +138,7 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 
 在仓库顶层为每个 Skill 建独立目录，入口为 `<skill-name>/SKILL.md`。新增或更新时，同步维护索引、审阅脚本所需权限、验证入口与相对链接。详细步骤和适用限制放在对应的 Skill 目录。
 
-在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML；CI 在三种系统上使用 Python 3.12，并安装 ezdxf、Pillow 10.1+、xlrd 和 openpyxl 以运行完整样本。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
+在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML。CI 在三种系统上使用 Python 3.12，并安装 ezdxf、Pillow 10.1+、xlrd、openpyxl、python-docx 和 python-pptx 以运行完整样本。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
 
 ```sh
 python -m unittest discover -s tests -v

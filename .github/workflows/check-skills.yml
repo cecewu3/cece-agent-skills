@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python -m pip install PyYAML ezdxf "Pillow>=10.1" xlrd openpyxl
+        run: python -m pip install PyYAML ezdxf "Pillow>=10.1" xlrd openpyxl python-docx python-pptx
       - name: Test skill packages and offline workflows
         run: python -m unittest discover -s tests -v
 
