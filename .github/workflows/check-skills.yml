@@ -45,7 +45,7 @@ jobs:
         shell: bash
         env:
           # Reviewed bootstrap copy for base revisions that predate the gate.
-          BOOTSTRAP_SHA256: 479a08ed53ee5db6dc8728413cf62e88f2fe52c20ccf0b434b519e311696659c
+          BOOTSTRAP_SHA256: ce88f275b709b8f3ec76375f71635f6808552088caa3dd33d21044387b4602db
         run: |
           set -euo pipefail
           scratch=$(mktemp -d "$RUNNER_TEMP/skill-scan.XXXXXXXX")

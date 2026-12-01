@@ -162,8 +162,9 @@ def cisco_scan(candidate, scanner, work, env):
     require(isinstance(metadata, dict) and metadata.get('policy_preset_base') == 'balanced', 'Invalid Cisco policy report.')
     contract, cel = metadata.get('rule_contract'), metadata.get('cel')
     require(isinstance(contract, dict) and contract.get('status') == 'passed' and contract.get('errors') == []
-            and contract.get('invalid_findings') == 0 and isinstance(cel, dict) and cel.get('errors') == []
-            and cel.get('fallbacks') == 0 and cel.get('projection_incomplete') == 0
+            and type(contract.get('invalid_findings')) is int and contract['invalid_findings'] == 0
+            and isinstance(cel, dict) and cel.get('errors') == []
+            and all(type(cel.get(k)) is int and cel[k] == 0 for k in ('fallbacks', 'projection_incomplete'))
             and cel.get('mode') == 'shadow' and cel.get('runtime') == 'cel-go', 'Incomplete Cisco rule or CEL evaluation.')
     require(isinstance(findings, list) and type(data.get('findings_count')) is int and len(findings) == data['findings_count'],
             'Cisco findings count is invalid.')
@@ -207,14 +208,21 @@ def sentry_scan(candidate, work, env):
             'Invalid Sentry finding or gap.')
     review = bool(findings) or not complete
     require(data.get('status') == ('REVIEW' if review else 'CLEAR') and result.returncode == int(review), 'Invalid Sentry verdict.')
+    if complete:
+        sizes = [p.stat().st_size for p in candidate.rglob('*') if p.is_file()]
+        require((coverage['files_read'], coverage['bytes_read']) == (len(sizes), sum(sizes)),
+                'Sentry coverage does not match the complete snapshot.')
     return {'status': data['status'], 'findings': [{k: f[k] for k in ('rule', 'path', 'line', 'remediation')} for f in findings],
             'coverage': coverage}
 
 
 def review(args):
     source = args.skill.absolute()
-    require(not link(source.lstat()) and source.is_dir(), 'Provide an unpacked skill directory, not a link or archive.')
+    source_info = source.lstat()
+    require(not link(source_info) and stat.S_ISDIR(source_info.st_mode),
+            'Provide an unpacked skill directory, not a link or archive.')
     source = source.resolve(strict=True)
+    require(os.path.samestat(source_info, source.lstat()), 'Candidate directory changed during review.')
     require(re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', source.name) and len(source.name) <= 64,
             'Use the skill name as the candidate directory name.')
     require((source / 'SKILL.md').is_file(), 'Missing SKILL.md.')
