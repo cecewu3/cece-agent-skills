@@ -6,7 +6,9 @@ license: Apache-2.0. See LICENSE.txt.
 
 # 内部沟通 / Internal communications
 
-本地双语改编自 Anthropic 的同名 skill。为确定的读者起草消息，把他们需要知道、决定或跟进的事项写清楚。 [改动与出处](UPSTREAM.md)
+改编自 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
+
+为确定的读者起草消息，把他们需要知道、决定或跟进的事项写清楚。
 
 ## 选择格式 / Choose a format
 

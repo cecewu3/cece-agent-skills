@@ -8,6 +8,8 @@ metadata:
 
 # Humanizer
 
+Adapted from Siqi Chen's `blader/humanizer` v4.0.0 under the MIT license. [来源与改编说明](UPSTREAM.md)
+
 Edit English prose for its intended reader. A message to a teammate can start with the decision they need. A public note on the same decision may need a sentence of background. Preserve the author's meaning, including what they are unsure about.
 
 ## Start with the draft
@@ -36,4 +38,4 @@ An editor asks for a shorter release note for library staff.
 
 > Starting March 4, staff can reserve the meeting room up to 14 days in advance.
 
-The revision keeps the effective date, who can book and the booking window. [Source and adaptation notes](UPSTREAM.md)
+The revision keeps the effective date, who can book and the booking window.

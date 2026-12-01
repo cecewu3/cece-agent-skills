@@ -1,5 +1,7 @@
-# Tavily Search provenance
+# Tavily Search 来源与改编说明
 
-This edition adapts `skills/core/tavily-search` and its setup, Map and Crawl references from Tavily's skills repository at commit `ec39437f3b4abe9b3ae52604f2c95cb852927ce6`. The original MIT license and copyright notice for Alpha AI Technologies Inc dba Tavily are included verbatim. [Pinned upstream skill](https://github.com/tavily-ai/skills/tree/ec39437f3b4abe9b3ae52604f2c95cb852927ce6/skills/core/tavily-search) · [License](LICENSE)
+**直接上游与许可。** 本版改编自 Tavily 官方 `tavily-ai/skills` 中的 `skills/core/tavily-search`，固定提交为 `ec39437f3b4abe9b3ae52604f2c95cb852927ce6`。随包原样保留 MIT 许可和版权声明 `Copyright (c) 2026 Alpha AI Technologies Inc dba Tavily`。[上游固定版本](https://github.com/tavily-ai/skills/tree/ec39437f3b4abe9b3ae52604f2c95cb852927ce6/skills/core/tavily-search) · [许可全文](LICENSE)
 
-The adaptation keeps the distinctions between Search, Extract, Map and Crawl, keyless CLI limits, domain filters and original-source checks. It adds bilingual guidance, examples for different disciplines, explicit handling for conflicting evidence, and a manual or alternate-tool route. Local tool selection belongs to the user and their client. The package includes Markdown guidance and the license; it contains no runtime hooks, client configuration or captured search results.
+**方法与示例。** Search、Extract、Map、Crawl 的选择，以及免密额度、域名过滤和原文核对方法，均来自该提交的技能入口与三份配套指南。W3C 的 WCAG 2.2 条款仅作为本地新增的查询练习，方便读者自行核对标准内容。[原版配套指南](https://github.com/tavily-ai/skills/tree/ec39437f3b4abe9b3ae52604f2c95cb852927ce6/skills/core/tavily-search/references) · [W3C 示例依据](https://www.w3.org/TR/WCAG22/#target-size-minimum)
+
+**本地改编。** 增补中英文操作说明、跨学科查询例子、证据冲突的处理办法，以及普通浏览器和其他联网工具的使用路径。分发内容为说明文档与许可证。

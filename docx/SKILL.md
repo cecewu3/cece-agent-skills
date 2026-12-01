@@ -6,9 +6,9 @@ license: Apache-2.0
 
 # Word 文档与模板 / Word documents and templates
 
-Use the supplied content, template and target language. 先确认要审阅、创建、修订还是导出 Word 文档，并沿用用户提供的原件和版式。For example, “在客户模板里补充 WLAN 点位表” calls for editing a working copy of that template and retaining its other sections.
+改编自 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
 
-This edition adapts Anthropic's document workflow for use with different agents. [Source and changes](UPSTREAM.md)
+Use the supplied content, template and target language. 先确认要审阅、创建、修订还是导出 Word 文档，并沿用用户提供的原件和版式。For example, “在客户模板里补充 WLAN 点位表” calls for editing a working copy of that template and retaining its other sections.
 
 ## 中文使用流程
 

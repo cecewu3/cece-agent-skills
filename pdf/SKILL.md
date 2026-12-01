@@ -6,7 +6,7 @@ license: Apache-2.0 (see LICENSE.txt)
 
 # PDF 文档处理 / PDF processing
 
-本技能改编自 Anthropic 的 PDF 工作流，增加中文 OCR、来源页码和保留原件的操作示例。[上游与许可](PROVENANCE.md)
+改编自 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
 
 先确定文件、页序、所需操作和交付格式。抽查首页、目标页和含表格或扫描图的一页，区分可选文字、只有图像、混合页以及有交互字段的表单。文中的页码默认指阅读器从 1 开始的物理页；需要引用印刷页码时一并标明。长文档按页段处理。保留原件，所有派生文件使用新的输出路径。
 

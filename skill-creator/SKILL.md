@@ -6,6 +6,8 @@ license: Apache-2.0
 
 # 创建和改进 Agent Skills
 
+改编自 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
+
 先确定用户要交付的是新技能、已有技能的修订、触发描述，还是一次评测。复用本次对话中的实际输入、操作、纠正和输出要求。已有技能先读入口及相关资源，保留用户仍在使用的名称、参数和交付格式。
 
 ## 编写一个能独立使用的技能
@@ -26,4 +28,4 @@ license: Apache-2.0
 
 已有 Python 3.8+ 与 PyYAML 时，可从本技能目录运行 `python scripts/quick_validate.py "目标技能目录"` 检查基础元数据。在 Windows 可改用 `py -3`，macOS/Linux 可改用 `python3`。缺少解释器或库时，直接检查目录名、YAML 头部、描述及资源链接即可。[可选校验脚本](scripts/quick_validate.py)
 
-In an English-language workflow, capture one real task, write the entry and its completion criteria, and compare the saved result against a baseline. Use an independent reviewer or a fresh session when available. For origins and changes, see [UPSTREAM.md](UPSTREAM.md).
+In an English-language workflow, capture one real task, write the entry and its completion criteria, and compare the saved result against a baseline. Use an independent reviewer or a fresh session when available.

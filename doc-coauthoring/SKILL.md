@@ -5,6 +5,8 @@ description: "与用户合写供他人使用的方案、学习指南和交接文
 
 # 协作文档 / Collaborative writing
 
+由 Cece Agent Skills 独立编写，协作方法参考 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
+
 ## 中文
 
 当用户要把资料变成一份别人能用的文档时，按下面三步协作。沿用用户指定的语言、模板和详略。只提问会改变正文或决策的缺项；信息充足时直接给草稿。
@@ -21,4 +23,4 @@ Match the user's language, preferred format, and intended reader. For a short do
 2. **Write the usable draft.** Lead a project proposal with the decision it needs, the evidence available, and the next action. For a study guide, give a worked example and a problem the learner can try. Label assumptions where they affect the result. On revision, preserve the author's terminology, decisions, and edits. Markdown in chat is sufficient. For an authorized file edit, read the current file and revise the requested sections.
 3. **Check whether the reader can act.** Choose one to three questions that the draft ought to answer. An independent reader can use the draft alone if sharing falls within the user's scope. When working solo or offline, locate the answer in the text yourself and label the result as an author self-check. Correct any ambiguity that changes what the reader would do. Deliver the text with outstanding questions and the type of review actually performed.
 
-[离线演练 / Offline reader check](references/reader-check.md) · [方法来源 / Origin](UPSTREAM.md)
+[离线演练 / Offline reader check](references/reader-check.md)

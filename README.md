@@ -8,7 +8,7 @@
 
 [资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [网络规划](#网络规划) · [技能开发与评估](#技能开发与评估)
 
-点击技能名可直接阅读或修改它的 `SKILL.md`。同名文件夹包含该技能的参考资料、示例或工具；安装和打包时使用整个文件夹。
+点击技能名可直接阅读或修改它的 `SKILL.md`。同名文件夹包含该技能的参考资料、示例或工具，安装和打包时使用整个文件夹。查原作者、上游版本和本地改动，可看[技能来源索引](SOURCES.md)，或打开单个技能里的「来源与改编说明」。
 
 ### 资料检索与调研
 
@@ -30,8 +30,9 @@
 | --- | --- |
 | [doc-coauthoring](doc-coauthoring/SKILL.md) | 与作者一起起草决策说明、提案或学习讲义，通过读者反馈找出还缺的证据。 |
 | [internal-comms](internal-comms/SKILL.md) | 把工作记录变成周报、管理层简报或组内 FAQ，分清进展、障碍和待确认项。 |
-| [humanizer-zh](humanizer-zh/SKILL.md) | 润色已有的中文周报、客户说明或学习笔记，保留事实、引文和结论的确定程度。[中文上游](https://github.com/op7418/Humanizer-zh) |
-| [humanizer](humanizer/SKILL.md) | 编辑已有英文邮件、方案或技术说明，保留作者语气、术语和数据。[英文上游](https://github.com/blader/humanizer) |
+| [humanizer-zh](humanizer-zh/SKILL.md) | 润色已有的中文周报、客户说明或学习笔记，保留事实、引文和结论的确定程度。 |
+| [humanizer](humanizer/SKILL.md) | 编辑已有英文邮件、方案或技术说明，保留作者语气、术语和数据。 |
+| [ux-writing](ux-writing/SKILL.md) | 发布前检查界面文案、报错、命令行帮助和 README。对照实际行为核对承诺，让读者知道发生了什么、接下来能做什么。 |
 
 ### 办公文件
 
@@ -184,7 +185,9 @@ gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent 
 
 **修改已有技能**时，从上方分类表打开 `SKILL.md`，修改触发描述或工作步骤。详细资料一般在同目录的 `references/`，示例和模板在 `examples/` 或 `assets/`，执行工具在 `scripts/`。更新改编自上游的技能时，一并核对包内来源说明和许可证。
 
-**新增技能或调整分类**时，在仓库顶层使用 `<skill-name>/SKILL.md` 作为入口，在最符合主要用途的分类表中添加一行。第一列以技能目录名为链接文字，指向该目录的 `SKILL.md`。变更分类只需移动对应表格行；新增分类时同步更新页首导航。测试会核对索引与实际入口，检查漏项、重复和错链。
+**新增技能或调整分类**时，在仓库顶层使用 `<skill-name>/SKILL.md` 作为入口，在最符合主要用途的分类表中添加一行。第一列以技能目录名为链接文字，指向该目录的 `SKILL.md`。变更分类时移动对应表格行，新增分类时同步更新页首导航。
+
+**记录来源**时，在技能目录内填写 `UPSTREAM.md`，从 `SKILL.md` 链接到它，并在[来源索引](SOURCES.md)登记。改编外部技能时写明作者或项目、实际采用的固定版本、许可及本地改动，随包保留适用的许可和署名文件。仅参考公开方法时说明参考范围。本仓库起步的技能可链接首次收录提交。更新上游版本时同步更新来源记录。测试会核对分类、来源索引与安装包内的来源入口。
 
 在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML。三平台 CI 使用 Python 3.12，完整样本所需的 Office、PDF 和 CAD 依赖列在[检查工作流](.github/workflows/check-skills.yml)的安装步骤中。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
 

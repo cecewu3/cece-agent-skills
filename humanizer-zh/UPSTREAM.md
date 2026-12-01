@@ -1,8 +1,10 @@
-# 来源与许可
+# Humanizer-zh 来源与改编说明
 
-本包收录歸藏（GitHub 用户 `op7418`）维护的中文版 Humanizer-zh，固定于提交 `f4518a8eab97b8bfebc66a89d34320a89bef6930`，提交日期为 2026-09-23。中文原作采用 MIT 许可，版权声明为 `Copyright (c) 2026 歸藏`。[中文上游固定版本](https://github.com/op7418/Humanizer-zh/tree/f4518a8eab97b8bfebc66a89d34320a89bef6930) · [中文版许可全文](LICENSE)
+**直接上游与许可。** 本包收录歸藏（GitHub 用户 `op7418`）维护的中文版 Humanizer-zh，固定于提交 `f4518a8eab97b8bfebc66a89d34320a89bef6930`，提交日期为 2026-09-23。中文原作采用 MIT 许可，版权声明为 `Copyright (c) 2026 歸藏`。[中文上游固定版本](https://github.com/op7418/Humanizer-zh/tree/f4518a8eab97b8bfebc66a89d34320a89bef6930) · [中文版许可全文](LICENSE)
 
-中文版参考 Siqi Chen（`blader`）的英文 Humanizer v3.0.0，固定于提交 `9862685f575c65a8247f90369951df1b3416e3d6`。英文原作采用 MIT 许可，版权声明为 `Copyright (c) 2025 Siqi Chen`。中文上游同时致谢 Humanizer-zh 的 PR 39 和 PR 34、Hardik Pandya 的 stop-slop，以及 Wikipedia 的写作观察。[英文上游固定版本](https://github.com/blader/humanizer/tree/9862685f575c65a8247f90369951df1b3416e3d6) · [英文原作许可全文](LICENSE.blader) · [中文上游的来源说明](https://github.com/op7418/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/README.md)
+**间接上游与许可。** 中文版的 A–E 分类、声音校准和文件编辑模式来源于 Siqi Chen（`blader`）的英文 Humanizer `v3.0.0`，提交 `9862685f575c65a8247f90369951df1b3416e3d6`。保留英文原作 MIT 许可及 `Copyright (c) 2025 Siqi Chen`。[英文上游固定版本](https://github.com/blader/humanizer/tree/9862685f575c65a8247f90369951df1b3416e3d6) · [英文原作许可全文](LICENSE.blader)
+
+**中文版的方法来源。** PR #39 提供中文分类与 F 组检查点；PR #34 是示例保真修复的对照参考。中文上游另致谢 Hardik Pandya 的 stop-slop 编辑方法和 Wikipedia 的写作观察。[上游致谢](https://github.com/op7418/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/README.md) · [PR #39](https://github.com/op7418/Humanizer-zh/pull/39) · [PR #34](https://github.com/op7418/Humanizer-zh/pull/34) · [stop-slop](https://github.com/hardikpandya/stop-slop) · [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
 
 ## 本仓库的调整
 

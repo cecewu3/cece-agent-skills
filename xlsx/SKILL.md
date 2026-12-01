@@ -6,6 +6,8 @@ license: Apache-2.0 (see LICENSE.txt)
 
 # Excel 工作簿 / Excel workbooks
 
+改编自 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
+
 按用户的语言、表名、字段顺序、单位和交付格式工作。先识别文件实际格式、工作表、标题行、已有公式、可编辑输入及输出范围。先读后改，以新文件交付；在用户指定需要更新原件时，沿用其备份或版本恢复方式。工具选择取决于当前设备已有的能力。
 
 | 要做的事 | 可用路径 |
@@ -33,4 +35,4 @@ license: Apache-2.0 (see LICENSE.txt)
 - 保存后重开文件，分别检查公式文本和已保存的结果。openpyxl 的普通读取返回公式，`data_only=True` 读取缓存；仅在读取公式的副本上保存修改。对于有意返回空字符串的公式，空白缓存还需结合公式预期判断。
 - 影响计算的变更应在可用的 Excel 或 Calc 中对派生文件执行完整重算并保存，再读回。若使用受某个引擎限制的新函数、数组或外部引用，逐项说明其核验状态。没有兼容计算引擎时可以交付含公式的工作簿，标明哪些结果尚待重算。缓存非空也可能来自旧输入。
 - 有 Python 和 openpyxl 时可用附带的只读脚本扫描工作簿中已保存的错误值和公式缓存。在技能目录执行 `python scripts/check_workbook.py "预算.xlsx"`，也可使用已安装的 `python3` 或 Windows `py -3`。退出码 0 表示读回检查通过，1 表示有错误值或待核实的空缓存，2 表示检查未完成。另核对指定表名、行数、代表单元格、公式范围、合计和实际布局。
-- 交付工作簿路径、关键结果和仍需人工核对的项。WLAN 预算案例及英文编辑要点见[工作簿操作说明 / Workbook guide](references/workbook-guide.md)。改编来源与许可见[来源说明](PROVENANCE.md)。
+- 交付工作簿路径、关键结果和仍需人工核对的项。WLAN 预算案例及英文编辑要点见[工作簿操作说明 / Workbook guide](references/workbook-guide.md)。

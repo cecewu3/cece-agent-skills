@@ -6,6 +6,8 @@ license: MIT
 
 # 联网找资料与核实原文 / Web search and verification
 
+改编自 Tavily 官方的 `tavily-search`，采用 MIT 许可。[来源与改编说明](UPSTREAM.md)
+
 按问题选择来源，以用户要求的语言交付结论和可打开的出处。这套流程适用于学习、研究和日常查证。若用户给出了资料并要求只读这些资料，直接在指定范围内工作。
 
 ## 选择入口
@@ -38,4 +40,4 @@ tvly extract "https://www.w3.org/TR/WCAG22/" --query "Success Criterion 2.5.8 Ta
 
 ## English quick start
 
-Search one factual question at a time in the language used by the source. Start with the issuing institution when it owns the decision or dataset. Broaden a self-imposed domain filter if needed, while honoring any source restriction from the user. Open the promising pages and compare their evidence, dates, units and versions. A syndicated copy shares its source's provenance. Cite the original URL and say which material you could actually read. [Tool options](references/tools.md) · [Upstream attribution](UPSTREAM.md)
+Search one factual question at a time in the language used by the source. Start with the issuing institution when it owns the decision or dataset. Broaden a self-imposed domain filter if needed, while honoring any source restriction from the user. Open the promising pages and compare their evidence, dates, units and versions. A syndicated copy shares its source's provenance. Cite the original URL and say which material you could actually read. [Tool options](references/tools.md)

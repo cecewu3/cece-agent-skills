@@ -1,6 +1,6 @@
 # 提取、OCR、制作与复核
 
-本指南改编自 Anthropic 的 PDF 处理说明，加入了中英文扫描件和 WLAN 规格表的逐页复核方法。[上游版本与改动](../PROVENANCE.md)
+本指南改编自 Anthropic 的 PDF 处理说明，加入了中英文扫描件和 WLAN 规格表的逐页复核方法。[上游版本与改动](../UPSTREAM.md)
 
 ## 文字、图片和表格
 

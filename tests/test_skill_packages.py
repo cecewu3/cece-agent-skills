@@ -17,6 +17,13 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
+FIRST_COLUMN_LINK = re.compile(r"^[ \t]*\|[ \t]*\[([^\]|\n]+)\]\(([^\s)]+)\)[ \t]*\|", re.MULTILINE)
+
+
+def visible_markdown(text):
+    # Examples and comments are not navigation links.
+    return re.sub(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$|<!--.*?-->", "", text,
+                  flags=re.MULTILINE | re.DOTALL)
 
 
 class SkillPackages(unittest.TestCase):
@@ -34,11 +41,8 @@ class SkillPackages(unittest.TestCase):
 
     def test_readme_lists_each_skill_once_in_a_named_category(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        # Links in installation examples or in commented-out tables cannot serve as index entries.
-        visible = re.sub(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$|<!--.*?-->", "",
-                         readme, flags=re.MULTILINE | re.DOTALL)
         section = re.search(r"^##[ \t]+按用途查找技能[ \t]*\n(.*?)(?=^##[ \t]+|\Z)",
-                            visible, re.MULTILINE | re.DOTALL)
+                            visible_markdown(readme), re.MULTILINE | re.DOTALL)
         self.assertIsNotNone(section, "README is missing the skill index: ## 按用途查找技能")
         categories = []
         for line in section[1].splitlines():
@@ -48,7 +52,7 @@ class SkillPackages(unittest.TestCase):
                 self.assertTrue(title.strip("# "), "Skill index category heading is empty")
                 categories.append((title, []))
                 continue
-            entry = re.match(r"^\s*\|\s*\[([^\]|]+)\]\(([^\s)]+)\)\s*\|", line)
+            entry = FIRST_COLUMN_LINK.match(line)
             if entry:
                 name, target = entry.groups()
                 self.assertTrue(categories, f"{name} must appear under a ### category")
@@ -60,6 +64,18 @@ class SkillPackages(unittest.TestCase):
             self.assertTrue(names, f"Skill index category has no entries: {title}")
             listed.extend(names)
         self.assertCountEqual(listed, self.skills)
+
+    def test_source_index_and_installed_skills_link_to_packaged_provenance(self):
+        index = (ROOT / "SOURCES.md").read_text(encoding="utf-8")
+        entries = FIRST_COLUMN_LINK.findall(visible_markdown(index))
+        self.assertCountEqual([name for name, _ in entries], self.skills)
+        for name, target in entries:
+            with self.subTest(skill=name), ZipFile(self.work / f"{name}.zip") as archive:
+                self.assertEqual(target, f"{name}/UPSTREAM.md")
+                self.assertIn(target, archive.namelist(), f"Missing source notice in the {name} ZIP")
+                self.assertTrue(archive.read(target).decode("utf-8").strip(), f"Empty source notice: {target}")
+                entry = archive.read(f"{name}/SKILL.md").decode("utf-8")
+                self.assertIn("[来源与改编说明](UPSTREAM.md)", visible_markdown(entry))
 
     def test_archive_matches_skill_and_references(self):
         self.assertTrue(self.skills)

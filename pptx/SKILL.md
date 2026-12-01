@@ -6,6 +6,8 @@ license: Apache-2.0
 
 # PowerPoint 演示文稿
 
+改编自 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
+
 先确认这份演示要让谁作出什么决定，是现场讲解还是会后独立阅读。沿用已指定的语言、品牌模板、页数和交付格式。用户只要审阅、提取或讲稿时，可直接交付相应内容。
 
 ## 选择工作方式
@@ -32,4 +34,4 @@ license: Apache-2.0
 
 ## Working in English
 
-For a new deck, start with the audience and the decision. For an existing deck, inspect slide order, layouts, editable objects and notes before editing a copy. Check the saved file and rendered slides. Text-only agents can deliver a slide-by-slide storyboard and notes in the requested language. The examples and commands are in the [authoring guide](references/author-and-review.md). Attribution and changes are in [UPSTREAM.md](UPSTREAM.md).
+For a new deck, start with the audience and the decision. For an existing deck, inspect slide order, layouts, editable objects and notes before editing a copy. Check the saved file and rendered slides. Text-only agents can deliver a slide-by-slide storyboard and notes in the requested language. The examples and commands are in the [authoring guide](references/author-and-review.md).

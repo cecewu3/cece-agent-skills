@@ -1,6 +1,6 @@
 # 填写 PDF 表单 / PDF forms
 
-本指南改编自 Anthropic 的 PDF 表单说明，加入了核对字段、另存副本和回读的示例。[上游版本与改动](../PROVENANCE.md)
+本指南改编自 Anthropic 的 PDF 表单说明，加入了核对字段、另存副本和回读的示例。[上游版本与改动](../UPSTREAM.md)
 
 ## 有交互字段的表单
 

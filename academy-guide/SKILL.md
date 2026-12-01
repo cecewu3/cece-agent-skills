@@ -6,9 +6,11 @@ license: Apache-2.0
 
 # Claude Academy 学习指南 / Claude Academy guide
 
+改编自 Anthropic 的 `anthropics/skills`。[来源与改编说明](UPSTREAM.md)
+
 先回答用户关于 Claude 的实际问题，再判断官方材料能否帮助他们继续学习。“教我用 Claude Code 的项目规则”有明确的学习意图；“帮我修改项目规则”应直接完成编辑。一个人可以浏览同一份公开目录，任何具备相应读取能力的 Agent 也可以执行这个流程。
 
-This edition adapts Anthropic's Academy guide for different clients and languages. The guide covers learning to use Claude products, including team onboarding. Use product documentation for procedural answers. An Academy recommendation can supplement the answer when it directly serves the learner's intent. [Source and changes](UPSTREAM.md)
+The guide covers learning to use Claude products, including team onboarding. Use product documentation for procedural answers. An Academy recommendation can supplement the answer when it directly serves the learner's intent.
 
 ## 查询实时目录 / Check the live catalog
 
