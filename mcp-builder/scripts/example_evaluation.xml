@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Adapted by cece-agent-skills for the bundled synthetic AP inventory. -->
+<evaluation>
+  <qa_pair>
+    <question>用工具查 AP-001 的登记位置。仅回答位置名称。</question>
+    <answer>东区会议室</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>用工具查 AP-002 的登记楼层。仅回答阿拉伯数字。</question>
+    <answer>3</answer>
+  </qa_pair>
+</evaluation>
