@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 
-ROOT = Path(__file__).resolve().parents[1]
+SKILLS = Path(__file__).resolve().parents[1] / "skills"
 
 
 def installed_module(name):
@@ -22,14 +22,14 @@ def installed_module(name):
 
 
 def run_helper(directory, script, *args):
-    return subprocess.run([sys.executable, "-B", str(ROOT / script), *map(str, args)],
+    return subprocess.run([sys.executable, "-B", str(SKILLS / script), *map(str, args)],
                           cwd=directory, capture_output=True, encoding="utf-8", timeout=60)
 
 
 class OfficeSkills(unittest.TestCase):
     @unittest.skipUnless(installed_module("docx"), "the documented Word workflow requires python-docx")
     def test_documented_word_edit_changes_only_the_selected_cell(self):
-        guide = (ROOT / "docx/references/word-workflows.md").read_text(encoding="utf-8")
+        guide = (SKILLS / "docx/references/word-workflows.md").read_text(encoding="utf-8")
         examples = re.findall(r"^```python\n(.*?)^```$", guide, re.MULTILINE | re.DOTALL)
         self.assertEqual(len(examples), 3)
         with TemporaryDirectory() as temp:

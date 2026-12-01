@@ -10,11 +10,11 @@ from tempfile import TemporaryDirectory
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[1]
+SKILLS = Path(__file__).resolve().parents[1] / "skills"
 
 
 def run_script(script, directory, *args, stdin=None):
-    return subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / script), *map(str, args)],
+    return subprocess.run([sys.executable, "-B", "-X", "utf8", str(SKILLS / script), *map(str, args)],
                           cwd=directory, input=stdin, capture_output=True, encoding="utf-8", timeout=60)
 
 
@@ -107,7 +107,7 @@ class WorkflowSkills(unittest.TestCase):
 
     @unittest.skipUnless(find_spec("yaml"), "skill metadata validation requires PyYAML")
     def test_created_skill_can_be_validated_without_changing_its_source(self):
-        template = (ROOT / "skill-creator/assets/handover-table.example.md").read_bytes()
+        template = (SKILLS / "skill-creator/assets/handover-table.example.md").read_bytes()
         validator = "skill-creator/scripts/quick_validate.py"
         with TemporaryDirectory() as temp:
             draft = Path(temp) / "交接 演练" / "handover-table"

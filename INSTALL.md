@@ -1,0 +1,81 @@
+# 安装与调用
+
+从[首页分类表](README.md#按用途查找技能)选一个技能。想用正式版，可下载 Release 里的同名 ZIP；想试尚未合并的改动，可下载该 PR 的构建产物，或安装对应分支的本地副本。入口、脚本、模板和参考资料都应取自所选版本。
+
+## 网页客户端和无需命令行的安装
+
+1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
+2. **也可以自己压缩。** 解压[默认分支源码 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip)，或打开已有本地副本。从所选版本的分类表定位技能目录。在本版中进入 `skills/`，选中需要的**单个技能文件夹**，使用系统文件管理器的“压缩为 ZIP”。打开包检查，第一层应为技能名文件夹，下一层能看到 `SKILL.md` 和随附资源。
+3. **导入并验证。** 例如在 Claude 网页版打开 **Customize → Skills**，上传选好的单技能 ZIP 并启用。开启新对话，明确点名该技能并尝试该技能使用指南里的案例。其他支持 ZIP 导入的客户端按其技能管理页的提示操作。[Claude 技能包说明](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
+
+客户端只能聊天、没有技能安装入口时，可以将选定的 `SKILL.md` 和本次步骤链接的参考文件作为对话附件，再提供任务输入。也可以由人阅读相同步骤，手动核对或导入结果。这种方式在当前对话生效，后续对话需要重新提供材料。
+
+## 复制提示词安装
+
+将下面整段复制到你正在使用的 Agent 对话中。默认把仓库提供的全部 Skill 安装到当前项目。没有项目时，安装到客户端的个人技能目录。可以在末尾限定范围，例如 `只安装 study-notion-skill` 或 `只安装“资料检索与调研”分类`。
+
+```text
+请从 https://github.com/cecewu3/cece-agent-skills 为我当前使用的 Agent 安装 Skill。
+
+若我给了本地仓库、分支或 PR，使用指定副本或提交；否则读取仓库默认分支，并记录本次读取的提交。从所选版本 README 的「按用途查找技能」打开技能链接，定位同目录的 SKILL.md，安装它所在的整个文件夹。同一次安装使用同一份源码。默认安装全部 Skill。如果我指定了名称或分类，只安装所选技能。仅在我明确要求复现历史版本时使用旧提交或标签。
+
+识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
+
+请直接完成安装，用客户端的技能列表确认识别状态，并告诉我安装位置。客户端没有技能列表时，请核对已安装的目录和 SKILL.md 并说明核对结果。如果客户端需要我手动导入或授权，请告诉我具体需要做哪一步。
+```
+
+## 手动安装
+
+从本版源码取 `skills/<技能名>/`，从单技能 ZIP 取解压后的 `<技能名>/`。把这个包含 `SKILL.md` 的**完整文件夹**复制到客户端的技能目录。以 Codex 项目为例，最终应看到 `.agents/skills/study-notion-skill/SKILL.md`。下表的 `~/` 表示当前用户主目录，Windows 文件资源管理器可在地址栏输入 `%USERPROFILE%` 打开该目录。
+
+| 客户端 | 个人技能目录 | 项目或工作区技能目录 |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) | `~/.agents/skills/` | `.agents/skills/` |
+| [Claude Code](https://code.claude.com/docs/en/skills#skill-locations) | `~/.claude/skills/` | `.claude/skills/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `~/.gemini/skills/` | `.gemini/skills/` |
+| [VS Code（GitHub Copilot）](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations) | `~/.copilot/skills/` | `.github/skills/` |
+| [Grok Build 桌面端（原 Cursor）](https://docs.grok.com/build/agents-window/skills) | `~/.cursor/skills/` | `.cursor/skills/` |
+| [Grok Build TUI](https://docs.grok.com/build/agents-window/skills#where-each-surface-looks-for-skills) | `~/.grok/skills/` | `.grok/skills/` |
+| [OpenCode](https://opencode.ai/docs/skills/) | `~/.config/opencode/skills/` | `.opencode/skills/` |
+| [OpenClaw](https://docs.openclaw.ai/tools/skills) | `~/.openclaw/skills/`（默认配置） | `<workspace>/skills/` |
+| [Pi](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md#add-it-to-pi) | `~/.agents/skills/` | `.agents/skills/` |
+
+Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同一份技能目录。其他客户端可查阅 [Agent Skills 客户端目录](https://agentskills.io/clients)及其安装文档。
+
+安装后可以在对话里直接说「使用 study-notion-skill」或「使用 huawei-wlan-planner」。也可以使用客户端提供的命令，例如 Codex 的 `$study-notion-skill` 和 Claude Code 的 `/study-notion-skill`。
+
+| 当前条件 | 可以完成的工作 | 完成后如何核实 |
+| --- | --- | --- |
+| 有一份待润色的中文或英文草稿 | 将原文贴到对话中，按正文语言调用对应的 Humanizer | 对照原稿检查数字、引文和限定条件，按需采用修改 |
+| 有待讨论的方案和读者问题 | 用 doc-coauthoring 在对话或 Markdown 里起草、请读者试读 | 让读者指出要做的决定、依据和下一步，记录仍答不出的问题 |
+| Agent 或本机软件能编辑 Office 文件 | 用 xlsx、pptx、docx 生成文件或修改副本；仅能聊天时可先取得公式、逐页提纲或正文 | 重新打开输出，核对公式结果、演示备注或 Word 段落。排版检查需打开文件查看或渲染页面 |
+| 有可读学习材料 | 生成 Markdown 学习笔记，自行导入或交给拥有 Notion 权限的同事 | 对照来源核对章节、示例及习题，注明草稿状态 |
+| 客户端能读写指定 Notion 页面 | 写入笔记并保留原有学习记录 | 重新读取保存后的页面，核对正文和个人记录 |
+| 能查看图纸或已有图片 | 由本机 CAD 工具、桌面查看器或人工识图，整理带位置的客户问题 | 对照原图检查楼层、尺寸和截图位置，记录无法辨认的部分 |
+| 有可操作的浏览器及获授权的华为工程 | 保存点位、运行仿真，或由有权限的工程师按步骤操作 | 重新打开目标工程，核对点位、热力图和导出结果 |
+
+## 使用 GitHub CLI 安装
+
+在目标 Git 项目内运行下面的示例。第一个参数指向本地仓库根目录，第二个参数填分类表中的技能名。本地安装使用当前检出的版本，需要支持 `gh skill install --from-local` 的 GitHub CLI。[GitHub CLI 安装手册](https://cli.github.com/manual/gh_skill_install)
+
+```sh
+gh skill install "../cece-agent-skills" tavily-search --from-local --agent codex --scope project
+```
+
+要把本地副本中的全部技能安装到这个项目，用 `--all` 替换上例的 `tavily-search`。安装后可在 `.agents/skills/<技能名>/README.md` 阅读对应案例。
+
+**复现历史版本**时才使用下列两条固定版本命令。如果 `gh` 提示需要登录，先运行 `gh auth login`。
+
+**Notion 学习笔记**
+
+```sh
+gh skill install cecewu3/cece-agent-skills study-notion-skill/SKILL.md --agent codex --scope project --pin a1e2fe9b2eea014612a3d6d2c12093363dcbb85d
+```
+
+**华为 WLAN 网规**
+
+```sh
+gh skill install cecewu3/cece-agent-skills huawei-wlan-planner/SKILL.md --agent codex --scope project --pin huawei-wlan-planner-v12
+```
+
+使用其他客户端时，将命令的 `--agent` 换成对应值，例如 `claude-code`、`gemini-cli`、`github-copilot`、`opencode` 或 `pi`。运行 `gh skill install --help` 可查看当前版本支持的客户端。要安装到个人目录，将 `--scope project` 改为 `--scope user`。安装后按客户端提示刷新技能列表或重新打开会话。

@@ -8,8 +8,9 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
-def tracked_packages(root):
-    entries = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=root)
+def tracked_packages(skills_dir):
+    # Git paths relative to skills/ are also the paths required inside each ZIP.
+    entries = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=skills_dir)
     files = {}
     for entry in entries.split(b"\0"):
         if entry:
@@ -24,7 +25,7 @@ def tracked_packages(root):
                 raise ValueError(f"Expected a regular tracked file without merge conflicts: {path}")
             packages[path.parts[0]].append((path, int(mode, 8)))
     if not packages:
-        raise ValueError("No tracked <skill-name>/SKILL.md found")
+        raise ValueError("No tracked skills/<skill-name>/SKILL.md found")
     return packages
 
 
@@ -48,13 +49,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True, help="Directory for the skill ZIP files")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
+    skills_dir = Path(__file__).resolve().parents[1] / "skills"
     try:
-        packages = tracked_packages(root)
+        packages = tracked_packages(skills_dir)
         args.output_dir.mkdir(parents=True, exist_ok=True)
         for skill_name, files in sorted(packages.items()):
             destination = args.output_dir / f"{skill_name}.zip"
-            write_package(root, destination, files)
+            write_package(skills_dir, destination, files)
             print(destination)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
