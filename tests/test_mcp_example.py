@@ -6,7 +6,7 @@ import re
 import unittest
 
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "mcp-builder" / "examples" / "ap-inventory.json"
+EXAMPLE = Path(__file__).resolve().parents[1] / "skills" / "mcp-builder" / "examples" / "ap-inventory.json"
 
 
 class InventoryWalkthrough(unittest.TestCase):

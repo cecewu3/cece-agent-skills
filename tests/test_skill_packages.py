@@ -1,6 +1,7 @@
 """Exercise the same standalone ZIPs that users import."""
 
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,20 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / "skills"
+FIRST_COLUMN_LINK = re.compile(r"^[ \t]*\|[ \t]*\[([^\]|\n]+)\]\(([^\s)]+)\)[ \t]*\|", re.MULTILINE)
+
+
+def visible_markdown(text):
+    # Examples and comments are not navigation links.
+    return re.sub(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$|<!--.*?-->", "", text,
+                  flags=re.MULTILINE | re.DOTALL)
+
+
+def archived_markdown(archive, member):
+    # Match Path.read_text() newline handling on Windows checkouts.
+    with io.TextIOWrapper(archive.open(member), encoding="utf-8") as stream:
+        return stream.read()
 
 
 class SkillPackages(unittest.TestCase):
@@ -26,7 +41,7 @@ class SkillPackages(unittest.TestCase):
         cls.addClassCleanup(temp.cleanup)
         cls.work = Path(temp.name) / "安装 skills"
         cls.work.mkdir()
-        cls.skills = sorted(path.parent.name for path in ROOT.glob("*/SKILL.md"))
+        cls.skills = sorted(path.parent.name for path in SKILLS.glob("*/SKILL.md"))
         subprocess.run(
             [sys.executable, str(ROOT / "scripts/package_skills.py"), "--output-dir", str(cls.work)],
             cwd=cls.work, check=True,
@@ -34,11 +49,8 @@ class SkillPackages(unittest.TestCase):
 
     def test_readme_lists_each_skill_once_in_a_named_category(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        # Links in installation examples or in commented-out tables cannot serve as index entries.
-        visible = re.sub(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$|<!--.*?-->", "",
-                         readme, flags=re.MULTILINE | re.DOTALL)
         section = re.search(r"^##[ \t]+按用途查找技能[ \t]*\n(.*?)(?=^##[ \t]+|\Z)",
-                            visible, re.MULTILINE | re.DOTALL)
+                            visible_markdown(readme), re.MULTILINE | re.DOTALL)
         self.assertIsNotNone(section, "README is missing the skill index: ## 按用途查找技能")
         categories = []
         for line in section[1].splitlines():
@@ -48,11 +60,11 @@ class SkillPackages(unittest.TestCase):
                 self.assertTrue(title.strip("# "), "Skill index category heading is empty")
                 categories.append((title, []))
                 continue
-            entry = re.match(r"^\s*\|\s*\[([^\]|]+)\]\(([^\s)]+)\)\s*\|", line)
+            entry = FIRST_COLUMN_LINK.match(line)
             if entry:
                 name, target = entry.groups()
                 self.assertTrue(categories, f"{name} must appear under a ### category")
-                self.assertEqual(target, f"{name}/SKILL.md", f"Wrong skill index link for {name}")
+                self.assertEqual(target, f"skills/{name}/README.md", f"Wrong skill index link for {name}")
                 categories[-1][1].append(name)
         self.assertTrue(categories, "Skill index has no named categories")
         listed = []
@@ -61,16 +73,48 @@ class SkillPackages(unittest.TestCase):
             listed.extend(names)
         self.assertCountEqual(listed, self.skills)
 
+    def test_source_index_and_installed_skills_link_to_packaged_provenance(self):
+        index = (ROOT / "SOURCES.md").read_text(encoding="utf-8")
+        entries = FIRST_COLUMN_LINK.findall(visible_markdown(index))
+        self.assertCountEqual([name for name, _ in entries], self.skills)
+        for name, target in entries:
+            with self.subTest(skill=name), ZipFile(self.work / f"{name}.zip") as archive:
+                self.assertEqual(target, f"skills/{name}/UPSTREAM.md")
+                notice = archived_markdown(archive, f"{name}/UPSTREAM.md")
+                self.assertTrue(notice.strip(), f"Empty source notice: {target}")
+                entry = archived_markdown(archive, f"{name}/SKILL.md")
+                self.assertIn("[来源与改编说明](UPSTREAM.md)", visible_markdown(entry))
+
+    def test_packaged_user_guides_have_instructions_examples_and_entry_links(self):
+        for name in self.skills:
+            with self.subTest(skill=name), ZipFile(self.work / f"{name}.zip") as archive:
+                guide = archived_markdown(archive, f"{name}/README.md")
+                navigation = visible_markdown(guide)
+                self.assertIn("[技能指令](SKILL.md)", navigation)
+                self.assertIn("[来源与改编说明](UPSTREAM.md)", navigation)
+                entry = archived_markdown(archive, f"{name}/SKILL.md")
+                self.assertRegex(visible_markdown(entry), r"\[[^\]\n]+\]\(README\.md\)")
+                # Keep fenced prompts, but exclude comments and the common navigation links.
+                body = re.sub(r"<!--.*?-->|\[[^\]\n]+\]\((?:SKILL|UPSTREAM)\.md\)", "", guide, flags=re.DOTALL)
+                sections = dict(re.findall(r"^##[ \t]+([^\n]+?)[ \t]*\n(.*?)(?=^##[ \t]+|\Z)", body,
+                                           re.MULTILINE | re.DOTALL))
+                for heading in ("介绍", "如何使用", "使用案例"):
+                    self.assertIn(heading, sections, f"{name}: missing {heading}")
+                    self.assertRegex(sections[heading], r"\w", f"{name}: empty {heading}")
+                prompts = re.findall(r"^```text[ \t]*\n(.*?)^```[ \t]*$", sections["使用案例"],
+                                     re.MULTILINE | re.DOTALL)
+                self.assertTrue(any(name in prompt for prompt in prompts), f"{name}: missing example prompt")
+
     def test_archive_matches_skill_and_references(self):
         self.assertTrue(self.skills)
         self.assertEqual(sorted(p.stem for p in self.work.glob("*.zip")), self.skills)
         for name in self.skills:
             with self.subTest(skill=name), ZipFile(self.work / f"{name}.zip") as archive:
-                tracked = subprocess.check_output(["git", "ls-files", "-z", "--", name], cwd=ROOT)
+                tracked = subprocess.check_output(["git", "ls-files", "-z", "--", name], cwd=SKILLS)
                 members = [p.decode("utf-8") for p in tracked.split(b"\0") if p]
                 self.assertCountEqual(archive.namelist(), members)
                 for member in members:
-                    self.assertEqual(archive.read(member), (ROOT / member).read_bytes(), member)
+                    self.assertEqual(archive.read(member), (SKILLS / member).read_bytes(), member)
                 folder = self.work / "unpacked"
                 archive.extractall(folder)
                 skill = folder / name
@@ -89,7 +133,7 @@ class SkillPackages(unittest.TestCase):
                 if ui.exists():
                     yaml.safe_load(ui.read_text(encoding="utf-8"))
                 for doc in skill.rglob("*.md"):
-                    for href in re.findall(r"\]\(([^\s)]+)\)", doc.read_text(encoding="utf-8")):
+                    for href in re.findall(r"\]\(([^\s)]+)\)", visible_markdown(doc.read_text(encoding="utf-8"))):
                         ref = urlsplit(href)
                         if ref.scheme or ref.netloc or not ref.path:
                             continue

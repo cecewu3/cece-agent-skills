@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "mcp-builder" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "mcp-builder" / "scripts"
 
 
 def load_script(name):

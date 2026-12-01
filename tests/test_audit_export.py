@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "huawei-wlan-planner" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "huawei-wlan-planner" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import audit_export
 

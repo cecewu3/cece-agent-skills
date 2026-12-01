@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "huawei-wlan-planner" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "huawei-wlan-planner" / "scripts"
 
 
 def run_cli(directory, script, *arguments):
