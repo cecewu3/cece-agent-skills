@@ -5,10 +5,13 @@
 | 技能及来源说明 | 作者或项目 | 收录方式 |
 | --- | --- | --- |
 | [academy-guide](skills/academy-guide/UPSTREAM.md) | [Anthropic][anthropic] | 改编官方 Academy 学习资源指引。 |
+| [brainstorming](skills/brainstorming/UPSTREAM.md) | [Jesse Vincent · Superpowers][superpowers] | 改编目标访谈、方案比较和设计确认流程，支持独立使用。 |
 | [check-skills-zh](skills/check-skills-zh/UPSTREAM.md) | Cece Agent Skills，参考 [OpenAI Codex Security](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/codex-security) | 本仓库独立编写的中文安装审查流程，出处链接到官方原版。 |
 | [cisco-skill-scanner](skills/cisco-skill-scanner/UPSTREAM.md) | Cece Agent Skills，工具来自 [Cisco AI Defense](https://github.com/cisco-ai-defense/skill-scanner) | 本仓库为独立发布的 Cisco CLI 编写使用指南，记录固定发行版及阻断条件。 |
 | [doc-coauthoring](skills/doc-coauthoring/UPSTREAM.md) | Cece Agent Skills，方法参考 [Anthropic][anthropic] | 本仓库独立编写协作流程和示例。 |
 | [docx](skills/docx/UPSTREAM.md) | [Anthropic][anthropic] | 改编 Word 文档工作流。 |
+| [grill-me](skills/grill-me/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 合并原入口与分轮访谈流程，提供可单独安装的版本。 |
+| [grill-with-docs](skills/grill-with-docs/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 整合分轮访谈、项目术语表和架构决策记录流程。 |
 | [huawei-campus-network-planning](skills/huawei-campus-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master 园区网规划技能。 |
 | [huawei-config-translation](skills/huawei-config-translation/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master 配置翻译与本地复核技能。 |
 | [huawei-datacom-advisor](skills/huawei-datacom-advisor/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的华为数通网页工具查询汇总技能。 |
@@ -29,8 +32,12 @@
 | [study-notion-skill](skills/study-notion-skill/UPSTREAM.md) | Cece · [首次收录](https://github.com/cecewu3/cece-agent-skills/commit/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d) | 本仓库维护的学习资料审阅与笔记工作流。 |
 | [tavily-research](skills/tavily-research/UPSTREAM.md) | [Tavily][tavily] | 改编多轮检索、核实分歧和撰写调研报告的流程。 |
 | [tavily-search](skills/tavily-search/UPSTREAM.md) | [Tavily][tavily] | 改编搜索技能，参考同项目的网页提取与站点检索指引。 |
+| [teach](skills/teach/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 改编跨会话学习、资料核对、短课和学习记录流程。 |
+| [to-questionnaire](skills/to-questionnaire/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 改编面向指定收件人的需求问卷流程和模板。 |
 | [ux-writing](skills/ux-writing/UPSTREAM.md) | [scarletkc/agents](https://github.com/scarletkc/agents) | 改编用户可见文案与文档审校指引。 |
 | [xlsx](skills/xlsx/UPSTREAM.md) | [Anthropic][anthropic] | 改编工作簿编制、公式与结果校验流程。 |
 
 [anthropic]: https://github.com/anthropics/skills
+[matt-pocock]: https://github.com/mattpocock/skills
+[superpowers]: https://github.com/obra/superpowers
 [tavily]: https://github.com/tavily-ai/skills
