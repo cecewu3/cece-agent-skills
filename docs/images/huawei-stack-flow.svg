@@ -1,166 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="899" viewBox="0 0 1540 899" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-<title id="title">华为网络 Stack 工程关系图</title>
-<desc id="desc">从统一入口按任务进入售前审单、方案规划、配置与迁移、变更复核或验收与运维。五条路线覆盖 17 个专家技能，并分别产出该阶段的工程资料。</desc>
-<defs>
-  <linearGradient id="board" x2="1" y2="1" gradientUnits="objectBoundingBox">
-    <stop offset="0" stop-color="#0C1A2D"/>
-    <stop offset="0.54" stop-color="#091423"/>
-    <stop offset="1" stop-color="#0B1729"/>
-  </linearGradient>
-  <linearGradient id="router" x2="1" y2="1" gradientUnits="objectBoundingBox">
-    <stop offset="0" stop-color="#193653"/>
-    <stop offset="1" stop-color="#14233A"/>
-  </linearGradient>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="793" viewBox="0 0 1360 793" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">华为网络 Stack 关系图</title>
+<desc id="desc">统一入口按任务选择五个工程阶段，各阶段调用所属的专家技能并形成相应交付。</desc>
 <g font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif">
-<rect x="1" y="1" width="1538" height="897" rx="26" fill="url(#board)" stroke="#33475F" stroke-width="1"/>
-<rect x="48" y="48" width="7" height="52" rx="3" fill="#66C2FF"/>
-<text x="72" y="86" font-size="49" fill="#F1F6FF" font-weight="700">华为网络 Stack</text>
-<text x="49" y="127" font-size="25" fill="#AEC0D9" font-weight="400">按任务调度 17 个专家技能，覆盖企业网工程生命周期</text>
-<path d="M48 155 H1492" fill="none" stroke="#32465F" stroke-width="2" stroke-opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="49" y="187" font-size="23" fill="#D0DDEF" font-weight="700">统一入口</text>
-<text x="378" y="187" font-size="23" fill="#D0DDEF" font-weight="700">工程阶段</text>
-<text x="687" y="187" font-size="23" fill="#D0DDEF" font-weight="700">专家技能</text>
-<text x="1197" y="187" font-size="23" fill="#D0DDEF" font-weight="700">典型交付物</text>
-<rect x="48" y="421" width="265" height="153" rx="16" fill="url(#router)" stroke="#527BA9" stroke-width="1"/>
-<text x="68" y="462" font-size="30" fill="#F2F7FF" font-weight="700">按任务选路</text>
-<text x="68" y="500" font-size="18.5" fill="#9BD9FF" font-weight="600" font-family="DejaVu Sans Mono, Consolas, monospace">huawei-network-stack</text>
-<text x="69" y="542" font-size="18" fill="#BFD3EE" font-weight="400">根据问题、材料和授权调度</text>
-<path d="M313 491 C340 491 337 254.0 368 254.0" fill="none" stroke="#66C2FF" stroke-width="2.1" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M363 249.0 L368 254.0 L363 259.0" fill="none" stroke="#66C2FF" stroke-width="2" stroke-opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M627 254.0 H677" fill="none" stroke="#66C2FF" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M671 249.0 L677 254.0 L671 259.0" fill="none" stroke="#66C2FF" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1144 254.0 H1188" fill="none" stroke="#66C2FF" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1182 249.0 L1188 254.0 L1182 259.0" fill="none" stroke="#66C2FF" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="376" y="206" width="244" height="96" rx="13" fill="#13243B" stroke="#35516E" stroke-width="1"/>
-<rect x="389" y="226" width="4" height="56" rx="2" fill="#66C2FF"/>
-<text x="408" y="251.0" font-size="28" fill="#EEF5FF" font-weight="700">售前审单</text>
-<text x="408" y="282.0" font-size="17" fill="#BDCCE0" font-weight="400">BOQ、料号与规格</text>
-<rect x="686" y="206" width="450" height="96" rx="13" fill="#101F34" stroke="#2B425D" stroke-width="1"/>
-<rect x="700" y="238.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="254.0" r="3" fill="#66C2FF"/>
-<text x="725" y="261.0" font-size="20" fill="#E4EEF9" font-weight="500">数通参数核验</text>
-<rect x="918" y="238.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="254.0" r="3" fill="#66C2FF"/>
-<text x="943" y="261.0" font-size="20" fill="#E4EEF9" font-weight="500">BOQ 配单审核</text>
-<rect x="1196" y="206" width="296" height="96" rx="13" fill="#112637" stroke="#345665" stroke-width="1"/>
-<circle cx="1216" cy="242.0" r="3" fill="#66C2FF"/>
-<text x="1229" y="249.0" font-size="21" fill="#DEECF6" font-weight="500">经核规格与出处</text>
-<circle cx="1216" cy="273.0" r="3" fill="#66C2FF"/>
-<text x="1229" y="280.0" font-size="21" fill="#DEECF6" font-weight="500">配单疑点与待确认项</text>
-<path d="M313 491 C340 491 337 379.0 368 379.0" fill="none" stroke="#AB9DFF" stroke-width="2.1" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M363 374.0 L368 379.0 L363 384.0" fill="none" stroke="#AB9DFF" stroke-width="2" stroke-opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M627 379.0 H677" fill="none" stroke="#AB9DFF" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M671 374.0 L677 379.0 L671 384.0" fill="none" stroke="#AB9DFF" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1144 379.0 H1188" fill="none" stroke="#AB9DFF" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1182 374.0 L1188 379.0 L1182 384.0" fill="none" stroke="#AB9DFF" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="376" y="314" width="244" height="130" rx="13" fill="#13243B" stroke="#35516E" stroke-width="1"/>
-<rect x="389" y="334" width="4" height="90" rx="2" fill="#AB9DFF"/>
-<text x="408" y="376.0" font-size="28" fill="#EEF5FF" font-weight="700">方案规划</text>
-<text x="408" y="407.0" font-size="17" fill="#BDCCE0" font-weight="400">园区、无线与数据中心</text>
-<rect x="686" y="314" width="450" height="130" rx="13" fill="#101F34" stroke="#2B425D" stroke-width="1"/>
-<rect x="700" y="325.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="341.0" r="3" fill="#AB9DFF"/>
-<text x="725" y="348.0" font-size="20" fill="#E4EEF9" font-weight="500">园区网规划</text>
-<rect x="918" y="325.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="341.0" r="3" fill="#AB9DFF"/>
-<text x="943" y="348.0" font-size="20" fill="#E4EEF9" font-weight="500">WLAN 无线规划</text>
-<rect x="700" y="363.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="379.0" r="3" fill="#AB9DFF"/>
-<text x="725" y="386.0" font-size="20" fill="#E4EEF9" font-weight="500">传统 IP DCN</text>
-<rect x="918" y="363.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="379.0" r="3" fill="#AB9DFF"/>
-<text x="943" y="386.0" font-size="20" fill="#E4EEF9" font-weight="500">CloudFabric DCN</text>
-<rect x="700" y="401.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="417.0" r="3" fill="#AB9DFF"/>
-<text x="725" y="424.0" font-size="20" fill="#E4EEF9" font-weight="500">FTTO 全光规划</text>
-<rect x="918" y="401.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="417.0" r="3" fill="#AB9DFF"/>
-<text x="943" y="424.0" font-size="20" fill="#E4EEF9" font-weight="500">SD-WAN 分支规划</text>
-<rect x="1196" y="314" width="296" height="130" rx="13" fill="#112637" stroke="#345665" stroke-width="1"/>
-<circle cx="1216" cy="367.0" r="3" fill="#AB9DFF"/>
-<text x="1229" y="374.0" font-size="21" fill="#DEECF6" font-weight="500">网络拓扑与 LLD</text>
-<circle cx="1216" cy="398.0" r="3" fill="#AB9DFF"/>
-<text x="1229" y="405.0" font-size="21" fill="#DEECF6" font-weight="500">设备清单与容量约束</text>
-<path d="M313 491 C340 491 337 504.0 368 504.0" fill="none" stroke="#63D8CC" stroke-width="2.1" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M363 499.0 L368 504.0 L363 509.0" fill="none" stroke="#63D8CC" stroke-width="2" stroke-opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M627 504.0 H677" fill="none" stroke="#63D8CC" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M671 499.0 L677 504.0 L671 509.0" fill="none" stroke="#63D8CC" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1144 504.0 H1188" fill="none" stroke="#63D8CC" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1182 499.0 L1188 504.0 L1182 509.0" fill="none" stroke="#63D8CC" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="376" y="456" width="244" height="96" rx="13" fill="#13243B" stroke="#35516E" stroke-width="1"/>
-<rect x="389" y="476" width="4" height="56" rx="2" fill="#63D8CC"/>
-<text x="408" y="501.0" font-size="28" fill="#EEF5FF" font-weight="700">配置与迁移</text>
-<text x="408" y="532.0" font-size="17" fill="#BDCCE0" font-weight="400">旧配置或确认后的 LLD</text>
-<rect x="686" y="456" width="450" height="96" rx="13" fill="#101F34" stroke="#2B425D" stroke-width="1"/>
-<rect x="700" y="488.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="504.0" r="3" fill="#63D8CC"/>
-<text x="725" y="511.0" font-size="20" fill="#E4EEF9" font-weight="500">配置翻译</text>
-<rect x="918" y="488.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="504.0" r="3" fill="#63D8CC"/>
-<text x="943" y="511.0" font-size="20" fill="#E4EEF9" font-weight="500">LLD 生成配置</text>
-<rect x="1196" y="456" width="296" height="96" rx="13" fill="#112637" stroke="#345665" stroke-width="1"/>
-<circle cx="1216" cy="492.0" r="3" fill="#63D8CC"/>
-<text x="1229" y="499.0" font-size="21" fill="#DEECF6" font-weight="500">配置草稿</text>
-<circle cx="1216" cy="523.0" r="3" fill="#63D8CC"/>
-<text x="1229" y="530.0" font-size="21" fill="#DEECF6" font-weight="500">迁移差异清单</text>
-<path d="M313 491 C340 491 337 615.0 368 615.0" fill="none" stroke="#F4BC76" stroke-width="2.1" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M363 610.0 L368 615.0 L363 620.0" fill="none" stroke="#F4BC76" stroke-width="2" stroke-opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M627 615.0 H677" fill="none" stroke="#F4BC76" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M671 610.0 L677 615.0 L671 620.0" fill="none" stroke="#F4BC76" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1144 615.0 H1188" fill="none" stroke="#F4BC76" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1182 610.0 L1188 615.0 L1182 620.0" fill="none" stroke="#F4BC76" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="376" y="564" width="244" height="102" rx="13" fill="#13243B" stroke="#35516E" stroke-width="1"/>
-<rect x="389" y="584" width="4" height="62" rx="2" fill="#F4BC76"/>
-<text x="408" y="612.0" font-size="28" fill="#EEF5FF" font-weight="700">变更复核</text>
-<text x="408" y="643.0" font-size="17" fill="#BDCCE0" font-weight="400">候选配置、版本与快照</text>
-<rect x="686" y="564" width="450" height="102" rx="13" fill="#101F34" stroke="#2B425D" stroke-width="1"/>
-<rect x="700" y="580.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="596.0" r="3" fill="#F4BC76"/>
-<text x="725" y="603.0" font-size="20" fill="#E4EEF9" font-weight="500">配置安全审计</text>
-<rect x="918" y="580.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="596.0" r="3" fill="#F4BC76"/>
-<text x="943" y="603.0" font-size="20" fill="#E4EEF9" font-weight="500">割接前后对比</text>
-<rect x="700" y="618.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="634.0" r="3" fill="#F4BC76"/>
-<text x="725" y="641.0" font-size="20" fill="#E4EEF9" font-weight="500">设备升级核验</text>
-<rect x="1196" y="564" width="296" height="102" rx="13" fill="#112637" stroke="#345665" stroke-width="1"/>
-<circle cx="1216" cy="603.0" r="3" fill="#F4BC76"/>
-<text x="1229" y="610.0" font-size="21" fill="#DEECF6" font-weight="500">安全发现与升级就绪结论</text>
-<circle cx="1216" cy="634.0" r="3" fill="#F4BC76"/>
-<text x="1229" y="641.0" font-size="21" fill="#DEECF6" font-weight="500">放行、暂停或回退建议</text>
-<path d="M313 491 C340 491 337 733.0 368 733.0" fill="none" stroke="#7DDB9C" stroke-width="2.1" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M363 728.0 L368 733.0 L363 738.0" fill="none" stroke="#7DDB9C" stroke-width="2" stroke-opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M627 733.0 H677" fill="none" stroke="#7DDB9C" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M671 728.0 L677 733.0 L671 738.0" fill="none" stroke="#7DDB9C" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1144 733.0 H1188" fill="none" stroke="#7DDB9C" stroke-width="2" stroke-opacity="0.64" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1182 728.0 L1188 733.0 L1182 738.0" fill="none" stroke="#7DDB9C" stroke-width="2" stroke-opacity="0.86" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="376" y="678" width="244" height="110" rx="13" fill="#13243B" stroke="#35516E" stroke-width="1"/>
-<rect x="389" y="698" width="4" height="70" rx="2" fill="#7DDB9C"/>
-<text x="408" y="730.0" font-size="28" fill="#EEF5FF" font-weight="700">验收与运维</text>
-<text x="408" y="761.0" font-size="16" fill="#BDCCE0" font-weight="400">巡检包、日志或 NCE 导出</text>
-<rect x="686" y="678" width="450" height="110" rx="13" fill="#101F34" stroke="#2B425D" stroke-width="1"/>
-<rect x="700" y="698.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="714.0" r="3" fill="#7DDB9C"/>
-<text x="725" y="721.0" font-size="20" fill="#E4EEF9" font-weight="500">运行态采集</text>
-<rect x="918" y="698.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="714.0" r="3" fill="#7DDB9C"/>
-<text x="943" y="721.0" font-size="20" fill="#E4EEF9" font-weight="500">网络巡检</text>
-<rect x="700" y="736.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="713" cy="752.0" r="3" fill="#7DDB9C"/>
-<text x="725" y="759.0" font-size="20" fill="#E4EEF9" font-weight="500">故障排查</text>
-<rect x="918" y="736.0" width="204" height="32" rx="7" fill="#1A3049" stroke="#3B5370" stroke-width="1"/>
-<circle cx="931" cy="752.0" r="3" fill="#7DDB9C"/>
-<text x="943" y="759.0" font-size="20" fill="#E4EEF9" font-weight="500">NCE 只读查询</text>
-<rect x="1196" y="678" width="296" height="110" rx="13" fill="#112637" stroke="#345665" stroke-width="1"/>
-<circle cx="1216" cy="721.0" r="3" fill="#7DDB9C"/>
-<text x="1229" y="728.0" font-size="21" fill="#DEECF6" font-weight="500">验收证据与整改项</text>
-<circle cx="1216" cy="752.0" r="3" fill="#7DDB9C"/>
-<text x="1229" y="759.0" font-size="21" fill="#DEECF6" font-weight="500">故障线索与资产报表</text>
-<circle cx="313" cy="491" r="5" fill="#96D8FF"/>
-<path d="M48 806 H1492" fill="none" stroke="#32465F" stroke-width="2" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="48" y="822" width="1444" height="45" rx="9" fill="#14263B"/>
-<text x="64" y="851" font-size="19" fill="#98CEFF" font-weight="700">跨阶段交接</text>
-<text x="186" y="851" font-size="20" fill="#E0ECFA" font-weight="400">以 LLD 生成配置草稿 → 安全审计 → 割接复核。各阶段也可从已有材料直接开始。</text>
+<rect x="1" y="1" width="1358" height="791" rx="14" fill="#111316" stroke="#31373F" stroke-width="1"/>
+<text x="48" y="73" fill="#EDF1F8" font-size="42" font-weight="700">华为网络 Stack 关系图</text>
+<path d="M48 99 H1312" fill="none" stroke="#2F353D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="128" fill="#BFC9D6" font-size="21" font-weight="500">统一入口</text>
+<text x="365" y="128" fill="#BFC9D6" font-size="21" font-weight="500">工程阶段</text>
+<text x="617" y="128" fill="#BFC9D6" font-size="21" font-weight="500">17 个专家技能</text>
+<text x="1027" y="128" fill="#BFC9D6" font-size="21" font-weight="500">典型交付物</text>
+<path d="M295 433 C336 433 329 182 359 182" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M354 178 L359 182 L354 186" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 182 C575 182 580 165.5 617 165.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 182 C575 182 580 198.5 617 198.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M930 165.5 H938 Q945 165.5 945 172.5 V191.5 Q945 198.5 938 198.5 H930" fill="none" stroke="#374756" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M945 182 H1021" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1016 178 L1021 182 L1016 186" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M295 433 C336 433 329 324 359 324" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M354 320 L359 324 L354 328" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 324 C575 324 580 241.5 617 241.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 324 C575 324 580 274.5 617 274.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 324 C575 324 580 307.5 617 307.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 324 C575 324 580 340.5 617 340.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 324 C575 324 580 373.5 617 373.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 324 C575 324 580 406.5 617 406.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M930 241.5 H938 Q945 241.5 945 248.5 V399.5 Q945 406.5 938 406.5 H930" fill="none" stroke="#374756" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M945 324 H1021" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1016 320 L1021 324 L1016 328" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M295 433 C336 433 329 466 359 466" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M354 462 L359 466 L354 470" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 466 C575 466 580 449.5 617 449.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 466 C575 466 580 482.5 617 482.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M930 449.5 H938 Q945 449.5 945 456.5 V475.5 Q945 482.5 938 482.5 H930" fill="none" stroke="#374756" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M945 466 H1021" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1016 462 L1021 466 L1016 470" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M295 433 C336 433 329 558.5 359 558.5" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M354 554.5 L359 558.5 L354 562.5" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 558.5 C575 558.5 580 525.5 617 525.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 558.5 C575 558.5 580 558.5 617 558.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 558.5 C575 558.5 580 591.5 617 591.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M930 525.5 H938 Q945 525.5 945 532.5 V584.5 Q945 591.5 938 591.5 H930" fill="none" stroke="#374756" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M945 558.5 H1021" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1016 554.5 L1021 558.5 L1016 562.5" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M295 433 C336 433 329 684 359 684" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M354 680 L359 684 L354 688" fill="none" stroke="#6F95CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 684 C575 684 580 634.5 617 634.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 684 C575 684 580 667.5 617 667.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 684 C575 684 580 700.5 617 700.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 684 C575 684 580 733.5 617 733.5" fill="none" stroke="#42699C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M930 634.5 H938 Q945 634.5 945 641.5 V726.5 Q945 733.5 938 733.5 H930" fill="none" stroke="#374756" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M945 684 H1021" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1016 680 L1021 684 L1016 688" fill="none" stroke="#53697F" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48" y="408" width="247" height="50" rx="7" fill="#182339" stroke="#86ACED" stroke-width="1.8"/>
+<text x="61" y="439.2" fill="#E5EEFF" font-size="18" font-weight="500" font-family="DejaVu Sans Mono, Consolas, monospace">huawei-network-stack</text>
+<circle cx="295" cy="433" r="3.4" fill="#9DBCF3"/>
+<rect x="365" y="159" width="172" height="46" rx="5" fill="#171D25" stroke="#3A506B" stroke-width="1"/>
+<text x="380" y="190" fill="#E2EBF8" font-size="23" font-weight="700">售前审单</text>
+<rect x="617" y="151" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="165.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="172.5" fill="#E0E6EF" font-size="21" font-weight="400">数通参数核验</text>
+<rect x="617" y="184" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="198.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="205.5" fill="#E0E6EF" font-size="21" font-weight="400">BOQ 配单审核</text>
+<rect x="1027" y="154" width="285" height="56" rx="5" fill="#171B20" stroke="#343D48" stroke-width="1"/>
+<text x="1040" y="177" fill="#C9D3E2" font-size="19" font-weight="400">经核规格</text>
+<text x="1040" y="201" fill="#C9D3E2" font-size="19" font-weight="400">配单疑点</text>
+<rect x="365" y="301" width="172" height="46" rx="5" fill="#171D25" stroke="#3A506B" stroke-width="1"/>
+<text x="380" y="332" fill="#E2EBF8" font-size="23" font-weight="700">方案规划</text>
+<rect x="617" y="227" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="241.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="248.5" fill="#E0E6EF" font-size="21" font-weight="400">园区网规划</text>
+<rect x="617" y="260" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="274.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="281.5" fill="#E0E6EF" font-size="21" font-weight="400">WLAN 无线规划</text>
+<rect x="617" y="293" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="307.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="314.5" fill="#E0E6EF" font-size="21" font-weight="400">传统 IP DCN</text>
+<rect x="617" y="326" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="340.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="347.5" fill="#E0E6EF" font-size="21" font-weight="400">CloudFabric DCN</text>
+<rect x="617" y="359" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="373.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="380.5" fill="#E0E6EF" font-size="21" font-weight="400">FTTO 全光规划</text>
+<rect x="617" y="392" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="406.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="413.5" fill="#E0E6EF" font-size="21" font-weight="400">SD-WAN 分支规划</text>
+<rect x="1027" y="296" width="285" height="56" rx="5" fill="#171B20" stroke="#343D48" stroke-width="1"/>
+<text x="1040" y="319" fill="#C9D3E2" font-size="19" font-weight="400">拓扑与 LLD</text>
+<text x="1040" y="343" fill="#C9D3E2" font-size="19" font-weight="400">设备清单</text>
+<rect x="365" y="443" width="172" height="46" rx="5" fill="#171D25" stroke="#3A506B" stroke-width="1"/>
+<text x="380" y="474" fill="#E2EBF8" font-size="23" font-weight="700">配置与迁移</text>
+<rect x="617" y="435" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="449.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="456.5" fill="#E0E6EF" font-size="21" font-weight="400">配置翻译</text>
+<rect x="617" y="468" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="482.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="489.5" fill="#E0E6EF" font-size="21" font-weight="400">LLD 生成配置</text>
+<rect x="1027" y="438" width="285" height="56" rx="5" fill="#171B20" stroke="#343D48" stroke-width="1"/>
+<text x="1040" y="461" fill="#C9D3E2" font-size="19" font-weight="400">配置草稿</text>
+<text x="1040" y="485" fill="#C9D3E2" font-size="19" font-weight="400">迁移差异</text>
+<rect x="365" y="535.5" width="172" height="46" rx="5" fill="#171D25" stroke="#3A506B" stroke-width="1"/>
+<text x="380" y="566.5" fill="#E2EBF8" font-size="23" font-weight="700">变更复核</text>
+<rect x="617" y="511" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="525.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="532.5" fill="#E0E6EF" font-size="21" font-weight="400">配置安全审计</text>
+<rect x="617" y="544" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="558.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="565.5" fill="#E0E6EF" font-size="21" font-weight="400">割接前后对比</text>
+<rect x="617" y="577" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="591.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="598.5" fill="#E0E6EF" font-size="21" font-weight="400">设备升级核验</text>
+<rect x="1027" y="530.5" width="285" height="56" rx="5" fill="#171B20" stroke="#343D48" stroke-width="1"/>
+<text x="1040" y="553.5" fill="#C9D3E2" font-size="19" font-weight="400">安全与就绪结论</text>
+<text x="1040" y="577.5" fill="#C9D3E2" font-size="19" font-weight="400">放行、暂停或回退建议</text>
+<rect x="365" y="661" width="172" height="46" rx="5" fill="#171D25" stroke="#3A506B" stroke-width="1"/>
+<text x="380" y="692" fill="#E2EBF8" font-size="23" font-weight="700">验收与运维</text>
+<rect x="617" y="620" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="634.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="641.5" fill="#E0E6EF" font-size="21" font-weight="400">运行态采集</text>
+<rect x="617" y="653" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="667.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="674.5" fill="#E0E6EF" font-size="21" font-weight="400">网络巡检</text>
+<rect x="617" y="686" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="700.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="707.5" fill="#E0E6EF" font-size="21" font-weight="400">故障排查</text>
+<rect x="617" y="719" width="307" height="29" rx="5" fill="#171A1F" stroke="#303842" stroke-width="1"/>
+<circle cx="617" cy="733.5" r="2.3" fill="#6B8AB3"/>
+<text x="631" y="740.5" fill="#E0E6EF" font-size="21" font-weight="400">NCE 只读查询</text>
+<rect x="1027" y="656" width="285" height="56" rx="5" fill="#171B20" stroke="#343D48" stroke-width="1"/>
+<text x="1040" y="679" fill="#C9D3E2" font-size="19" font-weight="400">验收与整改记录</text>
+<text x="1040" y="703" fill="#C9D3E2" font-size="19" font-weight="400">诊断线索与资产报表</text>
 </g>
 </svg>
