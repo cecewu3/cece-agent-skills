@@ -1,0 +1,6 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "huawei",
+  "version": "0.0.0",
+  "description": "Huawei network planning, operations and review skills, routed by huawei-network-stack."
+}

@@ -8,16 +8,20 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
-def tracked_packages(skills_dir):
-    # Git paths relative to skills/ are also the paths required inside each ZIP.
-    entries = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=skills_dir)
+def tracked_entries(directory):
+    entries = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=directory)
     files = {}
     for entry in entries.split(b"\0"):
         if entry:
             metadata, name = entry.split(b"\t", 1)
             mode, _, stage = metadata.split()
             files[PurePosixPath(name.decode("utf-8"))] = (mode, stage)
+    return files
 
+
+def tracked_packages(skills_dir):
+    # Git paths relative to skills/ are also the paths required inside each ZIP.
+    files = tracked_entries(skills_dir)
     packages = {p.parts[0]: [] for p in files if len(p.parts) == 2 and p.name == "SKILL.md"}
     for path, (mode, stage) in sorted(files.items()):
         if path.parts[0] in packages:
@@ -29,20 +33,28 @@ def tracked_packages(skills_dir):
     return packages
 
 
-def write_package(root, destination, files):
+def read_file(root, path):
+    source = root / path
+    if source.resolve() != source or not source.is_file():
+        raise ValueError(f"Missing regular working-tree file: {path}")
+    return source.read_bytes()
+
+
+def write_archive(destination, entries):
     # Replace an existing package only after the entire ZIP is successfully closed.
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp_dir:
         archive = Path(temp_dir) / destination.name
         with ZipFile(archive, "w") as output:
-            for path, mode in files:
-                source = root / path
-                if source.resolve() != source or not source.is_file():
-                    raise ValueError(f"Missing regular working-tree file: {path}")
+            for path, mode, content in entries:
                 info = ZipInfo(path.as_posix())
                 info.create_system = 3
                 info.external_attr = mode << 16
-                output.writestr(info, source.read_bytes(), compress_type=ZIP_DEFLATED)
+                output.writestr(info, content, compress_type=ZIP_DEFLATED)
         archive.replace(destination)
+
+
+def write_package(root, destination, files):
+    write_archive(destination, ((path, mode, read_file(root, path)) for path, mode in files))
 
 
 def main():

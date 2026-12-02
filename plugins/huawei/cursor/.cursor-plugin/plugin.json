@@ -1,0 +1,9 @@
+{
+  "name": "huawei",
+  "displayName": "华为网络助手",
+  "version": "0.0.0",
+  "description": "按任务选择华为网络规划、配置、巡检或变更复核技能。",
+  "author": {
+    "name": "Cece Agent Skills"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "huawei",
+  "version": "0.0.0",
+  "description": "华为企业网络工程技能套件，覆盖售前、设计、配置、割接、验收与运维。",
+  "author": {
+    "name": "Cece Agent Skills"
+  }
+}

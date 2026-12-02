@@ -2,7 +2,7 @@
 
 持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、方案访谈与设计、中英文写作、办公文件、无线网络规划、华为数通项目交付与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
-[安装指南](INSTALL.md) · [技能来源索引](SOURCES.md) · [浏览全部技能文件](skills/)
+[安装命令](#安装与调用) · [华为 Stack 关系图](#huawei-stack-flow) · [安装指南](INSTALL.md) · [技能来源索引](SOURCES.md) · [浏览全部技能文件](skills/)
 
 <a id="选择-skill"></a>
 
@@ -96,19 +96,17 @@
 | [check-skills-zh](skills/check-skills-zh/README.md) | 结合技能用途和实际权限复核线索，区分误报、越权和未检查部分。可独立使用，也可选用 OpenAI 官方审查技能。 |
 | [cisco-skill-scanner](skills/cisco-skill-scanner/README.md) | 用 Cisco CLI 检查固定版本的技能，对高危发现和扫描失败阻断后续步骤。适合本地安装和 CI。 |
 
+<a id="huawei-stack-flow"></a>
+
 ## 华为网络 Stack 的工程生命周期
 
-`huawei-network-stack` 根据现有材料和交付目标选择当前阶段，按需要调用 17 个专家技能。只核对一个参数、审一张配单或分析已有报告时，可从对应阶段直接开始。主会话保留调度和复核，子 Agent 默认沿用主会话模型。[完整路由和案例](skills/huawei-network-stack/README.md)
+整套插件装好后，从 `huawei-network-stack` 进入。给出问题和已有材料，入口就会按交付目标选择一个或多个阶段，再调用对应的专家技能。只审一份配单或查一个参数时，可以直接走售前路线。[完整路由和案例](skills/huawei-network-stack/README.md)
 
-```mermaid
-flowchart LR
-    A["售前核参与审单"] -->|已核规格和待确认项| B["方案规划与 LLD"]
-    B -->|已确认的设计与设备范围| C["迁移翻译与配置生成"]
-    C -->|草稿和安全审计证据| D["割接与升级复核"]
-    D -->|前后快照和变更结论| E["验收巡检与日常运维"]
-```
+[![华为网络 Stack 按任务调度 17 个专家技能，覆盖售前、规划、配置、变更和运维](docs/images/huawei-stack-flow.png)](docs/images/huawei-stack-flow.png)
 
-设计阶段可以用园区技能和 WLAN Planner 按楼层交换 AP 数量、点位、端口和 PoE。普通 IP DCN 和 CloudFabric 智算设计按拓扑目标分流。准备割接或升级时，带上安全审计结果和变更前证据，证据不足时保留暂停建议，由获授权的工程人员决定实际放行。
+[可编辑图源](docs/images/huawei-stack-flow.svg)
+
+跨阶段任务按证据交接。例如，园区和 WLAN 先对齐每层 AP 数量、端口和 PoE，再把确认后的 LLD 用于生成配置草稿，审计通过后交给割接复核。证据不足时保留暂停建议，由获授权的工程人员决定实际放行。客户端支持时，主会话可以把独立任务交给子 Agent，默认沿用主会话模型，由主会话核对交付。
 
 - **本地准备。** 预检和配置翻译的本地审查脚本使用 Python 3.8+。支持该选项的 O3 环境预检可加 `--skip-network` 跳过对华为站点的可达性探测。需求问答可另行安装并使用 `grilling`，也可在普通对话里逐项确认。
 - **在线工具。** 优先使用支持已登录会话、iframe 和下载的 `ego-browser`。相应指南允许时，可使用有同等能力的 Chromium 客户端或手工操作。使用前核对华为账号是否有对应权限。
@@ -116,15 +114,38 @@ flowchart LR
 
 ## 安装与调用
 
-首次引入或更新技能时，先把候选目录放在客户端不会自动加载的位置。需要按检查结果控制安装时，从可信仓库副本运行[安装前审查入口](INSTALL.md#先审查再安装)。正式版安装包见 [GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases/latest)，PR 试用包见对应 Actions 构建中的 `skill-zips`。安装后可直接使用各指南里的案例。[各客户端安装方法](INSTALL.md) · [复制提示词安装](INSTALL.md#复制提示词安装)
+首次引入或更新技能时，先在客户端不会自动加载的位置审查候选包。正式版文件在 Release 的 **Assets**，PR 对应的 Actions 构建提供单技能产物 `skill-zips` 和华为整组产物 `huawei-stack-plugins`。[GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases) · [安装前审查](INSTALL.md#先审查再安装)
 
-只装一个华为数通技能时，可指定它的名称。在已审查的本地副本中，也可以直接复制完整的 `skills/<技能名>/` 文件夹到 `~/.agents/skills/` 或 `~/.claude/skills/`。目录内的 `references/`、`assets/`、`scripts/` 应随技能一起保留。[Skills CLI](https://github.com/vercel-labs/skills)
+### 单独安装技能
+
+用 Skills CLI 指定技能名。以下示例只安装华为数通参数查询。也可以下载同名 ZIP，从客户端的技能管理页导入，或把完整的 `skills/<技能名>/` 复制到客户端的技能目录。[手动安装](INSTALL.md#手动安装) · [网页导入](INSTALL.md#网页客户端和无需命令行的安装) · [复制提示词安装](INSTALL.md#复制提示词安装)
 
 ```sh
 npx skills add cecewu3/cece-agent-skills --skill huawei-datacom-advisor
 ```
 
-需要统一入口和全部 17 项能力时，从同一个审查过的版本安装整组，也可只选本项目会用到的成员。[Stack 安装方法与调用案例](skills/huawei-network-stack/README.md)
+### 整套安装华为网络 Stack
+
+从提供整套包的 Release 中选一个匹配客户端的 ZIP。试用版也可以从 Actions 的 `huawei-stack-plugins` 产物中获取，或按下方维护说明本地构建。文件名以 `huawei-network-stack-` 开头，后缀见表。解压后，在含 `huawei/` 的上一级目录执行安装命令。[本地构建](#仓库维护) · [各客户端完整步骤](INSTALL.md#huawei-plugins)
+
+| 客户端 | ZIP 文件后缀 | 安装方式 | 安装后调用 |
+| --- | --- | --- | --- |
+| Claude Code | `claude-plugin.zip` | 先运行 `claude plugin marketplace add ./huawei`，再运行 `claude plugin install huawei@cece-huawei` | `/huawei:skills <任务>` |
+| Codex | `codex-plugin.zip` | 先运行 `codex plugin marketplace add ./huawei`，再运行 `codex plugin add huawei@cece-huawei-local` | 打开 `/skills`，选择 `huawei-network-stack` |
+| Cursor | `cursor-plugin.zip` | 把 `huawei/` 复制到 `~/.cursor/plugins/local/`，然后重新加载窗口 | 从 `/` 菜单找华为入口 |
+| Gemini CLI | `gemini-plugin.zip` | `gemini extensions install ./huawei` | `/huawei:skills <任务>` |
+| Antigravity CLI | `antigravity-plugin.zip` | `agy plugin install ./huawei` | 从 `/` 菜单选择 `huawei-network-stack` |
+| Pi | `pi-plugin.zip` | `pi install ./huawei` | `/skill:huawei-network-stack <任务>` |
+| OpenCode | `opencode-bundle.zip` | 在工作项目中运行 `OPENCODE_CONFIG_DIR="/path/to/huawei" opencode`，换成实际解压路径 | `/huawei <任务>` |
+
+在 Windows PowerShell 中，从工作项目运行以下命令启动 OpenCode。
+
+```powershell
+$env:OPENCODE_CONFIG_DIR = "C:\path\to\huawei"
+opencode
+```
+
+使用 Claude Code 或 Gemini CLI 时，只输入 `/huawei:skills` 可查看能力概览。要用通用 Skills CLI 装齐 18 个技能，可复制 Stack 指南中的整组命令。`huawei-network-stack.zip` 单独导入时只安装调度入口。[整组 Skills CLI 命令](skills/huawei-network-stack/README.md#如何使用) · [Stack 调用案例](skills/huawei-network-stack/README.md#使用案例)
 
 ## 调用示例
 
@@ -152,11 +173,12 @@ CI 在运行仓库测试之前，先用固定版本的 Cisco CLI 逐个检查技
 ```sh
 python -m unittest discover -s tests -v
 python scripts/package_skills.py --output-dir dist
+python scripts/package_huawei_stack.py --output-dir plugin-dist --version 1.0.0
 ```
 
-打包脚本以 Git 跟踪的文件名单为准，读取工作副本中的当前内容，在 `dist/` 生成每个技能独立的 ZIP。新增资源需先纳入 Git 跟踪。要分发可复现版本，请从目标提交的干净工作副本打包或取该提交的 Actions 构建产物。在线 Notion 写入和华为仿真需要在相应客户端及有权限的目标上另行验证。
+单技能包位于 `dist/`。华为整组包位于 `plugin-dist/`，按 [Stack 成员清单](plugins/huawei/stack.json)复用同一份技能内容，再加入客户端文件。将示例版本 `1.0.0` 换为目标版本。两个打包脚本均读取 Git 已跟踪文件在工作副本中的内容，新增技能资源或宿主清单需要先纳入跟踪。要分发可复现版本，请从目标提交的干净工作副本打包或取该提交的 Actions 构建产物。在线 Notion 写入和华为仿真需要在相应客户端及有权限的目标上另行验证。
 
-维护者发布整仓版本时，在要发布的提交推送形如 `v1.0.0` 的新标签。三平台检查通过后，Actions 会把同次构建的单技能 ZIP 上传到对应的 GitHub Release。
+维护者发布整仓版本时，在要发布的提交推送形如 `v1.0.0` 的新标签。三平台检查通过后，Actions 会把 `skill-zips` 中的单技能 ZIP 和 `huawei-stack-plugins` 中的六个宿主插件、一个 OpenCode 配置包，一并上传至同一 GitHub Release 的 Assets。
 
 仓库存放可复用的说明、模板和合成样本。项目图纸、私人页面、凭据、受限第三方原件和运行产物留在各自的资料目录。
 

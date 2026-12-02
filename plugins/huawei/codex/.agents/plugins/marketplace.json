@@ -1,0 +1,20 @@
+{
+  "name": "cece-huawei-local",
+  "interface": {
+    "displayName": "Cece Huawei Network Skills"
+  },
+  "plugins": [
+    {
+      "name": "huawei",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

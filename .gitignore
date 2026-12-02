@@ -10,5 +10,6 @@ __pycache__/
 runs/
 outputs/
 dist/
+plugin-dist/
 private/
 task-manifest.json

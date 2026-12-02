@@ -4,7 +4,7 @@
 
 ## 介绍
 
-`huawei-network-stack` 是 17 个华为企业网专家技能的统一入口，覆盖从售前、规划、配置到变更、验收与运维。直接描述问题或附上已获准使用的资料即可。它会选中当前阶段能用的技能，在交付目标会影响路线时集中补问一到三个问题。同一项目可以从现有材料所在的阶段开始。
+`huawei-network-stack` 是 17 个华为企业网专家技能的统一入口，覆盖从售前、规划、配置到变更、验收与运维。直接描述问题或附上已获准使用的资料即可。它会选中当前阶段能用的技能，在交付目标会影响路线时集中补问一到三个问题。同一项目可以从现有材料所在的阶段开始。[Stack 关系图](https://github.com/cecewu3/cece-agent-skills#huawei-stack-flow)
 
 ## 如何使用
 
@@ -18,13 +18,15 @@
 | 安全审计、割接与升级 | `huawei-config-security-audit` 复核候选配置。版本升级由 `huawei-device-upgrade` 核对就绪条件。变更前后证据交给 `huawei-cutover-and-diff`，输出供工程人员决定的放行、暂停或回退建议。 |
 | 验收巡检与运维 | 获准补采或脱敏归档用 `huawei-netops-collector`。验收或维保材料交 `huawei-network-inspection`，故障日志交 `huawei-network-troubleshooting`，NCE 导出或授权只读查询交 `huawei-nce-api-ops`。 |
 
-在审查过对应版本后，可以从本地副本安装，也可以在对应改动进入默认分支后通过仓库地址选择整组。命令会让你选择安装位置和客户端。整组包含一个入口和 17 项能力，安装后可按名称逐项核对。[Skills CLI 文档](https://github.com/vercel-labs/skills)
+**整组安装。** 从所选 Release 的 Assets 下载标有当前客户端名称的华为网络 Stack 包，解压后按客户端的方式加载 `huawei/`。每个包都带同一版调度入口和 17 个专家技能。试用 PR 时，从相应 Actions 运行下载 `huawei-stack-plugins`，解开外层压缩包，再取其中一个客户端包。具体步骤见[仓库安装指南](https://github.com/cecewu3/cece-agent-skills/blob/main/INSTALL.md#huawei-plugins)。
+
+**按技能安装。** 也可以从已审查的版本或本地副本按名称安装。下面的命令一次选择全部 18 项；只需其中几项时保留对应名称。[Skills CLI 文档](https://github.com/vercel-labs/skills)
 
 ```sh
 npx skills add cecewu3/cece-agent-skills --skill huawei-network-stack huawei-datacom-advisor huawei-boq-review huawei-campus-network-planning huawei-wlan-planner huawei-dcn-network-planning huawei-cloudfabric-dcn-planning huawei-ftto-network-planning huawei-sdwan-network-planning huawei-config-translation huawei-lld-to-config huawei-config-security-audit huawei-cutover-and-diff huawei-device-upgrade huawei-netops-collector huawei-network-inspection huawei-network-troubleshooting huawei-nce-api-ops
 ```
 
-在尚未发布的本地预览中，将命令中的仓库地址换成已审查的本地仓库路径。用网页客户端时，解开 Stack 外层 ZIP，按客户端的方式逐个导入其中的单技能 ZIP。手动安装时复制完整的技能目录。支持 Agent Skills 加载的客户端可直接说「用 `huawei-network-stack` 帮我看看这份需求」。
+在尚未发布的本地预览中，将命令中的仓库地址换成已审查的本地仓库路径。网页端若只接受单技能 ZIP，逐个导入所选技能的同名 ZIP。`huawei-network-stack.zip` 只包含调度入口。手动安装时复制完整的技能目录。支持 Agent Skills 加载的客户端可直接说「用 `huawei-network-stack` 帮我看看这份需求」。
 
 WLAN Planner 保留了原包里的合成 DWG 和 XLS 自检样本。受控安装的文本扫描会将它们列为覆盖缺口并暂停该包。已安装且审查过的 WLAN Planner 可以继续参与 Stack 的调度。
 

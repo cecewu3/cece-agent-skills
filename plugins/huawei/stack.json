@@ -1,0 +1,20 @@
+[
+  "huawei-network-stack",
+  "huawei-datacom-advisor",
+  "huawei-boq-review",
+  "huawei-campus-network-planning",
+  "huawei-wlan-planner",
+  "huawei-dcn-network-planning",
+  "huawei-cloudfabric-dcn-planning",
+  "huawei-ftto-network-planning",
+  "huawei-sdwan-network-planning",
+  "huawei-config-translation",
+  "huawei-lld-to-config",
+  "huawei-config-security-audit",
+  "huawei-cutover-and-diff",
+  "huawei-device-upgrade",
+  "huawei-netops-collector",
+  "huawei-network-inspection",
+  "huawei-network-troubleshooting",
+  "huawei-nce-api-ops"
+]
