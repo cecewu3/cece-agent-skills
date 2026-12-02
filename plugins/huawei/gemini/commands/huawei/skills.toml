@@ -1,0 +1,7 @@
+description = "华为网络技能总入口 / Choose a Huawei network skill"
+prompt = """
+Use the installed huawei-network-stack skill as the entry point. Respond in the user's language. If the request below is empty, give a short overview of the available Huawei network workflows and an example of how to ask for one. Otherwise, apply the Stack's routing and authorization rules to the request, using the available specialist skills as needed.
+
+User request:
+{{args}}
+"""

@@ -116,7 +116,7 @@ flowchart LR
 
 ## 安装与调用
 
-首次引入或更新技能时，先把候选目录放在客户端不会自动加载的位置。需要按检查结果控制安装时，从可信仓库副本运行[安装前审查入口](INSTALL.md#先审查再安装)。正式版安装包见 [GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases/latest)，PR 试用包见对应 Actions 构建中的 `skill-zips`。安装后可直接使用各指南里的案例。[各客户端安装方法](INSTALL.md) · [复制提示词安装](INSTALL.md#复制提示词安装)
+首次引入或更新技能时，先把候选目录放在客户端不会自动加载的位置。需要按检查结果控制安装时，从可信仓库副本运行[安装前审查入口](INSTALL.md#先审查再安装)。正式版安装包见 [GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases/latest)，PR 对应的 Actions 构建提供单技能产物 `skill-zips` 和华为整组产物 `huawei-stack-plugins`。安装后可直接使用各指南里的案例。[各客户端安装方法](INSTALL.md) · [复制提示词安装](INSTALL.md#复制提示词安装)
 
 只装一个华为数通技能时，可指定它的名称。在已审查的本地副本中，也可以直接复制完整的 `skills/<技能名>/` 文件夹到 `~/.agents/skills/` 或 `~/.claude/skills/`。目录内的 `references/`、`assets/`、`scripts/` 应随技能一起保留。[Skills CLI](https://github.com/vercel-labs/skills)
 
@@ -124,7 +124,7 @@ flowchart LR
 npx skills add cecewu3/cece-agent-skills --skill huawei-datacom-advisor
 ```
 
-需要统一入口和全部 17 项能力时，从同一个审查过的版本安装整组，也可只选本项目会用到的成员。[Stack 安装方法与调用案例](skills/huawei-network-stack/README.md)
+需要完整的华为网络 Stack 时，在同一版 Release 的 Assets 里选当前客户端的整组包。解压后有一个 `huawei/` 目录，里面包含调度入口和 17 个专家技能。只接受单技能 ZIP 的网页客户端可逐项导入所需技能。[按客户端安装 Stack](INSTALL.md#huawei-plugins) · [Stack 调用案例](skills/huawei-network-stack/README.md#使用案例)
 
 ## 调用示例
 
@@ -152,11 +152,12 @@ CI 在运行仓库测试之前，先用固定版本的 Cisco CLI 逐个检查技
 ```sh
 python -m unittest discover -s tests -v
 python scripts/package_skills.py --output-dir dist
+python scripts/package_huawei_stack.py --output-dir plugin-dist --version 1.0.0
 ```
 
-打包脚本以 Git 跟踪的文件名单为准，读取工作副本中的当前内容，在 `dist/` 生成每个技能独立的 ZIP。新增资源需先纳入 Git 跟踪。要分发可复现版本，请从目标提交的干净工作副本打包或取该提交的 Actions 构建产物。在线 Notion 写入和华为仿真需要在相应客户端及有权限的目标上另行验证。
+单技能包位于 `dist/`。华为整组包位于 `plugin-dist/`，按 [Stack 成员清单](plugins/huawei/stack.json)复用同一份技能内容，再加入客户端文件。将示例版本 `1.0.0` 换为目标版本。两个打包脚本均读取 Git 已跟踪文件在工作副本中的内容，新增技能资源或宿主清单需要先纳入跟踪。要分发可复现版本，请从目标提交的干净工作副本打包或取该提交的 Actions 构建产物。在线 Notion 写入和华为仿真需要在相应客户端及有权限的目标上另行验证。
 
-维护者发布整仓版本时，在要发布的提交推送形如 `v1.0.0` 的新标签。三平台检查通过后，Actions 会把同次构建的单技能 ZIP 上传到对应的 GitHub Release。
+维护者发布整仓版本时，在要发布的提交推送形如 `v1.0.0` 的新标签。三平台检查通过后，Actions 会把 `skill-zips` 中的单技能 ZIP 和 `huawei-stack-plugins` 中的六个宿主插件、一个 OpenCode 配置包，一并上传至同一 GitHub Release 的 Assets。
 
 仓库存放可复用的说明、模板和合成样本。项目图纸、私人页面、凭据、受限第三方原件和运行产物留在各自的资料目录。
 

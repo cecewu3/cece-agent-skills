@@ -1,0 +1,16 @@
+{
+  "name": "cece-huawei",
+  "owner": {
+    "name": "Cece Agent Skills"
+  },
+  "metadata": {
+    "description": "从解压后的本地目录安装华为企业网络工程插件。"
+  },
+  "plugins": [
+    {
+      "name": "huawei",
+      "source": "./",
+      "description": "华为企业网络工程技能套件。"
+    }
+  ]
+}

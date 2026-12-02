@@ -1,0 +1,14 @@
+{
+  "name": "huawei",
+  "version": "0.0.0",
+  "description": "Plan, review and troubleshoot Huawei enterprise networks with the Cece Agent Skills collection.",
+  "author": {
+    "name": "Cece Agent Skills"
+  },
+  "skills": "./skills/",
+  "onboardingSkill": "./skills/huawei-network-stack/SKILL.md",
+  "interface": {
+    "displayName": "华为网络助手",
+    "shortDescription": "按任务选择华为网络规划、配置、巡检或变更复核技能。"
+  }
+}

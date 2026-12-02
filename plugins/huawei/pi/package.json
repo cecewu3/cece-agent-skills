@@ -1,0 +1,10 @@
+{
+  "name": "cece-huawei-network-stack",
+  "version": "0.0.0",
+  "description": "华为网络规划、交付与运维的 Pi 技能包",
+  "keywords": ["pi-package"],
+  "files": ["skills/"],
+  "pi": {
+    "skills": ["./skills"]
+  }
+}

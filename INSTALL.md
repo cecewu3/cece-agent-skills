@@ -30,6 +30,39 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 
 自动检查与语义复核有不同的覆盖范围。例如，含 DWG 或 XLS 二进制夹具的技能可能通过 Cisco 的高危阈值，但本地文本检查仍会将夹具列为未覆盖，受控入口此时会暂停。先取得能独立核实的材料，或由维护者提供可完整检查的变体，再为新快照复核。仅持有摘要不能消除覆盖缺口。
 
+<a id="huawei-plugins"></a>
+
+## 华为网络 Stack 整组安装
+
+如果只做一个阶段，例如审计配置，可直接安装 `huawei-config-security-audit.zip`。需要统一入口和全部 17 项专家能力时，在提供整组包的 GitHub Release 的 **Assets** 里下载当前客户端对应的文件。试用 PR 时，下载对应提交的 Actions 产物 `huawei-stack-plugins`，先解开外层 ZIP，再选客户端包。同次安装只需一个客户端包。[正式版本](https://github.com/cecewu3/cece-agent-skills/releases)
+
+解压客户端包，在文件管理器中确认顶层为 `huawei/`，其 `skills/` 下有 18 个同版技能目录。安装前逐项复核技能和宿主配置。从解压目录的上一级操作，下文的 `./huawei` 表示这份已审目录。只支持单技能导入的客户端，可在同版 Release 或 Actions 的 `skill-zips` 中选取单独 ZIP。独立的 `huawei-network-stack.zip` 只安装调度入口。
+
+| 客户端与下载文件 | 从本地加载或安装 | 在客户端核对 |
+| --- | --- | --- |
+| Claude Code · `huawei-network-stack-claude-plugin.zip` | 依次执行 `claude plugin marketplace add ./huawei` 和 `claude plugin install huawei@cece-huawei`。仅在一次会话中试用时，可从终端执行 `claude --plugin-dir ./huawei`。 | 重新打开会话，输入 `/huawei:skills`，也可直接输入 `/huawei:huawei-network-stack`。[Claude Code 本地市场](https://code.claude.com/docs/en/plugins/create-marketplace) |
+| Codex · `huawei-network-stack-codex-plugin.zip` | 使用提供 `codex plugin add` 的版本，依次执行 `codex plugin marketplace add ./huawei` 和 `codex plugin add huawei@cece-huawei-local`。没有相应子命令的版本可按技能安装。 | `codex plugin list` 列出本地市场条目，新会话中点名插件的 `huawei-network-stack`。[Codex 本地插件市场](https://developers.openai.com/plugins/build/plugins) |
+| Cursor · `huawei-network-stack-cursor-plugin.zip` | 将解压出的 `huawei/` 整个复制到个人目录 `~/.cursor/plugins/local/`，最终应有 `~/.cursor/plugins/local/huawei/.cursor-plugin/plugin.json`。团队环境须允许本地插件。 | 重启或运行 `Developer: Reload Window`，在插件和技能列表中查找华为入口。[Cursor 插件文档](https://cursor.com/docs/plugins) |
+| Gemini CLI · `huawei-network-stack-gemini-plugin.zip` | 终端执行 `gemini extensions install ./huawei`。 | 用 `gemini extensions list` 核对扩展，重启会话后输入 `/huawei:skills`。[Gemini CLI 扩展文档](https://geminicli.com/docs/extensions/reference/) |
+| Antigravity CLI · `huawei-network-stack-antigravity-plugin.zip` | 在终端执行 `agy plugin install ./huawei`。 | 用 `agy plugin list` 检查安装结果，在新会话中点名 `huawei-network-stack`。[Antigravity CLI 插件文档](https://antigravity.google/docs/plugins?tab=cli) |
+| Pi · `huawei-network-stack-pi-plugin.zip` | 将解压目录放在准备长期保留的位置，从其上级目录运行 `pi install ./huawei`。仅在一个项目启用时，从该项目运行 `pi install --local /path/to/huawei`。 | 用 `pi list` 检查包，再开会话输入 `/skill:huawei-network-stack`。[Pi 包安装文档](https://docs.pi.dev/latest/packages) |
+| OpenCode · `huawei-network-stack-opencode-bundle.zip` | 此包是 OpenCode 配置目录，包含 `opencode.json`、命令和技能目录。通过 `OPENCODE_CONFIG_DIR` 指定解压出的 `huawei/` 绝对路径，启动命令见下方。 | 在新会话输入 `/huawei 帮我核对这份配单`，或点名 `huawei-network-stack`。希望沿用已有自定义配置目录时，也可以按技能安装。[OpenCode 技能文档](https://opencode.ai/docs/skills/) |
+
+在要开展工作的项目里启动 OpenCode，把下方路径替换为实际的解压目录。这个变量为本次启动选用配置目录。Windows 示例在新的 PowerShell 窗口中执行，关闭该窗口即可结束这次设置。
+
+```sh
+OPENCODE_CONFIG_DIR="/path/to/huawei" opencode
+```
+
+```powershell
+$env:OPENCODE_CONFIG_DIR = "C:\path\to\huawei"
+opencode
+```
+
+已用 Claude Code 2.1.334、Codex CLI 0.173.0、Gemini CLI 0.72.0、Antigravity CLI 1.5.22、Pi 1.7.0 和 OpenCode 1.19.6 核对整组安装或加载，均识别到 18 个技能。Cursor 已校验宿主清单格式，仍待桌面端实测。
+
+在新会话中可以用这句做离线核对：“请用 huawei-network-stack 说明，手里只有一张华为设备采购清单，应该先调用哪个技能，需要哪些列？”应先指向配单审核 `huawei-boq-review`，并说明需要料号、数量等输入。若只有入口能找到，检查是否误装了单独的调度技能。WLAN Planner 随附合成 DWG 和 XLS 样本，单技能文本检查会把这些样本列为覆盖缺口。受控安装会暂停该成员，整组复核也需记录并处理这项缺口。
+
 ## 网页客户端和无需命令行的安装
 
 1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
