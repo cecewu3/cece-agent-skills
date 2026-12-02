@@ -1,10 +1,7 @@
-This license applies to original, licensable material contributed with
-the seven Huawei datacom skills in skills/huawei-campus-network-planning,
-skills/huawei-config-translation, skills/huawei-datacom-advisor,
-skills/huawei-dcn-network-planning, skills/huawei-ftto-network-planning,
-skills/huawei-network-inspection and skills/huawei-sdwan-network-planning,
-as well as the original coordination workflow in skills/huawei-network-stack,
-scripts/validate_skill.py and accompanying new documentation.
+This license applies to original, licensable material in the Huawei skill
+packages marked MIT in their SKILL.md metadata and accompanied by a matching
+LICENSE, as well as scripts/validate_skill.py and accompanying original
+documentation for those packages.
 Existing skills and third-party material retain their respective terms.
 
 MIT License

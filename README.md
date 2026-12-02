@@ -64,13 +64,22 @@
 | --- | --- | --- |
 | [huawei-network-stack](skills/huawei-network-stack/README.md) | 不确定用哪个技能时，从问题和材料判断路线，必要时补问，并调用或衔接所需技能。 | 调度和离线分析无需账号。在线操作遵循所选技能的权限要求。 |
 | [huawei-datacom-advisor](skills/huawei-datacom-advisor/README.md) | 汇总规格、选型、光模块、PoE、兼容性等 14 个官方网页工具，适合查参数和交叉核验。 | 公开查询免登录。受限功能需要相应的华为账号、渠道权限或 O3 工具权限。 |
+| [huawei-boq-review](skills/huawei-boq-review/README.md) | 审核售前 BOQ，找出板卡、电源、光模块、许可和冗余疑点，将待证参数交给数通查询。 | 本地审核无需账号。 |
 | [huawei-campus-network-planning](skills/huawei-campus-network-planning/README.md) | 用 eN Master 梳理园区需求、选择拓扑、核对网络设计和交付清单。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
 | [huawei-wlan-planner](skills/huawei-wlan-planner/README.md) | 审阅 DWG、整理底图和截图确认单，按场景、期别和频段规划 AP，核对仿真和报告。 | 本地审图无需账号。在线规划、仿真和导出需要对应 Planner 权限。 |
 | [huawei-dcn-network-planning](skills/huawei-dcn-network-planning/README.md) | 用 eN Master 规划 IP DCN，核对拓扑、连线和交付文档。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
+| [huawei-cloudfabric-dcn-planning](skills/huawei-cloudfabric-dcn-planning/README.md) | 为 EVPN-VXLAN、NCE-Fabric 或 RoCEv2 场景规划容量、地址、ASN、VNI 和链路约束。 | 离线规划无需账号。 |
 | [huawei-ftto-network-planning](skills/huawei-ftto-network-planning/README.md) | 用 FTTO Planner 做全光园区 HLD、LLD 设计，核对图纸与设备清单。 | 在线规划需要 Uniportal 及 FTTO Planner 权限。 |
 | [huawei-sdwan-network-planning](skills/huawei-sdwan-network-planning/README.md) | 用 eN Master 规划 SD-WAN 站点、链路和业务网络，复核导出材料。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
 | [huawei-config-translation](skills/huawei-config-translation/README.md) | 用 eN Master 做企业网络配置转换，对比差异与风险，生成割接前复核清单。 | 线上翻译需要对应 O3 工具权限。用 Python 审查已有脱敏导出文件可离线完成。 |
+| [huawei-lld-to-config](skills/huawei-lld-to-config/README.md) | 校验项目修改后的 LLD 表，生成待审配置草稿和适用的 ZTP、跳线资料。 | 本地转换无需账号。 |
+| [huawei-config-security-audit](skills/huawei-config-security-audit/README.md) | 对现有或候选配置做离线防御性基线审计，交付风险、证据行和加固建议。 | 离线审计无需账号。 |
+| [huawei-cutover-and-diff](skills/huawei-cutover-and-diff/README.md) | 编写割接和回退预案，对比变更前后证据，给出放行、暂停或回退建议。 | 离线对比无需账号。 |
+| [huawei-device-upgrade](skills/huawei-device-upgrade/README.md) | 核对版本路径、Flash、启动配置和高可用状态，整理升级就绪情况和回退计划。 | 离线核对无需账号。 |
+| [huawei-netops-collector](skills/huawei-netops-collector/README.md) | 整理并脱敏已有采集结果。需要采集时，限已授权的明确设备和只读命令。 | 离线打包无需账号。在线采集需要对应设备的授权。 |
 | [huawei-network-inspection](skills/huawei-network-inspection/README.md) | 按企业网络巡检、工程质量检查两种模式处理材料，归纳结果和整改项。 | 在线提交与生成报告需要对应 O3 工具权限。已有材料的本地预检和审阅可离线完成。 |
+| [huawei-network-troubleshooting](skills/huawei-network-troubleshooting/README.md) | 对导出的诊断、日志或告警聚合事件，找出证据位置和故障假设。 | 本地日志分析无需账号。 |
+| [huawei-nce-api-ops](skills/huawei-nce-api-ops/README.md) | 复核已有 NCE 导出或在明确授权的控制器上通过只读接口查询，整理报表。 | 离线报表无需账号。在线查询需要目标控制器的授权。 |
 
 ### 技能开发与评估
 
@@ -87,25 +96,21 @@
 | [check-skills-zh](skills/check-skills-zh/README.md) | 结合技能用途和实际权限复核线索，区分误报、越权和未检查部分。可独立使用，也可选用 OpenAI 官方审查技能。 |
 | [cisco-skill-scanner](skills/cisco-skill-scanner/README.md) | 用 Cisco CLI 检查固定版本的技能，对高危发现和扫描失败阻断后续步骤。适合本地安装和 CI。 |
 
-## 华为网络 Stack 的分工与依赖
+## 华为网络 Stack 的工程生命周期
 
-`huawei-network-stack` 根据需求选择一项或多项技能。`huawei-datacom-advisor` 负责带出处的参数和兼容性查询，为七个交付技能提供依据。园区和 WLAN 一起做时，可以按楼层交接 AP 数量、点位和功率约束，再核对端口、PoE 和设备清单。各项也可单独使用。
+`huawei-network-stack` 根据现有材料和交付目标选择当前阶段，按需要调用 17 个专家技能。只核对一个参数、审一张配单或分析已有报告时，可从对应阶段直接开始。主会话保留调度和复核，子 Agent 默认沿用主会话模型。[完整路由和案例](skills/huawei-network-stack/README.md)
 
 ```mermaid
 flowchart LR
-    S["总入口 · huawei-network-stack"] --> P["按需求调用"]
-    P --> A["数通查询 · 型号与规格"]
-    P --> B["园区网规划"]
-    P --> W["WLAN 规划与仿真"]
-    P --> C["IP DCN 规划"]
-    P --> D["FTTO 全光园区规划"]
-    P --> E["SD-WAN 规划"]
-    P --> F["企业网络配置翻译"]
-    P --> G["企业网络巡检 / 工程质量检查"]
-    B <-->|楼层、AP、端口与供电| W
+    A["售前核参与审单"] -->|已核规格和待确认项| B["方案规划与 LLD"]
+    B -->|已确认的设计与设备范围| C["迁移翻译与配置生成"]
+    C -->|草稿和安全审计证据| D["割接与升级复核"]
+    D -->|前后快照和变更结论| E["验收巡检与日常运维"]
 ```
 
-- **本地准备。** 预检和配置翻译的本地审查脚本使用 Python 3.8+。环境预检可加 `--skip-network` 跳过对华为站点的可达性探测。需求问答可选用 `grilling`，也可在普通对话里逐项确认。
+设计阶段可以用园区技能和 WLAN Planner 按楼层交换 AP 数量、点位、端口和 PoE。普通 IP DCN 和 CloudFabric 智算设计按拓扑目标分流。准备割接或升级时，带上安全审计结果和变更前证据，证据不足时保留暂停建议，由获授权的工程人员决定实际放行。
+
+- **本地准备。** 预检和配置翻译的本地审查脚本使用 Python 3.8+。支持该选项的 O3 环境预检可加 `--skip-network` 跳过对华为站点的可达性探测。需求问答可另行安装并使用 `grilling`，也可在普通对话里逐项确认。
 - **在线工具。** 优先使用支持已登录会话、iframe 和下载的 `ego-browser`。相应指南允许时，可使用有同等能力的 Chromium 客户端或手工操作。使用前核对华为账号是否有对应权限。
 - **数据与交付。** 只操作已获授权的设备、项目和文件。账号登录、验证码和平台条款由本人在官方界面处理。提交客户配置、巡检包或图纸前，明确核对项目、文件、服务及处理范围，并按适用约定脱敏。对图纸、配置和报告的工程可用性，由有相应权限和资质的人员复核。华为及其产品名称用于指明适用工具，技能由社区维护。
 
@@ -119,7 +124,7 @@ flowchart LR
 npx skills add cecewu3/cece-agent-skills --skill huawei-datacom-advisor
 ```
 
-需要统一入口和八项能力时，从同一个审查过的版本一次安装整组。[Stack 安装方法与调用案例](skills/huawei-network-stack/README.md)
+需要统一入口和全部 17 项能力时，从同一个审查过的版本安装整组，也可只选本项目会用到的成员。[Stack 安装方法与调用案例](skills/huawei-network-stack/README.md)
 
 ## 调用示例
 
