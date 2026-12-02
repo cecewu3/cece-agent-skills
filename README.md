@@ -102,54 +102,9 @@
 
 整套插件装好后，从 `huawei-network-stack` 进入。给出问题和已有材料，入口就会按交付目标选择一个或多个阶段，再调用对应的专家技能。只审一份配单或查一个参数时，可以直接走售前路线。[完整路由和案例](skills/huawei-network-stack/README.md)
 
-```mermaid
-flowchart LR
-    accTitle: 华为网络 Stack 从统一入口到阶段交付物
-    accDescr: 总入口根据任务选择售前、规划、配置、变更或运维路线，并调用对应的专家技能。
-    subgraph ENTRY["统一入口"]
-        STACK["huawei-network-stack<br/>问题、材料与授权"]
-    end
-    subgraph PHASE["工程阶段"]
-        SALES["售前审单"]
-        DESIGN["方案规划"]
-        CONFIG["配置与迁移"]
-        CHANGE["变更复核"]
-        OPS["验收与运维"]
-    end
-    subgraph SKILLS["17 个专家技能"]
-        SALES_SKILLS["数通参数查询 · BOQ 审核"]
-        DESIGN_SKILLS["园区规划 · WLAN 规划<br/>IP DCN · CloudFabric<br/>FTTO 全光 · SD-WAN"]
-        CONFIG_SKILLS["配置翻译 · LLD 生成配置"]
-        CHANGE_SKILLS["配置安全审计<br/>割接对比 · 升级核验"]
-        OPS_SKILLS["运维采集 · 网络巡检<br/>故障排查 · NCE 只读查询"]
-    end
-    subgraph OUTPUT["阶段交付物"]
-        SALES_RESULT["经核规格、配单疑点"]
-        DESIGN_RESULT["拓扑、LLD、设备清单"]
-        CONFIG_RESULT["配置草稿、迁移差异清单"]
-        CHANGE_RESULT["审计发现、放行或回退建议"]
-        OPS_RESULT["验收证据、整改项<br/>故障线索"]
-    end
+[![华为网络 Stack 按任务调度 17 个专家技能，覆盖售前、规划、配置、变更和运维](docs/images/huawei-stack-flow.png)](docs/images/huawei-stack-flow.png)
 
-    STACK --> SALES --> SALES_SKILLS --> SALES_RESULT
-    STACK --> DESIGN --> DESIGN_SKILLS --> DESIGN_RESULT
-    STACK --> CONFIG --> CONFIG_SKILLS --> CONFIG_RESULT
-    STACK --> CHANGE --> CHANGE_SKILLS --> CHANGE_RESULT
-    STACK --> OPS --> OPS_SKILLS --> OPS_RESULT
-
-    classDef entry fill:#173751,stroke:#57A5D3,color:#FFFFFF,stroke-width:2px
-    classDef phase fill:#E8F2FC,stroke:#7A9FC7,color:#18334D
-    classDef expert fill:#F1F5F9,stroke:#97A6B9,color:#25364B
-    classDef output fill:#E8F4EE,stroke:#78A992,color:#203E34
-    class STACK entry
-    class SALES,DESIGN,CONFIG,CHANGE,OPS phase
-    class SALES_SKILLS,DESIGN_SKILLS,CONFIG_SKILLS,CHANGE_SKILLS,OPS_SKILLS expert
-    class SALES_RESULT,DESIGN_RESULT,CONFIG_RESULT,CHANGE_RESULT,OPS_RESULT output
-    style ENTRY fill:transparent,stroke:#94A3B8
-    style PHASE fill:transparent,stroke:#94A3B8
-    style SKILLS fill:transparent,stroke:#94A3B8
-    style OUTPUT fill:transparent,stroke:#94A3B8
-```
+[可编辑图源](docs/images/huawei-stack-flow.svg)
 
 跨阶段任务按证据交接。例如，园区和 WLAN 先对齐每层 AP 数量、端口和 PoE，再把确认后的 LLD 用于生成配置草稿，审计通过后交给割接复核。证据不足时保留暂停建议，由获授权的工程人员决定实际放行。客户端支持时，主会话可以把独立任务交给子 Agent，默认沿用主会话模型，由主会话核对交付。
 
