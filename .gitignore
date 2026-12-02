@@ -9,6 +9,6 @@ __pycache__/
 .venv/
 runs/
 outputs/
-/dist/
+dist/
 private/
 task-manifest.json
