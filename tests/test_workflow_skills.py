@@ -19,6 +19,35 @@ def run_script(script, directory, *args, stdin=None):
 
 
 class WorkflowSkills(unittest.TestCase):
+    def test_huawei_cutover_requires_matching_devices_and_readable_evidence(self):
+        script = "huawei-cutover-and-diff/scripts/diff_cutover.py"
+        with TemporaryDirectory() as temp:
+            before, after = (Path(temp) / name for name in ("before", "after"))
+            before.mkdir()
+            after.mkdir()
+            for capture in (before, after):
+                (capture / "edge-a.log").write_text("", encoding="utf-8")
+
+            result = run_script(script, temp, "--pre", before, "--post", after, "--json")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["overall_verdict"], "WARN")
+
+            (before / "edge-b.log").write_text("", encoding="utf-8")
+            result = run_script(script, temp, "--pre", before, "--post", after, "--json")
+            self.assertEqual(result.returncode, 1, result.stdout)
+
+    def test_huawei_upgrade_requires_evidence_before_offline_go(self):
+        script = "huawei-device-upgrade/scripts/check_upgrade_readiness.py"
+        with TemporaryDirectory() as temp:
+            capture = Path(temp) / "edge-a.log"
+            capture.write_text("", encoding="utf-8")
+            result = run_script(script, temp, capture, "--image-size-mb", 200,
+                                "--topology", "standalone", "--json")
+            self.assertEqual(result.returncode, 3, result.stderr)
+            verdict = json.loads(result.stdout)
+            self.assertEqual(verdict["overall_verdict"], "HOLD")
+            self.assertTrue(verdict["advisory_only"])
+
     def test_academy_catalog_preserves_verified_links_and_rejects_stale_records(self):
         now = datetime.now(timezone.utc)
         course = {

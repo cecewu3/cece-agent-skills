@@ -1,0 +1,3 @@
+hostname,ip,port,role,profile,site
+switch-example,192.0.2.10,22,switch,inspection,site-a
+router-example,198.51.100.20,22,router,cutover,site-b
