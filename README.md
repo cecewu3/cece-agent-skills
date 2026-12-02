@@ -1,6 +1,6 @@
 # Cece 的 Agent Skills
 
-持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、中英文写作、办公文件、无线网络规划、华为数通项目交付与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
+持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、方案访谈与设计、中英文写作、办公文件、无线网络规划、华为数通项目交付与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
 [安装指南](INSTALL.md) · [技能来源索引](SOURCES.md) · [浏览全部技能文件](skills/)
 
@@ -8,7 +8,7 @@
 
 ## 按用途查找技能
 
-[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [华为网络 Stack](#华为网络-stack) · [技能开发与评估](#技能开发与评估) · [安装前安全审查](#安装前安全审查)
+[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [方案访谈与设计](#方案访谈与设计) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [华为网络 Stack](#华为网络-stack) · [技能开发与评估](#技能开发与评估) · [安装前安全审查](#安装前安全审查)
 
 点技能名可查看中文介绍、使用方法和可复制的案例。每份指南都链接到 Agent 使用的 `SKILL.md` 和该技能的来源说明。
 
@@ -25,6 +25,16 @@
 | --- | --- |
 | [study-notion-skill](skills/study-notion-skill/README.md) | 把指定网页、课程、书籍或文档整理成可编辑的学习笔记，保留示例、练习和个人学习记录。支持 Markdown 草稿及写入 Notion 后回读。 |
 | [academy-guide](skills/academy-guide/README.md) | 为想学 Claude 功能、开发工具或开展团队培训的人查找匹配的官方课程、教程或 Academy 入口。 |
+| [teach](skills/teach/README.md) | 用多次短课学一个主题。先定目标，检查可信资料，再用练习和回忆题检验理解，并记录进度供下次继续。 |
+
+### 方案访谈与设计
+
+| 技能 | 什么时候用，能得到什么 |
+| --- | --- |
+| [grill-me](skills/grill-me/README.md) | 有想法或草案，需要在动手前确认目标、约束和取舍。按决定的先后关系分轮追问，给出建议并保留待确认项。 |
+| [to-questionnaire](skills/to-questionnaire/README.md) | 方案缺少只有客户或同事能提供的信息。按收件人、决策和重要程度整理出可分享的 Markdown 问卷。 |
+| [brainstorming](skills/brainstorming/README.md) | 要比较几种可行做法并形成设计说明。先看现有材料，再确认范围、方案取舍和验收条件。 |
+| [grill-with-docs](skills/grill-with-docs/README.md) | 已有项目仓库，需要统一术语或给长期取舍留依据。对照项目资料访谈，并按授权更新术语表或架构决策记录。 |
 
 ### 写作与沟通
 
@@ -119,6 +129,8 @@ npx skills add cecewu3/cece-agent-skills --skill huawei-datacom-advisor
 ## 调用示例
 
 - **找资料并学懂一个主题。** 用 `tavily-search` 找到原始论文或官方教程。要综合多份研究时，用 `tavily-research` 整理证据和分歧。确定要读哪篇后，把原文交给 `study-notion-skill`，生成带例题或自测题的学习笔记。
+- **连续几周学习一项技能。** 用 `teach` 定下可检验的学习目标。以官方文档或教材为依据，每节练一个小目标，下次从学习记录里找出仍需复习的内容。
+- **准备客户方案。** 先用 `grill-me` 确认目标和验收口径，再用 `to-questionnaire` 请客户补齐未知条件。有几个可行做法时用 `brainstorming` 比较成本、风险和范围，最后用 `doc-coauthoring` 把已确认的决定写进方案。
 - **把项目记录交付给客户。** 用 `pdf` 从设备规格书提取带页码的参数，用 `xlsx` 汇总数量和预算，再把已核对的数字交给 `docx` 写进方案，或交给 `pptx` 做成汇报。
 - **整理有线无线一体的改造需求。** 用 `huawei-network-stack` 读楼层与业务需求，判断是否需要园区和 WLAN 两项，再把各层 AP 的数量和供电需求带回设备清单。
 - **把设备清单接入 Agent。** 用 `mcp-builder` 设计按资产编号查询 AP 安装位置的只读工具，再对照样例检查找到记录、查无记录和编号填错三种结果。[合成清单与验收用例](skills/mcp-builder/examples/ap-inventory.json)
