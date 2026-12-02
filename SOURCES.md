@@ -12,6 +12,14 @@
 | [docx](skills/docx/UPSTREAM.md) | [Anthropic][anthropic] | 改编 Word 文档工作流。 |
 | [grill-me](skills/grill-me/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 合并原入口与分轮访谈流程，提供可单独安装的版本。 |
 | [grill-with-docs](skills/grill-with-docs/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 整合分轮访谈、项目术语表和架构决策记录流程。 |
+| [huawei-campus-network-planning](skills/huawei-campus-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master 园区网规划技能。 |
+| [huawei-config-translation](skills/huawei-config-translation/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master 配置翻译与本地复核技能。 |
+| [huawei-datacom-advisor](skills/huawei-datacom-advisor/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的华为数通网页工具查询汇总技能。 |
+| [huawei-dcn-network-planning](skills/huawei-dcn-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master IP DCN 规划技能。 |
+| [huawei-ftto-network-planning](skills/huawei-ftto-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 FTTO Planner 全光园区设计技能。 |
+| [huawei-network-inspection](skills/huawei-network-inspection/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的企业网络巡检和工程质量检查技能。 |
+| [huawei-network-stack](skills/huawei-network-stack/UPSTREAM.md) | Cece Agent Skills · OpenAI Codex | 本仓库编写的统一入口，负责选择、调用和衔接八个华为网络技能。 |
+| [huawei-sdwan-network-planning](skills/huawei-sdwan-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master SD-WAN 规划技能。 |
 | [huawei-wlan-planner](skills/huawei-wlan-planner/UPSTREAM.md) | Cece · [首次收录](https://github.com/cecewu3/cece-agent-skills/commit/13bc30369fcd779506523a6337c5b79df93efb1b) | 本仓库维护的网规流程，技术参考包括华为官方规划指南。 |
 | [humanizer](skills/humanizer/UPSTREAM.md) | [Siqi Chen（blader）](https://github.com/blader/humanizer) | 改编英文 Humanizer v4.0.0。 |
 | [humanizer-zh](skills/humanizer-zh/UPSTREAM.md) | [歸藏（op7418）](https://github.com/op7418/Humanizer-zh) | 改编中文版，其上游参考英文 Humanizer v3.0.0。 |
