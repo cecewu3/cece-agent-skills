@@ -1,6 +1,6 @@
 # Cece 的 Agent Skills
 
-持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、中英文写作、办公文件、无线网络规划与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
+持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、中英文写作、办公文件、无线网络规划、华为数通项目交付与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
 [安装指南](INSTALL.md) · [技能来源索引](SOURCES.md) · [浏览全部技能文件](skills/)
 
@@ -8,7 +8,7 @@
 
 ## 按用途查找技能
 
-[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [网络规划](#网络规划) · [技能开发与评估](#技能开发与评估) · [安装前安全审查](#安装前安全审查)
+[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [华为网络 Stack](#华为网络-stack) · [技能开发与评估](#技能开发与评估) · [安装前安全审查](#安装前安全审查)
 
 点技能名可查看中文介绍、使用方法和可复制的案例。每份指南都链接到 Agent 使用的 `SKILL.md` 和该技能的来源说明。
 
@@ -45,11 +45,22 @@
 | [pptx](skills/pptx/README.md) | 按客户模板制作或更新 PowerPoint 汇报，核对版式和演讲者备注。 |
 | [pdf](skills/pdf/README.md) | 提取规格表、处理扫描讲义、拆分附件或填写表单，保留来源页码并另存副本。 |
 
-### 网络规划
+<a id="网络规划"></a>
+<a id="华为数通工作流"></a>
 
-| 技能 | 什么时候用，能得到什么 |
-| --- | --- |
-| [huawei-wlan-planner](skills/huawei-wlan-planner/README.md) | 审阅客户 DWG，整理截图确认单与 CAD 底图，按场景、期别和频段规划 AP，核对热力图、仿真点和导出报告。 |
+### 华为网络 Stack
+
+| 技能 | 功能与适用场景 | 上线使用是否需要华为账号 |
+| --- | --- | --- |
+| [huawei-network-stack](skills/huawei-network-stack/README.md) | 不确定用哪个技能时，从问题和材料判断路线，必要时补问，并调用或衔接所需技能。 | 调度和离线分析无需账号。在线操作遵循所选技能的权限要求。 |
+| [huawei-datacom-advisor](skills/huawei-datacom-advisor/README.md) | 汇总规格、选型、光模块、PoE、兼容性等 14 个官方网页工具，适合查参数和交叉核验。 | 公开查询免登录。受限功能需要相应的华为账号、渠道权限或 O3 工具权限。 |
+| [huawei-campus-network-planning](skills/huawei-campus-network-planning/README.md) | 用 eN Master 梳理园区需求、选择拓扑、核对网络设计和交付清单。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
+| [huawei-wlan-planner](skills/huawei-wlan-planner/README.md) | 审阅 DWG、整理底图和截图确认单，按场景、期别和频段规划 AP，核对仿真和报告。 | 本地审图无需账号。在线规划、仿真和导出需要对应 Planner 权限。 |
+| [huawei-dcn-network-planning](skills/huawei-dcn-network-planning/README.md) | 用 eN Master 规划 IP DCN，核对拓扑、连线和交付文档。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
+| [huawei-ftto-network-planning](skills/huawei-ftto-network-planning/README.md) | 用 FTTO Planner 做全光园区 HLD、LLD 设计，核对图纸与设备清单。 | 在线规划需要 Uniportal 及 FTTO Planner 权限。 |
+| [huawei-sdwan-network-planning](skills/huawei-sdwan-network-planning/README.md) | 用 eN Master 规划 SD-WAN 站点、链路和业务网络，复核导出材料。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
+| [huawei-config-translation](skills/huawei-config-translation/README.md) | 用 eN Master 做企业网络配置转换，对比差异与风险，生成割接前复核清单。 | 线上翻译需要对应 O3 工具权限。用 Python 审查已有脱敏导出文件可离线完成。 |
+| [huawei-network-inspection](skills/huawei-network-inspection/README.md) | 按企业网络巡检、工程质量检查两种模式处理材料，归纳结果和整改项。 | 在线提交与生成报告需要对应 O3 工具权限。已有材料的本地预检和审阅可离线完成。 |
 
 ### 技能开发与评估
 
@@ -66,14 +77,45 @@
 | [check-skills-zh](skills/check-skills-zh/README.md) | 结合技能用途和实际权限复核线索，区分误报、越权和未检查部分。可独立使用，也可选用 OpenAI 官方审查技能。 |
 | [cisco-skill-scanner](skills/cisco-skill-scanner/README.md) | 用 Cisco CLI 检查固定版本的技能，对高危发现和扫描失败阻断后续步骤。适合本地安装和 CI。 |
 
+## 华为网络 Stack 的分工与依赖
+
+`huawei-network-stack` 根据需求选择一项或多项技能。`huawei-datacom-advisor` 负责带出处的参数和兼容性查询，为七个交付技能提供依据。园区和 WLAN 一起做时，可以按楼层交接 AP 数量、点位和功率约束，再核对端口、PoE 和设备清单。各项也可单独使用。
+
+```mermaid
+flowchart LR
+    S["总入口 · huawei-network-stack"] --> P["按需求调用"]
+    P --> A["数通查询 · 型号与规格"]
+    P --> B["园区网规划"]
+    P --> W["WLAN 规划与仿真"]
+    P --> C["IP DCN 规划"]
+    P --> D["FTTO 全光园区规划"]
+    P --> E["SD-WAN 规划"]
+    P --> F["企业网络配置翻译"]
+    P --> G["企业网络巡检 / 工程质量检查"]
+    B <-->|楼层、AP、端口与供电| W
+```
+
+- **本地准备。** 预检和配置翻译的本地审查脚本使用 Python 3.8+。环境预检可加 `--skip-network` 跳过对华为站点的可达性探测。需求问答可选用 `grilling`，也可在普通对话里逐项确认。
+- **在线工具。** 优先使用支持已登录会话、iframe 和下载的 `ego-browser`。相应指南允许时，可使用有同等能力的 Chromium 客户端或手工操作。使用前核对华为账号是否有对应权限。
+- **数据与交付。** 只操作已获授权的设备、项目和文件。账号登录、验证码和平台条款由本人在官方界面处理。提交客户配置、巡检包或图纸前，明确核对项目、文件、服务及处理范围，并按适用约定脱敏。对图纸、配置和报告的工程可用性，由有相应权限和资质的人员复核。华为及其产品名称用于指明适用工具，技能由社区维护。
+
 ## 安装与调用
 
 首次引入或更新技能时，先把候选目录放在客户端不会自动加载的位置。需要按检查结果控制安装时，从可信仓库副本运行[安装前审查入口](INSTALL.md#先审查再安装)。正式版安装包见 [GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases/latest)，PR 试用包见对应 Actions 构建中的 `skill-zips`。安装后可直接使用各指南里的案例。[各客户端安装方法](INSTALL.md) · [复制提示词安装](INSTALL.md#复制提示词安装)
+
+只装一个华为数通技能时，可指定它的名称。在已审查的本地副本中，也可以直接复制完整的 `skills/<技能名>/` 文件夹到 `~/.agents/skills/` 或 `~/.claude/skills/`。目录内的 `references/`、`assets/`、`scripts/` 应随技能一起保留。[Skills CLI](https://github.com/vercel-labs/skills)
+
+```sh
+npx skills add cecewu3/cece-agent-skills --skill huawei-datacom-advisor
+```
+
+需要统一入口和八项能力时，从同一个审查过的版本一次安装整组。[Stack 安装方法与调用案例](skills/huawei-network-stack/README.md)
 
 ## 调用示例
 
 - **找资料并学懂一个主题。** 用 `tavily-search` 找到原始论文或官方教程。要综合多份研究时，用 `tavily-research` 整理证据和分歧。确定要读哪篇后，把原文交给 `study-notion-skill`，生成带例题或自测题的学习笔记。
 - **把项目记录交付给客户。** 用 `pdf` 从设备规格书提取带页码的参数，用 `xlsx` 汇总数量和预算，再把已核对的数字交给 `docx` 写进方案，或交给 `pptx` 做成汇报。
+- **整理有线无线一体的改造需求。** 用 `huawei-network-stack` 读楼层与业务需求，判断是否需要园区和 WLAN 两项，再把各层 AP 的数量和供电需求带回设备清单。
 - **把设备清单接入 Agent。** 用 `mcp-builder` 设计按资产编号查询 AP 安装位置的只读工具，再对照样例检查找到记录、查无记录和编号填错三种结果。[合成清单与验收用例](skills/mcp-builder/examples/ap-inventory.json)
 
 ## 仓库维护
@@ -85,6 +127,8 @@
 **记录来源**时，在技能目录内填写 `UPSTREAM.md`，从 `SKILL.md` 链接到它，并在[来源索引](SOURCES.md)登记。改编外部技能时写明作者或项目、实际采用的固定版本、许可及本地改动，随包保留适用的许可和署名文件。仅参考公开方法时说明参考范围。本仓库起步的技能可链接首次收录提交。更新上游版本时同步更新来源记录。测试会核对分类、来源索引与安装包内的来源入口。
 
 在 Git 工作副本根目录运行以下命令。仓库测试使用 Python 3.9+ 和 PyYAML。三平台 CI 使用 Python 3.12，完整样本所需的 Office、PDF 和 CAD 依赖列在[检查工作流](.github/workflows/check-skills.yml)的安装步骤中。单独打包只需 Git 和 Python 3.7+ 的标准库。macOS/Linux 可用 `python3`，Windows 可用 `py -3`。
+
+可先用随华为数通技能提供的 `python3 scripts/validate_skill.py` 检查入口结构和入口内的相对链接。给脚本传入若干技能目录时，仅检查指定技能。
 
 CI 在运行仓库测试之前，先用固定版本的 Cisco CLI 逐个检查技能目录。出现高危或严重发现、扫描器出错或报告不完整时，后续测试、打包和发布任务都会停止。安装方还需对照自己的权限和数据范围进行语义复核。[本地受控安装](INSTALL.md#先审查再安装)
 
@@ -104,3 +148,5 @@ python scripts/package_skills.py --output-dir dist
 **Cece** 是仓库维护者，确定收录方向和发布安排。[维护者主页](https://github.com/cecewu3)
 
 **OpenAI Codex** 是本仓库的主要 AI 贡献者，参与技能改编、中文使用指南编写、跨平台打包和自动化测试。各技能的原作者、上游版本和许可列在来源索引中。[Codex 主页](https://github.com/codex) · [技能来源索引](SOURCES.md)
+
+七个华为数通技能的原始元数据作者为 **wuchenchen**，由 **Gemini 4 Neon** 整理制作。软件许可适用于作者有权以 MIT 发布的本次新增原创材料。第三方文档、商标和原有技能沿用其各自条款。[本次新增内容的 MIT 许可证](LICENSE) · [技能来源索引](SOURCES.md)
