@@ -5,6 +5,7 @@
 | 技能及来源说明 | 作者或项目 | 收录方式 |
 | --- | --- | --- |
 | [academy-guide](skills/academy-guide/UPSTREAM.md) | [Anthropic][anthropic] | 改编官方 Academy 学习资源指引。 |
+| [arch-diagram](skills/arch-diagram/UPSTREAM.md) | [bassnova42 · RokoAI](https://github.com/bassnova42/arch-diagram-skill/tree/0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d) | 改编 v1.3.0 的架构梳理与主题渲染，补充中文指南和离线校验。 |
 | [brainstorming](skills/brainstorming/UPSTREAM.md) | [Jesse Vincent · Superpowers][superpowers] | 改编目标访谈、方案比较和设计确认流程，支持独立使用。 |
 | [check-skills-zh](skills/check-skills-zh/UPSTREAM.md) | Cece Agent Skills，参考 [OpenAI Codex Security](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/codex-security) | 本仓库独立编写的中文安装审查流程，出处链接到官方原版。 |
 | [cisco-skill-scanner](skills/cisco-skill-scanner/UPSTREAM.md) | Cece Agent Skills，工具来自 [Cisco AI Defense](https://github.com/cisco-ai-defense/skill-scanner) | 本仓库为独立发布的 Cisco CLI 编写使用指南，记录固定发行版及阻断条件。 |
