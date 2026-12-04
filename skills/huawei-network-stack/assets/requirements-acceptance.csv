@@ -1,0 +1,3 @@
+project,site,building,requirement_id,scope,requirement,requirement_source,survey_ref,design_ref,acceptance_method,acceptance_target,result,status,result_evidence,owner,next_action
+DEMO-TEACH,教学园区,教学楼,R-01,1F与2F,两层均在东教室西教室和走廊安装AP并贴可追溯跳线标签,N1,S1,HLD-v1 / LLD-v1 / 竣工LLD-v2,逐楼层对照点位图核对两端标签和竣工表,六处点位与对应标签一致且偏差已更新,6处一致且LINK-2F-02已回填,PASS,F-1F-01至F-2F-03共六份 / CHG-001,现场复核员,将竣工LLD-v2交工程接收人
+DEMO-TEACH,教学园区,教学楼,R-02,2F西教室,并发课堂可连续使用教学平台,N1,S1,WLAN-v1 / LLD-v1教学业务,由教学业务代表组织12台终端同时访问平台并记录每台会话,12台各持续10分钟且会话中断0次,,PENDING,,教学业务代表,补本次现场业务测试记录及复核结论

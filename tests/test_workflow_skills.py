@@ -1,5 +1,6 @@
 """Run local workflow helpers on disposable documents and catalog records."""
 
+import csv
 from datetime import datetime, timedelta, timezone
 from importlib.util import find_spec
 import json
@@ -8,6 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
@@ -75,6 +77,47 @@ class WorkflowSkills(unittest.TestCase):
             (before / "edge-b.log").write_text("", encoding="utf-8")
             result = run_script(script, temp, "--pre", before, "--post", after, "--json")
             self.assertEqual(result.returncode, 1, result.stdout)
+
+    def test_huawei_cutover_pairs_packaged_captures_by_stable_device_id(self):
+        pack = "huawei-netops-collector/scripts/collect_and_pack.py"
+        compare = "huawei-cutover-and-diff/scripts/diff_cutover.py"
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            inputs = {}
+            for phase, devices, hour in [("pre", (1, 2), "09"), ("post", (2, 1), "10")]:
+                source = root / f"source-{phase}"
+                source.mkdir()
+                archive = root / f"{phase}.zip"
+                index = root / f"{phase}-index.csv"
+                with index.open("w", encoding="utf-8", newline="") as output:
+                    rows = csv.writer(output)
+                    rows.writerow(["file", "device_id", "change_id", "phase", "captured_at"])
+                    for n, device in enumerate(devices, start=1):
+                        name = f"device-{n:04d}.txt"
+                        (source / name).write_text(f"<device-{n:04d}>display interface brief\nGE1/0/{device} up up\n",
+                                                   encoding="utf-8")
+                        rows.writerow([name, f"SW-{device}", "CHG-001", phase, f"2026-02-03T{hour}:00:00+08:00"])
+                result = run_script(pack, temp, "pack-o3", "--input-dir", source, "--output", archive,
+                                    "--capture-index", index)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                inputs[phase] = root / phase
+                with ZipFile(archive) as packed:
+                    packed.extractall(inputs[phase])
+
+            args = ("--pre", inputs["pre"], "--post", inputs["post"], "--json",
+                    "--require-command", "display interface brief")
+            legacy = run_script(compare, temp, *args)
+            self.assertEqual(legacy.returncode, 2, legacy.stderr)
+            self.assertEqual(json.loads(legacy.stdout)["overall_verdict"], "WARN")
+
+            paired = run_script(compare, temp, *args, "--pre-manifest", root / "pre_manifest.csv",
+                                "--post-manifest", root / "post_manifest.csv")
+            self.assertEqual(paired.returncode, 0, paired.stderr)
+            report = json.loads(paired.stdout)
+            self.assertEqual((report["pairing_mode"], report["change_id"], report["overall_verdict"]),
+                             ("manifest", "CHG-001", "PASS"))
+            self.assertEqual([(row["device"], row["evidence_status"]) for row in report["devices"]],
+                             [("SW-1", "MANIFEST_VERIFIED"), ("SW-2", "MANIFEST_VERIFIED")])
 
     def test_huawei_upgrade_requires_evidence_before_offline_go(self):
         script = "huawei-device-upgrade/scripts/check_upgrade_readiness.py"

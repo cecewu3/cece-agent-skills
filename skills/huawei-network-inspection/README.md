@@ -29,7 +29,8 @@ huawei-network-inspection/
 │   └── report-analysis-and-deliverables.md         # Phase 4 报告本地解析、AI 四维解读口径、EOS/补丁边界与归档规范
 └── assets/
     ├── inspection-intake-template.md               # Phase 0 前置需求与合规采集表
-    └── remediation-summary-template.md             # Phase 4 客户可读版《网络巡检 / 工程质检整改摘要》模板
+    ├── remediation-summary-template.md             # Phase 4 客户可读版《网络巡检 / 工程质检整改摘要》模板
+    └── remediation-ledger.csv                      # 巡检和排障共用的复验记录表头
 ```
 
 ---

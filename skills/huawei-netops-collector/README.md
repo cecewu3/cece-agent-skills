@@ -10,6 +10,14 @@
 
 给出要核对的运行指标、设备角色、资料范围和输出目录。只有聊天权限时，可先获得命令表，由操作人员在许可的堡垒机上完成；已有日志时可直接在本地处理。离线脚本使用 Python 3.8+ 标准库。实时采集另需 Netmiko、只读账户、受信任的逐台清单和管理员核对过的 SSH 主机密钥。没有实时授权时，直接交付离线成果。[命令与案例步骤](SKILL.md)
 
+割接前后要按设备核对时，把两阶段的日志放入各自的目录，分别准备本地采集索引。每个入选的文件对应一行，`file` 填含扩展名的原文件名。为设备设置稳定的非敏感代号 `device_id`，同一设备在前后两批使用同一代号，每批内只出现一次。两批沿用同一变更代号 `change_id`，每批的 `phase` 统一为 `pre` 或 `post`。代号使用 1 至 64 个 ASCII 字母、数字、下划线或短横线，以字母或数字开头。`captured_at` 填实际采集时刻和时区。原文件名与代号的对照仅保存在本地输入索引。[采集索引示例](assets/capture-index-example.csv)
+
+在技能目录运行下列命令。输出 `review-pre.zip` 的成员仍采用匿名文件名。旁边的 `review-pre_manifest.csv` 会多出设备、变更、阶段和采集时间四列，供获准的后续分析核对。省略 `--capture-index` 时，继续生成原有五列清单。
+
+```sh
+python scripts/collect_and_pack.py pack-o3 --input-dir reviewed-pre --capture-index pre-index.csv --output review-pre.zip
+```
+
 ## 使用案例
 
 ```text

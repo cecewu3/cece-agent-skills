@@ -35,6 +35,10 @@ python scripts/parse_diag.py sample.log --cpu-warn 70 --mem-warn 80 --top 20 --j
 
 使用 [RCA 模板](assets/rca-report-template.md)整理影响范围、时间线、观察结果、待验证假设和可回退的处置建议。标明实际取得的证据、缺项和假设的验证条件。报告只放代号、行号、汇总与必要指标。若需交给其他人员，由负责人决定范围、接收者和去标识方式，序列号、拓扑、原始诊断包或凭据留在授权环境。本技能的产出为离线分析和建议。
 
+已有巡检问题时，在 RCA 对应行动项引用原问题编号，沿用项目的[整改复验台账](assets/remediation-ledger.csv)。首次记录问题时填项目与设备代号、获准引用的原始证据位置、拟议或已实施的变更编号、实施状态、负责人和到期日，待补字段填“待确认”。按同一编号逐轮追加复验方法及通过条件、带时区的时间、结果、证据位置和下一步。仅观察到告警未再出现，或材料未覆盖该设备时，结果填“证据不足”，保留“待复验”。
+
+合成例：`DEMO-TEACH` 的 `ISS-001` 涉及 `SW-2` 电源 B。授权摘录显示 `CHG-002` 后，10:00 和 10:15 两次回读均为双路正常，可由负责人按约定条件关闭。次日同设备的读数再报电源 B 异常，按 `ISS-001` 重开，记下新行号、负责人及下次核查安排。
+
 ## References, Scripts & Assets
 
 - [scripts/check_env.py](scripts/check_env.py) — Zero-dependency Python pre-flight & diagnostic file readability checker.

@@ -102,7 +102,7 @@ Select the matching playbook from [references/ha-upgrade-playbooks.md](reference
 
 ### Phase 3: Post-Upgrade Diff & Closure Handoff
 
-1. Once the change owner supplies pre/post captures, compare the local files using `huawei-cutover-and-diff`, when available. List the observed interfaces, routes, peers and counts and any unmeasured checks.
+1. Once the change owner supplies pre/post captures, use `huawei-cutover-and-diff` with both reviewed capture manifests. Carry the same change ID and stable device IDs across phases, and list the observed interfaces, routes, peers and counts. Keep comparisons with missing identity, time or coverage evidence pending.
 2. Compare supplied version, patch, startup, hardware and license evidence with the target. The change owner decides whether to accept the result and save the configuration.
 3. Include a next-day health review in the draft handoff for the authorized owner to schedule.
 

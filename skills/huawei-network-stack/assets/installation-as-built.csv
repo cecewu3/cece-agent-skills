@@ -1,0 +1,7 @@
+LocalDevice,LocalPort,PeerDevice,PeerPort,Mode,VLAN_or_IP,project,site,building,floor,link_id,requirement_id,location,design_ref,actual_local_device,actual_local_port,actual_peer_device,actual_peer_port,physical_evidence,deviation_status,as_built_ref,reviewer
+SW-1,GE0/0/1,AP-01,ETH0,trunk,120 130,DEMO-TEACH,教学园区,教学楼,1F,LINK-1F-01,R-01,东教室,LLD-v1,SW-1,GE0/0/1,AP-01,ETH0,F-1F-01,MATCHED,竣工LLD-v2,现场复核员
+SW-1,GE0/0/2,AP-02,ETH0,trunk,120 130,DEMO-TEACH,教学园区,教学楼,1F,LINK-1F-02,R-01,西教室,LLD-v1,SW-1,GE0/0/2,AP-02,ETH0,F-1F-02,MATCHED,竣工LLD-v2,现场复核员
+SW-1,GE0/0/3,AP-03,ETH0,trunk,120 130,DEMO-TEACH,教学园区,教学楼,1F,LINK-1F-03,R-01,走廊,LLD-v1,SW-1,GE0/0/3,AP-03,ETH0,F-1F-03,MATCHED,竣工LLD-v2,现场复核员
+SW-2,GE0/0/1,AP-01,ETH0,trunk,120 130,DEMO-TEACH,教学园区,教学楼,2F,LINK-2F-01,R-01,东教室,LLD-v1,SW-2,GE0/0/1,AP-01,ETH0,F-2F-01,MATCHED,竣工LLD-v2,现场复核员
+SW-2,GE0/0/2,AP-02,ETH0,trunk,120 130,DEMO-TEACH,教学园区,教学楼,2F,LINK-2F-02,R-01,西教室,LLD-v1,SW-2,GE0/0/4,AP-02,ETH0,F-2F-02 / CHG-001,UPDATED,竣工LLD-v2,现场复核员
+SW-2,GE0/0/3,AP-03,ETH0,trunk,120 130,DEMO-TEACH,教学园区,教学楼,2F,LINK-2F-03,R-01,走廊,LLD-v1,SW-2,GE0/0/3,AP-03,ETH0,F-2F-03,MATCHED,竣工LLD-v2,现场复核员

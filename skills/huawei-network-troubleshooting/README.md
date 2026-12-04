@@ -12,6 +12,8 @@
 
 ## 使用案例
 
+需跟进巡检已发现的问题时，提供问题编号、原报告行号及本轮授权回读结果，即可用[整改复验台账](assets/remediation-ledger.csv)记录复验。
+
 ```text
 用 huawei-network-troubleshooting 分析以下合成采集记录。报告写出能证实的异常和还缺哪条证据。
 2026-05-01 09:00:00 CPU Usage: 88%

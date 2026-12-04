@@ -10,21 +10,31 @@ producing a GO / HOLD / ROLLBACK_RECOMMENDED report in Markdown or JSON.
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import json
 import math
 import pathlib
 import re
 import sys
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from typing import Any
 
 PAGING_RE = re.compile(r"----\s*More\s*----[\x08\s]*", re.IGNORECASE)
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
 
 CMD_HEADER_RE = re.compile(
-    r"^\s*(?:<[^>]+>|\[[^\]]+\]|#\s*)?\s*(display\s+[a-z0-9\- ]+?)\s*$",
+    r"^\s*(?:<(?P<prompt>[^>]+)>|\[[^\]]+\]|#\s*)?\s*(?P<command>display\s+[a-z0-9\- ]+?)\s*$",
     re.IGNORECASE,
 )
+CAPTURE_SUFFIXES = {".txt", ".log", ".cfg"}
+MANIFEST_REQUIRED = {"file", "sha256", "device_id", "change_id", "phase", "captured_at"}
+OPAQUE_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
+STAMP_RE = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
+                      r"(?:\.([0-9]+))?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])")
+NAMED_PROMPT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
+ORDINAL_PROMPT_RE = re.compile(r"(?:device|capture)-[0-9]+", re.IGNORECASE)
 
 
 @dataclass
@@ -35,6 +45,22 @@ class DiffItem:
     pre_state: str
     post_state: str
     detail: str
+
+
+@dataclass(frozen=True)
+class ManifestCapture:
+    path: pathlib.Path
+    sha256: str
+    captured_at: str
+    instant: tuple[datetime, str]
+
+    def read(self) -> str:
+        if self.path.is_symlink():
+            raise ValueError("Capture files must not be symbolic links.")
+        data = self.path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != self.sha256:
+            raise ValueError("Capture SHA-256 does not match the supplied manifest.")
+        return data.decode("utf-8-sig")
 
 
 def clean_log(text: str) -> str:
@@ -50,7 +76,7 @@ def split_sections(text: str) -> dict[str, list[str]]:
     for raw in clean_log(text).splitlines():
         m = CMD_HEADER_RE.match(raw)
         if m:
-            cmd = re.sub(r"\s+", " ", m.group(1).strip().lower())
+            cmd = re.sub(r"\s+", " ", m.group("command").strip().lower())
             cur_cmd = cmd
             sections.setdefault(cur_cmd, [])
             continue
@@ -386,31 +412,33 @@ def diff_device(
     }
 
 
-def render_markdown(results: list[dict[str, Any]]) -> str:
+def render_markdown(results: list[dict[str, Any]], overall_verdict: str, change_id: str | None) -> str:
     tot_p0 = sum(r["counts"]["P0"] for r in results)
     tot_p1 = sum(r["counts"]["P1"] for r in results)
-    overall = "ROLLBACK_RECOMMENDED" if tot_p0 > 0 else ("WARN (HOLD & VERIFY)" if tot_p1 > 0 else "PASS (已比对项)")
+    overall = {"WARN": "WARN (HOLD & VERIFY)", "PASS": "PASS (已比对项)"}.get(overall_verdict, overall_verdict)
+    evidence = f"按变更 `{change_id}` 的采集清单核对" if change_id else "无采集清单，仅作本地预览"
 
     out = [
         "# 华为网络割接前后现网状态自动比对报告",
         "",
-        f"- **比对设备数**：`{len(results)}` | **离线复核建议**：**{overall}**",
+        f"- **设备记录数**：`{len(results)}` | **离线复核建议**：**{overall}**",
+        f"- **配对依据**：{evidence}",
         f"- **异常汇总**：🔴 P0 关键回退/中断项 `{tot_p0}` | 🟠 P1 变更复核项 `{tot_p1}`",
         "",
         "建议仅适用于已比对命令；授权负责人结合计划、采集完整性与业务验证决定放行或回退。",
         "",
         "## 1. 分设备比对总览",
-        "| 设备 | 判定 | 接口 (前→后) | 路由 (前→后) | OSPF (前→后) | BGP (前→后) | ARP (前→后) | MAC (前→后) | P0 | P1 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| 设备 | 证据状态 | 判定 | 接口 (前→后) | 路由 (前→后) | OSPF (前→后) | BGP (前→后) | ARP (前→后) | MAC (前→后) | P0 | P1 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in results:
         m = r["metrics"]
         c = r["counts"]
-        out.append(
-            f"| `{r['device']}` | **{r['verdict']}** | {m['interfaces_pre']}→{m['interfaces_post']} | "
-            f"{m['routes_pre']}→{m['routes_post']} | {m['ospf_pre']}→{m['ospf_post']} | {m['bgp_pre']}→{m['bgp_post']} | "
-            f"{m['arp_pre']}→{m['arp_post']} | {m['mac_pre']}→{m['mac_post']} | {c['P0']} | {c['P1']} |"
+        counts = " | ".join(
+            "—" if not m else f"{m[f'{key}_pre']}→{m[f'{key}_post']}"
+            for key in ("interfaces", "routes", "ospf", "bgp", "arp", "mac")
         )
+        out.append(f"| `{r['device']}` | `{r['evidence_status']}` | **{r['verdict']}** | {counts} | {c['P0']} | {c['P1']} |")
     out.append("")
 
     for r in results:
@@ -432,32 +460,163 @@ def render_markdown(results: list[dict[str, Any]]) -> str:
     return "\n".join(out)
 
 
-def pair_inputs(pre_path: pathlib.Path, post_path: pathlib.Path) -> list[tuple[str, pathlib.Path, pathlib.Path]]:
-    if pre_path == post_path or (pre_path.exists() and post_path.exists() and pre_path.samefile(post_path)):
-        raise ValueError("Supply separate Pre and Post captures.")
-    if pre_path.is_file() and post_path.is_file():
-        return [(pre_path.stem, pre_path, post_path)]
-    if pre_path.is_dir() and post_path.is_dir():
-        pre_files = {p.name: p for p in pre_path.iterdir() if p.is_file() and p.suffix.lower() in {".txt", ".log", ".cfg"}}
-        post_files = {p.name: p for p in post_path.iterdir() if p.is_file() and p.suffix.lower() in {".txt", ".log", ".cfg"}}
-        if set(pre_files) != set(post_files):
-            raise ValueError("Unpaired capture filenames: " + ", ".join(sorted(set(pre_files) ^ set(post_files))))
-        common = sorted(pre_files)
-        if not common:
-            raise ValueError("No matching filenames found between --pre and --post directories.")
-        for name in common:
-            if pre_files[name].is_symlink() or post_files[name].is_symlink() or pre_files[name].samefile(post_files[name]):
-                raise ValueError("Capture pair must contain separate regular files: " + name)
-        return [(pathlib.Path(name).stem, pre_files[name], post_files[name]) for name in common]
-    raise ValueError("--pre and --post must both be files or both be directories.")
+def capture_files(path: pathlib.Path) -> dict[str, pathlib.Path]:
+    if path.is_symlink():
+        raise ValueError("Capture inputs must not be symbolic links.")
+    if path.is_file():
+        return {path.name: path}
+    if not path.is_dir():
+        raise ValueError("Supply an existing capture file or directory for each phase.")
+    files = {}
+    for member in path.iterdir():
+        if member.suffix.lower() not in CAPTURE_SUFFIXES:
+            continue
+        if member.is_symlink():
+            raise ValueError("Capture directories must not contain capture symlinks.")
+        if member.is_file():
+            files[member.name] = member
+    if not files:
+        raise ValueError("No capture files found in a supplied directory.")
+    return files
+
+
+def require_distinct_files(paths) -> None:
+    seen = set()
+    for path in paths:
+        if path.is_symlink():
+            raise ValueError("Evidence inputs must not be symbolic links.")
+        info = path.stat()
+        identity = (info.st_dev, info.st_ino)
+        if identity in seen:
+            raise ValueError("Capture evidence must use a separate file for each device and phase.")
+        seen.add(identity)
+
+
+def parse_timestamp(value: str) -> tuple[datetime, str]:
+    match = STAMP_RE.fullmatch(value)
+    if not match:
+        raise ValueError("expected a timestamp with seconds and an explicit timezone")
+    base, fraction, offset = match.groups()
+    instant = datetime.fromisoformat(base + ("+00:00" if offset == "Z" else offset))
+    # Compare subsecond digits separately to retain precision past microseconds.
+    return instant, (fraction or "").rstrip("0")
+
+
+def load_manifest(path: pathlib.Path, files: dict[str, pathlib.Path], phase: str) -> tuple[str, dict[str, ManifestCapture]]:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Supply a regular {phase} manifest file.")
+    used_files = set()
+    captures = {}
+    change_id = ""
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        columns = reader.fieldnames or []
+        if len(columns) != len(set(columns)) or not MANIFEST_REQUIRED.issubset(columns):
+            raise ValueError(f"The {phase} manifest has missing or duplicate columns.")
+        for row in reader:
+            where = f"The {phase} manifest at line {reader.line_num}"
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"{where} has a malformed row.")
+            filename = row["file"]
+            if (filename not in files or filename in used_files or "/" in filename or "\\" in filename
+                    or pathlib.PureWindowsPath(filename).drive):
+                raise ValueError(f"{where} must refer once to a capture basename in the supplied input.")
+            device_id, row_change_id = row["device_id"], row["change_id"]
+            if (device_id in captures or not OPAQUE_ID_RE.fullmatch(device_id)
+                    or not OPAQUE_ID_RE.fullmatch(row_change_id)):
+                raise ValueError(f"{where} needs valid change and unique device identifiers.")
+            if row["phase"] != phase or (change_id and change_id != row_change_id):
+                raise ValueError(f"{where} has an inconsistent phase or change ID.")
+            change_id = row_change_id
+            digest = row["sha256"].lower()
+            if not re.fullmatch(r"[a-f0-9]{64}", digest):
+                raise ValueError(f"{where} needs a SHA-256 hex digest.")
+            try:
+                instant = parse_timestamp(row["captured_at"])
+            except ValueError as exc:
+                raise ValueError(f"{where} needs a valid capture timestamp with a timezone.") from exc
+            captures[device_id] = ManifestCapture(files[filename], digest, row["captured_at"], instant)
+            used_files.add(filename)
+    if used_files != files.keys():
+        raise ValueError(f"The {phase} manifest must cover every supplied capture exactly once.")
+    return change_id, captures
+
+
+def pairing_warning(device: str, status: str, detail: str) -> dict[str, Any]:
+    finding = DiffItem("P1", "Evidence", "capture pairing", "unverified", "unverified", detail)
+    return {"device": device, "verdict": "WARN", "evidence_status": status, "compared_commands": [],
+            "uncompared_commands": [], "counts": {"P0": 0, "P1": 1, "INFO": 0}, "metrics": {},
+            "diffs": [asdict(finding)]}
+
+
+def manifest_results(args, pre: dict[str, pathlib.Path], post: dict[str, pathlib.Path], required_commands):
+    change_id, before = load_manifest(args.pre_manifest.expanduser(), pre, "pre")
+    post_change_id, after = load_manifest(args.post_manifest.expanduser(), post, "post")
+    if change_id != post_change_id:
+        raise ValueError("Pre and Post manifests must use the same change ID.")
+    results = []
+    for device in sorted(before.keys() | after.keys()):
+        first, second = before.get(device), after.get(device)
+        if first is None or second is None:
+            (first or second).read()  # Check the integrity of unmatched captures as well.
+            missing = "Pre" if first is None else "Post"
+            results.append(pairing_warning(device, "UNMATCHED_CAPTURE", f"No {missing} capture for this stable device ID."))
+            continue
+        if first.instant >= second.instant:
+            raise ValueError("Each Post capture timestamp must be later than its Pre capture timestamp.")
+        result = diff_device(device, first.read(), second.read(), args.arp_drop_pct, args.mac_drop_pct, required_commands)
+        result.update(evidence_status="MANIFEST_VERIFIED", captured_at={"pre": first.captured_at, "post": second.captured_at})
+        results.append(result)
+    return change_id, results
+
+
+def named_prompts(text: str) -> set[str]:
+    prompts = set()
+    for line in clean_log(text).splitlines():
+        header = CMD_HEADER_RE.match(line)
+        prompt = header.group("prompt") if header else None
+        if prompt and NAMED_PROMPT_RE.fullmatch(prompt) and not ORDINAL_PROMPT_RE.fullmatch(prompt):
+            prompts.add(prompt.casefold())
+    return prompts
+
+
+def legacy_result(device: str, first: str, second: str, args, required_commands) -> dict[str, Any]:
+    if len(named_prompts(first) | named_prompts(second)) > 1:
+        return pairing_warning(device, "IDENTITY_MISMATCH", "Named CLI prompts conflict. Confirm the capture identities before comparison.")
+    result = diff_device(device, first, second, args.arp_drop_pct, args.mac_drop_pct, required_commands)
+    identity = DiffItem("P1", "Evidence", "capture pairing", "unverified", "unverified",
+                        "Legacy inputs provide a preview. Supply both manifests before drawing a change recommendation.")
+    result["diffs"].insert(0, asdict(identity))
+    for finding in result["diffs"]:
+        if finding["severity"] == "P0":
+            finding["severity"] = "P1"
+            finding["detail"] = "Potential P0 after verification. " + finding["detail"]
+    counts = result["counts"]
+    counts["P1"] += counts["P0"] + 1
+    counts["P0"] = 0
+    result.update(verdict="WARN", evidence_status="LEGACY_UNVERIFIED")
+    return result
+
+
+def legacy_results(args, pre: dict[str, pathlib.Path], post: dict[str, pathlib.Path], required_commands):
+    if args.pre.is_file() and args.post.is_file():
+        pairs = [(args.pre, args.post)]
+    else:
+        if pre.keys() != post.keys():
+            raise ValueError("Unpaired capture filenames in legacy inputs.")
+        pairs = [(pre[name], post[name]) for name in sorted(pre)]
+    return [legacy_result(first.stem, first.read_text(encoding="utf-8-sig"), second.read_text(encoding="utf-8-sig"),
+                          args, required_commands) for first, second in pairs]
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         description="Compare Huawei Pre-cutover vs Post-cutover display logs and generate a GO/ROLLBACK report."
     )
-    parser.add_argument("--pre", required=True, help="Pre-cutover capture file or directory.")
-    parser.add_argument("--post", required=True, help="Post-cutover capture file or directory.")
+    parser.add_argument("--pre", required=True, type=pathlib.Path, help="Pre-cutover capture file or directory.")
+    parser.add_argument("--post", required=True, type=pathlib.Path, help="Post-cutover capture file or directory.")
+    parser.add_argument("--pre-manifest", type=pathlib.Path, help="Reviewed CSV manifest for the Pre captures.")
+    parser.add_argument("--post-manifest", type=pathlib.Path, help="Reviewed CSV manifest for the Post captures.")
     parser.add_argument("--arp-drop-pct", type=float, default=10.0, help="P0 alert threshold for ARP count drop %% (default: 10.0).")
     parser.add_argument("--mac-drop-pct", type=float, default=10.0, help="P0 alert threshold for MAC count drop %% (default: 10.0).")
     parser.add_argument("--require-command", action="append", default=[],
@@ -465,6 +624,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--json", action="store_true", help="Output JSON instead of Markdown.")
     parser.add_argument("-o", "--output", help="Optional output file path.")
     args = parser.parse_args(argv[1:])
+    if (args.pre_manifest is None) != (args.post_manifest is None):
+        parser.error("Supply both --pre-manifest and --post-manifest, or neither for a preview.")
+    args.pre, args.post = args.pre.expanduser(), args.post.expanduser()
 
     required_commands = tuple(" ".join(value.lower().split()) for value in args.require_command)
     for command in required_commands:
@@ -474,29 +636,28 @@ def main(argv: list[str]) -> int:
         if not math.isfinite(pct) or not 0 <= pct <= 100:
             parser.error("Drop thresholds must be finite percentages from 0 to 100.")
     try:
-        pairs = pair_inputs(
-            pathlib.Path(args.pre).expanduser().resolve(),
-            pathlib.Path(args.post).expanduser().resolve(),
-        )
-        results = []
-        for dev, p_pre, p_post in pairs:
-            res = diff_device(
-                dev,
-                p_pre.read_text(encoding="utf-8", errors="strict"),
-                p_post.read_text(encoding="utf-8", errors="strict"),
-                args.arp_drop_pct,
-                args.mac_drop_pct,
-                required_commands,
-            )
-            results.append(res)
-
-    except (OSError, UnicodeError, ValueError) as exc:
+        pre, post = capture_files(args.pre), capture_files(args.post)
+        paths = (*pre.values(), *post.values())
+        change_id = None
+        if args.pre_manifest:
+            require_distinct_files((*paths, args.pre_manifest.expanduser(), args.post_manifest.expanduser()))
+            change_id, results = manifest_results(args, pre, post, required_commands)
+        else:
+            if args.pre.is_file() != args.post.is_file():
+                raise ValueError("Legacy inputs must both be files or both be directories.")
+            require_distinct_files(paths)
+            results = legacy_results(args, pre, post, required_commands)
+    except (OSError, UnicodeError, csv.Error) as exc:
+        print(f"[ERROR] Unable to read local evidence ({type(exc).__name__}).", file=sys.stderr)
+        return 1
+    except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
     payload = {
         "device_count": len(results),
         "advisory_only": True,
+        "pairing_mode": "manifest" if change_id else "legacy",
         "overall_verdict": (
             "ROLLBACK_RECOMMENDED"
             if any(r["verdict"] == "ROLLBACK_RECOMMENDED" for r in results)
@@ -504,7 +665,10 @@ def main(argv: list[str]) -> int:
         ),
         "devices": results,
     }
-    rendered = json.dumps(payload, ensure_ascii=False, indent=2) if args.json else render_markdown(results)
+    if change_id:
+        payload["change_id"] = change_id
+    rendered = (json.dumps(payload, ensure_ascii=False, indent=2) if args.json
+                else render_markdown(results, payload["overall_verdict"], change_id))
 
     if args.output:
         out_path = pathlib.Path(args.output).expanduser()
