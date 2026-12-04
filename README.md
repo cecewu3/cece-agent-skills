@@ -35,6 +35,7 @@
 | [to-questionnaire](skills/to-questionnaire/README.md) | 方案缺少只有客户或同事能提供的信息。按收件人、决策和重要程度整理出可分享的 Markdown 问卷。 |
 | [brainstorming](skills/brainstorming/README.md) | 要比较几种可行做法并形成设计说明。先看现有材料，再确认范围、方案取舍和验收条件。 |
 | [grill-with-docs](skills/grill-with-docs/README.md) | 已有项目仓库，需要统一术语或给长期取舍留依据。对照项目资料访谈，并按授权更新术语表或架构决策记录。 |
+| [arch-diagram](skills/arch-diagram/README.md) | 从资料梳理组件、阶段及流向，生成可编辑的架构图或流程图。适合解释仓库架构、排查交接缺口，以及做方案汇报。 |
 
 ### 写作与沟通
 
@@ -104,7 +105,7 @@
 
 [![华为网络 Stack 按任务调度 17 个专家技能，覆盖售前、规划、配置、变更和运维](docs/images/huawei-stack-flow.png)](docs/images/huawei-stack-flow.png)
 
-[可编辑图源](docs/images/huawei-stack-flow.svg)
+[可编辑 JSON 图稿](docs/images/huawei-stack-flow.spec.json) · [绘图方法和重建命令](skills/arch-diagram/README.md)
 
 跨阶段任务按证据交接。例如，园区和 WLAN 先对齐每层 AP 数量、端口和 PoE，再把确认后的 LLD 用于生成配置草稿，审计通过后交给割接复核。证据不足时保留暂停建议，由获授权的工程人员决定实际放行。客户端支持时，主会话可以把独立任务交给子 Agent，默认沿用主会话模型，由主会话核对交付。
 

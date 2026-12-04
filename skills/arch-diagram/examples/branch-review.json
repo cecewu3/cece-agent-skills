@@ -1,0 +1,28 @@
+{
+  "lang": "zh-CN",
+  "title": "变更审查流程",
+  "width": 960,
+  "theme": "terminal",
+  "direction": "LR",
+  "layers": [
+    {"id": "input", "label": "输入", "color": "blue"},
+    {"id": "review", "label": "复核", "color": "cyan"},
+    {"id": "result", "label": "交付", "color": "green"}
+  ],
+  "flows": [
+    {"id": "select", "label": "交给复核", "color": "blue"},
+    {"id": "summarize", "label": "回传证据", "color": "green"}
+  ],
+  "nodes": [
+    {"id": "request", "layer": "input", "x": 40, "y": 248, "w": 210, "h": 75, "title": "待审变更", "sub": "范围与验证目标"},
+    {"id": "docs", "layer": "review", "x": 370, "y": 162, "w": 220, "h": 75, "title": "文档对照", "sub": "核对接口与使用说明"},
+    {"id": "tests", "layer": "review", "x": 370, "y": 334, "w": 220, "h": 75, "title": "离线测试", "sub": "运行可验证用例"},
+    {"id": "summary", "layer": "result", "x": 710, "y": 248, "w": 210, "h": 75, "title": "复核意见", "sub": "证据、待办与结论"}
+  ],
+  "edges": [
+    {"from": "request.r", "to": "docs.l", "flow": "select"},
+    {"from": "request.r", "to": "tests.l", "flow": "select"},
+    {"from": "docs.r", "to": "summary.l", "flow": "summarize"},
+    {"from": "tests.r", "to": "summary.l", "flow": "summarize"}
+  ]
+}
