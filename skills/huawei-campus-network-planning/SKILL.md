@@ -143,6 +143,8 @@ Follow [references/post-export-deliverables.md](references/post-export-deliverab
 3. Save only the requested exports to the user-designated private location. Agree on recipients and redaction before sharing or archiving. Configuration exports are review drafts; deploying them requires a separately authorized change.
 4. Close or keep browser tabs cleanly via `task.finish({ keep: [...] })`.
 
+When WLAN placement is part of the project, review the `huawei-wlan-planner` AP handoff for the same design phase. Update the planning inventory and uplink/VLAN design from each physical AP and its switch assignment. Compare required PoE ports and switch-side reservations with the available budget by switch. Verify the per-port PoE standard and limits for the actual equipment, and keep estimates or missing assignments pending. Access-point model and counts can feed the BOQ count comparison. AP radio settings and purchase/spare quantities have their own source fields.
+
 ---
 
 ## References, Scripts & Assets

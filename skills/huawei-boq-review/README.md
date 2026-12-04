@@ -58,6 +58,14 @@ python3 scripts/review_boq.py "example-boq.xlsx" \
   --sheet "BOQ" --scenario campus --json
 ```
 
+### 和 WLAN 规划交接
+
+在配单中用 `Site`（或 `站点`）列填与无线设计一致的站点，使用可核对的 AP 型号。脚本按站点提示供电路径缺项，单口标准与整机预算由园区设计和官方规格核实。收到 `huawei-wlan-planner` 的 `ap_handoff.py` 生成的 JSON 时，可按站点和型号对照设计数量。对照结果需要结合利旧、采购和备件范围处理。
+
+```bash
+python3 scripts/review_boq.py example-boq.xlsx --scenario campus --ap-handoff ap-handoff.json
+```
+
 ---
 
 ### 8 大审查维度

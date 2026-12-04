@@ -50,6 +50,30 @@ class ExportAuditTests(unittest.TestCase):
         self.assertEqual(result["DOCX物料表"], [{"材料名称": "AP-01", "材料类型": "AP", "材料数量": "2"}])
         self.assertEqual(result["ZIP内图像"][0]["文件名标注指标"], "场强")
         self.assertEqual(result["读取状态"], "PARTIAL")  # XLS is absent.
+        batch = result["导出批次核对"]
+        self.assertEqual(batch["状态"], "未知")
+        self.assertEqual(batch["网规报告"], {"成员": "./" + doc, "文件名时间戳": STAMP})
+        self.assertEqual(batch["物料清单"], {"成员": None, "文件名时间戳": None})
+
+    def test_same_project_reports_matching_or_different_export_timestamps(self):
+        doc = f"项目/A_{STAMP}_网规报告.docx"
+        for stamp, expected in [(STAMP, "文件名时间戳一致"), ("20260202000000000", "待复核")]:
+            with self.subTest(stamp=stamp):
+                xls = f"项目/A_{stamp}_物料清单.xls"
+                result = audit_export.audit(package({
+                    doc: report_docx(("材料名称", "材料类型", "材料数量")),
+                    xls: (SCRIPTS / "fixtures" / "toolcheck.xls").read_bytes(),
+                    "项目/images/A_5GHz场强.png": PNG,
+                }))
+                self.assertEqual(result["导出批次核对"], {
+                    "状态": expected,
+                    "网规报告": {"成员": doc, "文件名时间戳": STAMP},
+                    "物料清单": {"成员": xls, "文件名时间戳": stamp},
+                })
+                self.assertEqual(result["DOCX物料表"][0]["材料数量"], "2")
+                self.assertEqual(result["来源"]["物料清单.xls"], xls)
+                self.assertEqual(result["读取状态"], "PARTIAL")  # Probe XLS lacks Planner rows.
+                self.assertEqual(result["工程验收状态"], "待核验")
 
     def test_unknown_labels_and_localized_image_directory(self):
         doc = f"Projekt/A_{STAMP}_Planungsbericht.docx"
@@ -100,6 +124,9 @@ class ExportAuditTests(unittest.TestCase):
         self.assertEqual(result["读取状态"], "PARTIAL")
         self.assertEqual(result["ZIP成员"], list(names))
         self.assertEqual(result["来源"], {})
+        self.assertEqual(result["导出批次核对"]["状态"], "未知")
+        self.assertEqual(result["导出批次核对"]["网规报告"], {"成员": "Planeacion.docx", "文件名时间戳": None})
+        self.assertEqual(result["工程验收状态"], "待核验")
         self.assertNotIn("待核对表头", result)
         with self.assertRaises(ValueError):
             audit_export.audit(package({"A/Uno.docx": b"", "B/Dos.xls": b""}), inventory_only=True)
@@ -122,6 +149,8 @@ class ExportAuditTests(unittest.TestCase):
         self.assertEqual(result["读取状态"], "PARTIAL")
         self.assertEqual(result["DOCX物料表"][0]["材料数量"], "2")
         self.assertNotIn("XLS", result)
+        self.assertEqual(result["导出批次核对"]["状态"], "未知")
+        self.assertEqual(result["导出批次核对"]["物料清单"], {"成员": "Materials.xlsx", "文件名时间戳": None})
         row = result["待核对表头"]["Materials.xlsx"][0]
         self.assertEqual((row["工作表"], row["行"], row["原始单元格"]), ("Matériel", 1, ["Modèle", "Quantité"]))
 

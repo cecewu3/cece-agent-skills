@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Pre-flight environment & local collection package checker for huawei-network-inspection.
 
-Checks required and optional tools, skills, and HTTPS reachability to Huawei
-O3 Community, Uniportal, and NetCareCloud before starting Phase 0/2.
-Optionally validates a local eDesk Pro (.nic) or offline (.zip/.txt/.log)
-collection package before uploading to Huawei cloud tools.
+Use --skip-network --package FILE to validate a local collection package only.
+Otherwise check tools for O3 CLI automation, with optional HTTPS probes.
 Uses Python standard library only.
 """
 
@@ -101,7 +99,7 @@ def detect_office_apps() -> list[str]:
 
 
 def inspect_package(pkg_path: pathlib.Path) -> list[tuple[str, str, str]]:
-    """Pre-check a local collection package (.nic/.prj/.zip/.txt/.log) before upload."""
+    """Check a .nic, datacom capture ZIP, or single .prj/.txt/.log/.gz file."""
     checks: list[tuple[str, str, str]] = []  # (status, item, detail)
     if not pkg_path.exists():
         return [("FAIL", "Package exists", f"Path not found: {pkg_path}")]
@@ -112,12 +110,13 @@ def inspect_package(pkg_path: pathlib.Path) -> list[tuple[str, str, str]]:
     size_mb = pkg_path.stat().st_size / (1024 * 1024)
     allowed_exts = {".nic", ".prj", ".zip", ".txt", ".log", ".gz"}
     if ext not in allowed_exts:
-        checks.append(("WARN", "File extension", f"Unexpected extension '{ext}'; expected .nic/.prj/.zip/.txt/.log"))
+        checks.append(("WARN", "File extension", "Unexpected extension; expected .nic/.prj/.zip/.txt/.log/.gz"))
     else:
         checks.append(("PASS", "File extension", f"{ext} ({size_mb:.2f} MB)"))
 
     if size_mb > 5000:
         checks.append(("FAIL", "File size limit", f"{size_mb:.1f} MB exceeds 5 GB cloud limit"))
+        return checks
     elif size_mb > 1000:
         checks.append(
             ("WARN", "File size limit", f"{size_mb:.1f} MB > 1000 MB (older FAQ cap; newer portal allows up to 5 GB)")
@@ -151,7 +150,7 @@ def inspect_package(pkg_path: pathlib.Path) -> list[tuple[str, str, str]]:
                                 (st, "resultList.csv", f"Total {len(rows)} devices: {ok_cnt} SUCCESS, {fail_cnt} non-SUCCESS")
                             )
                         else:
-                            checks.append(("PASS", "resultList.csv", f"Found {len(rows)} device rows (no status column)"))
+                            checks.append(("WARN", "resultList.csv", f"Found {len(rows)} rows; device status unverified (no status column)"))
         except zipfile.BadZipFile:
             checks.append(("FAIL", ".nic integrity", "Not a valid ZIP-formatted .nic archive (possibly corrupted)"))
 
@@ -164,13 +163,13 @@ def inspect_package(pkg_path: pathlib.Path) -> list[tuple[str, str, str]]:
                     for info in zf.infolist()
                     if not info.is_dir() and not info.filename.startswith("__MACOSX/")
                 ]
-                nested = [e for e in entries if "/" in e.strip("/")]
+                nested = sum("/" in entry.strip("/") for entry in entries)
                 if nested:
                     checks.append(
                         (
                             "WARN",
                             "ZIP flat-pack check",
-                            f"Detected {len(nested)} nested path(s) (e.g. '{nested[0]}'). Offline datacom inspection requires flat top-level files!",
+                            f"Detected {nested} non-flat paths; use top-level capture files.",
                         )
                     )
                 else:
@@ -187,22 +186,45 @@ def inspect_package(pkg_path: pathlib.Path) -> list[tuple[str, str, str]]:
     return checks
 
 
-def main() -> int:
+def report_package(path: str) -> str:
+    print("\n=== Local Collection Package Pre-Check ===")
+    try:
+        checks = inspect_package(pathlib.Path(path).expanduser())
+    except (OSError, RuntimeError, EOFError, csv.Error, zipfile.BadZipFile):
+        checks = [("FAIL", "Package read", "Unable to read the selected file or its collection index")]
+    for status, item, detail in checks:
+        print(f"[{status:4s}] (PKG) {item:24s} : {detail}")
+    statuses = {status for status, _, _ in checks}
+    if "FAIL" in statuses:
+        return "FAIL"
+    return "WARN" if "WARN" in statuses else "PASS"
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Check local environment readiness (and optional collection package) for huawei-network-inspection."
     )
     parser.add_argument(
         "--skip-network",
         action="store_true",
-        help="Skip HTTPS reachability checks to Huawei O3 / Uniportal / NetCareCloud.",
+        help="Skip HTTPS probes. With --package, check only the local file and skip all tool and cloud probes.",
     )
     parser.add_argument(
         "--package",
         type=str,
         default=None,
-        help="Optional path to a local collection file (.nic/.prj/.zip/.txt/.log) to pre-validate before upload.",
+        help="Add a .nic, datacom capture ZIP, or .prj/.txt/.log/.gz file. Add --skip-network for file-only checks.",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    if args.skip_network and args.package is not None:
+        if sys.version_info < (3, 8):
+            print("RESULT: BLOCKED — local package checks require Python 3.8+.")
+            return 1
+        status = report_package(args.package)
+        print("[UNTESTED] O3 session and project permissions (offline package mode).")
+        print(f"RESULT: LOCAL PACKAGE {status} — see individual checks for scope.")
+        return 1 if status == "FAIL" else 0
 
     results: list[tuple[str, str, str, str]] = []  # (status, level, item, detail)
     required_failed = False
@@ -218,9 +240,12 @@ def main() -> int:
     # 2. ego-browser CLI (Required)
     ego_bin = shutil.which("ego-browser")
     if ego_bin:
-        ok, ver = run_cmd(["ego-browser", "--version"])
-        detail = f"{ego_bin} ({ver})" if ok and ver else ego_bin
-        results.append(("PASS", "REQ", "ego-browser CLI", detail))
+        ok, ver = run_cmd([ego_bin, "--version"])
+        if ok and ver:
+            results.append(("PASS", "REQ", "ego-browser CLI version", ver))
+        else:
+            required_failed = True
+            results.append(("FAIL", "REQ", "ego-browser CLI version", "Executable found; version probe failed or returned no version."))
     else:
         required_failed = True
         results.append(
@@ -228,7 +253,7 @@ def main() -> int:
                 "FAIL",
                 "REQ",
                 "ego-browser CLI",
-                "Not found in PATH. Install Ego Lite / ego-browser (see ego-browser skill references/install.md).",
+                "Not found in PATH for this automation route. Local review and manual browser operation remain available.",
             )
         )
 
@@ -243,21 +268,21 @@ def main() -> int:
         ]:
             ok, detail = check_url(url)
             if ok:
-                results.append(("PASS", "REQ", label, detail))
+                results.append(("REACHABLE", "REQ", label, detail))
             else:
                 required_failed = True
-                results.append(("FAIL", "REQ", label, f"Unreachable ({detail}); check network/proxy."))
+                results.append(("FAIL", "REQ", label, f"HTTPS probe failed ({detail})."))
 
     # 4. Optional: ego-browser & grilling skills
     ego_skill = find_skill("ego-browser")
     if ego_skill:
-        results.append(("PASS", "OPT", "ego-browser skill", str(ego_skill)))
+        results.append(("DETECTED", "OPT", "ego-browser skill", str(ego_skill)))
     else:
         results.append(("WARN", "OPT", "ego-browser skill", "Not found; run `ego-browser skill` directly for usage."))
 
     grilling_skill = find_skill("grilling") or find_skill("grill-me")
     if grilling_skill:
-        results.append(("PASS", "OPT", "grilling skill", str(grilling_skill)))
+        results.append(("DETECTED", "OPT", "grilling skill", str(grilling_skill)))
     else:
         results.append(
             ("INFO", "OPT", "grilling skill", "Not installed; built-in 4-round interview in SKILL.md will be used.")
@@ -267,14 +292,14 @@ def main() -> int:
     in_git_repo = pathlib.Path(".git").exists() or run_cmd(["git", "rev-parse", "--is-inside-work-tree"])[0]
     git_bin = shutil.which("git")
     if git_bin:
-        _, gver = run_cmd(["git", "--version"])
+        git_ok, gver = run_cmd(["git", "--version"])
         lfs_ok, lfs_ver = run_cmd(["git", "lfs", "version"])
-        if lfs_ok:
+        if git_ok and gver and lfs_ok and lfs_ver:
             results.append(("PASS", "OPT", "Git + Git LFS", f"{gver} | {lfs_ver}"))
         else:
             status = "WARN" if in_git_repo else "INFO"
             results.append(
-                (status, "OPT", "Git + Git LFS", f"{gver} | git-lfs missing (needed if archiving .xlsx/.docx to LFS repo)")
+                (status, "OPT", "Git + Git LFS", "Could not confirm both versions (only needed for repo archival).")
             )
     else:
         results.append(("INFO", "OPT", "Git + Git LFS", "git not found (only needed for repo archival)"))
@@ -282,7 +307,7 @@ def main() -> int:
     # 6. Optional: Local Office viewers
     apps = detect_office_apps()
     if apps:
-        results.append(("PASS", "OPT", "Local Office apps", ", ".join(apps)))
+        results.append(("DETECTED", "OPT", "Local Office apps", ", ".join(apps)))
     else:
         results.append(
             (
@@ -297,14 +322,13 @@ def main() -> int:
     for status, level, item, detail in results:
         print(f"[{status:4s}] ({level}) {item:24s} : {detail}")
 
-    if args.package:
-        pkg = pathlib.Path(args.package).expanduser().resolve()
-        print(f"\n=== Local Collection Package Pre-Check: {pkg.name} ===")
-        for st, item, detail in inspect_package(pkg):
-            print(f"[{st:4s}] (PKG) {item:24s} : {detail}")
-            if st == "FAIL":
-                required_failed = True
+    if args.package is not None:
+        package_status = report_package(args.package)
+        print(f"LOCAL PACKAGE: {package_status}")
+        if package_status == "FAIL":
+            required_failed = True
 
+    print("\n[UNTESTED] O3 session and project permissions — verify in the authorized browser.")
     print("\nManual prerequisites (verify with user):")
     print("  - Valid Huawei Uniportal / O3 account with access to:")
     print("      * Mode A: 企业网络巡检 (GT2021113008 / NetCareCloud)")
@@ -315,7 +339,7 @@ def main() -> int:
     if required_failed:
         print("\nRESULT: BLOCKED — fix FAIL items above before running O3 automation.")
         return 1
-    print("\nRESULT: READY — all required local checks passed.")
+    print("\nRESULT: READY — required CLI version and requested probes passed. See any package warnings.")
     return 0
 
 

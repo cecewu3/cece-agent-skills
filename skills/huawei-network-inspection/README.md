@@ -62,11 +62,16 @@ ln -s ~/.agents/skills/huawei-network-inspection ~/.codex/skills/huawei-network-
 python3 ~/.agents/skills/huawei-network-inspection/scripts/check_env.py --help
 ```
 
-若已通过 `eDesk Pro` 或离线脚本采好数据包，可在上传前一键预检 `.nic`（检查 `resultList.csv` 是否存在 `SUCCESS` 设备）或离线 `.zip`（检查是否平铺无嵌套子目录且 ≤ 500 文件）：
+离线验包只需 Python 3.8 或更高版本。以下命令只读指定文件，无需浏览器、账号或网络。
 
 ```bash
 python3 ~/.agents/skills/huawei-network-inspection/scripts/check_env.py --skip-network --package "/path/to/approved-capture.nic"
 ```
+
+- `.nic` 会核对 `resultList.csv` 的设备状态。数通离线 `.zip` 会检查文件数量（1 至 500 个），嵌套目录会给出提醒，采集文本的内容需另行复核。其他产品的专用 ZIP（如 SmartKit）请按对应采集工具的规范复核。单独的 `.prj`、`.txt`、`.log` 和 `.gz` 只检查扩展名和大小。
+- 末行 `LOCAL PACKAGE PASS` 表示本次文件检查通过，`WARN` 表示有待复核项（例如部分设备未采集成功），二者退出码均为 0。`FAIL` 的退出码为 1。验包结果不涉及云端解析、登录或项目权限。
+- 已获准检查云端自动化环境时，无参数运行会探测本机 CLI 和三个官方 HTTPS 端点。单独加 `--package 文件` 会同时检查该文件和云端环境。单独加 `--skip-network` 会跳过 HTTPS，继续检查本机工具。
+- 环境结果中，`PASS` 可表示 CLI 版本命令运行成功，`DETECTED` 表示找到可选组件，`REACHABLE` 表示端点有响应（可能为 HTTP 403）。`UNTESTED` 的会话与项目权限须由操作人员在授权浏览器中核实。
 
 | 类别 | 组件 | 说明 |
 | --- | --- | --- |
