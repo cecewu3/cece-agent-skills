@@ -19,6 +19,46 @@ def run_script(script, directory, *args, stdin=None):
 
 
 class WorkflowSkills(unittest.TestCase):
+    def test_boq_checks_poe_supply_in_the_ap_site(self):
+        with TemporaryDirectory() as temp:
+            quote = Path(temp) / "sites.csv"
+            quote.write_text("Model,Description,Qty,Site\n"
+                             "AP1000,无线AP,2,A\n"
+                             "AP1000,无线AP,2,B\n"
+                             "Lab-Switch,PoE 交换机,1,B\n"
+                             "Lab-Switch,Non-PoE 交换机,1,A\n", encoding="utf-8")
+            result = run_script("huawei-boq-review/scripts/review_boq.py", temp, quote, "--json")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            findings = json.loads(result.stdout)["findings"]
+            poe = [finding["evidence"] for finding in findings if finding["dimension"] == "PoE Power"]
+            self.assertEqual(len(poe), 1)
+            self.assertIn("Site=A, AP qty=2", poe[0])
+
+    def test_boq_compares_wlan_design_report_with_site_model_quantities(self):
+        with TemporaryDirectory() as temp:
+            wlan = SKILLS / "huawei-wlan-planner"
+            handoff = Path(temp) / "handoff.json"
+            result = run_script("huawei-wlan-planner/scripts/ap_handoff.py", temp,
+                                wlan / "assets/ap-handoff-example.csv", "--budgets", wlan / "assets/poe-budget-example.csv",
+                                "--output", handoff)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            quote = Path(temp) / "sites.csv"
+            content = ("BOM,Model,Description,Qty,Site\n"
+                       "DEMO0001,教学示例AP,无线AP,7,教学园区\n"
+                       "DEMO0002,教学示例AP,无线AP,2,其他园区\n")
+            for quote_text, expected_status, quantity in (
+                (content, "DIFFERENCE", 7),
+                (content + "DEMO0003,,无线AP,1,教学园区\n", "PENDING", None),
+            ):
+                with self.subTest(status=expected_status):
+                    quote.write_text(quote_text, encoding="utf-8")
+                    result = run_script("huawei-boq-review/scripts/review_boq.py", temp, quote,
+                                        "--ap-handoff", handoff, "--json")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    comparison = json.loads(result.stdout)["ap_design_comparison"]["comparisons"]
+                    self.assertEqual(comparison, [{"site": "教学园区", "model": "教学示例AP", "design_count": 6,
+                                                   "boq_quantity": quantity, "status": expected_status}])
+
     def test_huawei_cutover_requires_matching_devices_and_readable_evidence(self):
         script = "huawei-cutover-and-diff/scripts/diff_cutover.py"
         with TemporaryDirectory() as temp:

@@ -28,6 +28,8 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 
 此入口能阻断经它发起的安装。手动复制、网页上传以及直接执行 `gh skill install` 都由相应客户端处理。使用这些入口时，先完成上面的检查，再导入同一份已审材料。
 
+通过受控入口安装 `huawei-network-stack` 后，`INSTALLED` 报告中的 `browser_setup` 会给出浏览器选择指引。[浏览器设置](skills/huawei-network-stack/references/browser-setup.md)
+
 自动检查与语义复核有不同的覆盖范围。例如，含 DWG 或 XLS 二进制夹具的技能可能通过 Cisco 的高危阈值，但本地文本检查仍会将夹具列为未覆盖，受控入口此时会暂停。先取得能独立核实的材料，或由维护者提供可完整检查的变体，再为新快照复核。仅持有摘要不能消除覆盖缺口。
 
 <a id="huawei-plugins"></a>
@@ -61,6 +63,18 @@ opencode
 
 已用 Claude Code 2.1.334、Codex CLI 0.173.0、Gemini CLI 0.72.0、Antigravity CLI 1.5.22、Pi 1.7.0 和 OpenCode 1.19.6 核对整组安装或加载，均识别到 18 个技能。Cursor 已校验宿主清单格式，仍待桌面端实测。
 
+### 选择浏览器方式
+
+客户端识别到 Stack 后，在对话中输入「使用 `huawei-network-stack` 配置浏览器方式」。可以选 `ego-browser`、客户端获准的浏览器、由本人操作官方网页，或仅离线。整套插件、`npx skills add`、手动复制和网页上传都可用这条对话指令。已明确好方式时可以直接说明，首次真正需要在线操作时也能再选。 [四种方式及前置条件](skills/huawei-network-stack/references/browser-setup.md)
+
+从解压目录的上一级操作时，也可以运行已复核的包内向导。Windows 可将 `python3` 换为 `py -3`。它会查找当前环境的 `ego-browser` 命令入口，并提供可以发给 Agent 的提示词。
+
+```sh
+python3 ./huawei/skills/huawei-network-stack/scripts/setup_browser.py
+```
+
+从单技能 ZIP 或 `npx` 安装时，等客户端的安装命令完成后，在实际的 `huawei-network-stack` 技能目录手动运行 `python3 scripts/setup_browser.py`。
+
 在新会话中可以用这句做离线核对：“请用 huawei-network-stack 说明，手里只有一张华为设备采购清单，应该先调用哪个技能，需要哪些列？”应先指向配单审核 `huawei-boq-review`，并说明需要料号、数量等输入。若只有入口能找到，检查是否误装了单独的调度技能。WLAN Planner 随附合成 DWG 和 XLS 样本，单技能文本检查会把这些样本列为覆盖缺口。受控安装会暂停该成员，整组复核也需记录并处理这项缺口。
 
 ## 网页客户端和无需命令行的安装
@@ -85,6 +99,8 @@ opencode
 识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
 
 请直接完成安装，用客户端的技能列表确认识别状态，并告诉我安装位置。客户端没有技能列表时，请核对已安装的目录和 SKILL.md 并说明核对结果。如果客户端需要我手动导入或授权，请告诉我具体需要做哪一步。
+
+如果安装范围包含 huawei-network-stack，并且它已安装或已存在，请在本次安装对话中提示我选择浏览器方式。有终端时检查 Agent 实际运行环境是否能找到 ego-browser；没有终端就注明未检测，不要推断我电脑的安装情况。若我尚未选，请问我一次，让我在部署或使用 ego-browser、用客户端已获准的浏览器、由我手工操作官方网页及只用离线中选择。浏览器选择可以跳过，不影响技能安装。选定后说明怎么开始，无需代我安装外部工具、登录或批准平台条款。
 ```
 
 ## 手动安装

@@ -75,6 +75,8 @@ What `review_boq.py` deterministically audits:
 5. **HA & Data Hygiene**: Flags a single recognized firewall; manually review core redundancy, zero/negative quantities, duplicate BOM rows, and malformed/missing 8-digit Huawei BOM codes.
 6. **Auto-Generated `huawei-datacom-advisor` Queue**: Extracts deduplicated models, optical BOMs, and PoE/AC-AP check targets ready for Phase 2.
 
+When the BOQ has an explicit `Site` or `站点` column, check AP supply evidence by site. A PoE line is a structural clue. Confirm the assigned switch, available ports, per-port limit and total wattage from the WLAN/park design and official specifications. If a `huawei-wlan-planner` AP handoff JSON is available, pass `--ap-handoff` to compare its design counts with BOQ quantities by site and model. Keep reused devices, order quantities and spares explicit when explaining differences. Unscoped quote rows or partial design counts stay pending.
+
 ---
 
 ### Phase 2: Ground-Truth Verification via `huawei-datacom-advisor`

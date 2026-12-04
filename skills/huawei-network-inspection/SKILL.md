@@ -63,9 +63,8 @@ python3 scripts/check_env.py --help
 python3 scripts/check_env.py --skip-network --package "/path/to/approved-capture.nic"
 ```
 
-- **Cloud prerequisites**: A permitted O3 account and access to the approved O3/Uniportal/NetCareCloud site. The upstream checker supports Python `>= 3.8` and checks `ego-browser` availability. A missing browser integration does not prevent manual or local review.
-- **Package Pre-Check (`--package`)**: Validates extension, file size (1000 MB / 5 GB caps), `.nic` `resultList.csv` `status=SUCCESS` count, and offline `.zip` flat-pack structure (no nested directories, ≤ 500 files).
-- Resolve relevant `REQ` or `PKG` failures before the affected upload. For a local-only task, report the package findings and any gaps without probing external services.
+- **Offline file review** uses Python 3.8+ and the two flags together. It reads only the selected package and does not probe tools or websites. The checker reads the `.nic` collection index. For a datacom offline ZIP it checks the file count (1–500) and warns on nested paths. Review capture contents separately. For a product-specific ZIP such as SmartKit, use its collector guidance. For standalone `.prj`, `.txt`, `.log`, and `.gz` files the script checks extension and size only. Report `LOCAL PACKAGE PASS` or any `WARN` findings (both exit 0). A `FAIL` exits 1. Cloud parsing is untested.
+- **O3 CLI preflight** is for an authorized cloud workflow. With no arguments the checker probes the local CLI and three official HTTPS endpoints. Using `--package FILE` alone adds file checks to that workflow. Using `--skip-network` alone still checks local tools. A successful CLI version command is `PASS`; finding an optional skill or viewer is `DETECTED`. An endpoint marked `REACHABLE` may have returned HTTP 403. Require an operator to verify the `UNTESTED` O3 session and project permissions in the approved browser before cloud work. Manual browser operation remains possible when the CLI is absent.
 
 ---
 

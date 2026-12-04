@@ -9,6 +9,6 @@
   "onboardingSkill": "./skills/huawei-network-stack/SKILL.md",
   "interface": {
     "displayName": "华为网络助手",
-    "shortDescription": "按任务选择华为网络规划、配置、巡检或变更复核技能。"
+    "shortDescription": "华为网络规划与运维。安装后可说「使用 huawei-network-stack 配置浏览器方式」。"
   }
 }

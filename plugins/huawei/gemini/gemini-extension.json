@@ -1,5 +1,5 @@
 {
   "name": "huawei",
   "version": "0.0.0",
-  "description": "Huawei network planning, operations and review skills, routed by huawei-network-stack."
+  "description": "Huawei network planning, operations and review skills. After installation, ask huawei-network-stack to configure your browser mode."
 }

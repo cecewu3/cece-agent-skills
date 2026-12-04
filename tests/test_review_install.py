@@ -108,10 +108,49 @@ class ReviewInstallTests(unittest.TestCase):
         self.failure = 'source-mutation'
         code, report = self.cli(*self.install_args)
         self.assertEqual((code, report['status']), (0, 'INSTALLED'))
+        self.assertNotIn('browser_setup', report)
         staged, sent, arguments = self.installs[0]
         self.assertFalse(staged.exists())
         self.assertEqual(sent, original)
         self.assertEqual(arguments, ['lesson-notes', '--from-local', '--agent', 'codex', '--scope', 'project'])
+
+    def test_browser_setup_notice_is_only_reported_after_stack_install(self):
+        self.source = self.base / 'huawei-network-stack'
+        self.source.mkdir()
+        entry = self.source / 'SKILL.md'
+        entry.write_text('---\nname: huawei-network-stack\ndescription: Plan Huawei network projects.\n---\n')
+        helper = self.source / 'scripts/setup_browser.py'
+        helper.parent.mkdir()
+        helper.write_text('raise AssertionError("Installer must never run the browser setup helper.")\n')
+        args = ['--install', '--agent', 'codex', '--reviewed-sha256', gate.snapshot_hash(self.source)]
+
+        code, report = self.cli('--cisco-only')
+        self.assertEqual((code, report['status']), (0, 'CISCO_PASSED'))
+        self.assertNotIn('browser_setup', report)
+        self.failure = 'high'
+        code, report = self.cli(*args)
+        self.assertEqual((code, report['status']), (1, 'BLOCKED'))
+        self.assertNotIn('browser_setup', report)
+        self.assertEqual(self.installs, [])
+
+        self.failure = None
+        gate.invoke.reset_mock()
+        gate.trusted_executable.reset_mock()
+        code, report = self.cli(*args)
+        self.assertEqual((code, report['status']), (0, 'INSTALLED'))
+        setup = report['browser_setup']
+        self.assertTrue(setup['optional'])
+        self.assertEqual(setup['commands'], {'linux_macos': 'python3 scripts/setup_browser.py',
+                                             'windows': 'py -3 scripts/setup_browser.py'})
+        calls = [call.args[0] for call in gate.invoke.call_args_list]
+        self.assertEqual([command[0] for command in calls], [self.scanner, self.scanner, sys.executable, self.gh])
+        self.assertIn(gate.SENTRY, calls[2])
+        self.assertEqual([call.args[0] for call in gate.trusted_executable.call_args_list], ['skill-scanner', 'gh'])
+
+        helper.unlink()
+        code, report = self.cli('--install', '--agent', 'codex', '--reviewed-sha256', gate.snapshot_hash(self.source))
+        self.assertEqual((code, report['status']), (0, 'INSTALLED'))
+        self.assertNotIn('commands', report['browser_setup'])
 
     def test_errors_and_high_findings_do_not_install(self):
         for failure in ('high', 'critical', 'conflicting-exit', 'missing', 'version', 'timeout', 'invalid-json',

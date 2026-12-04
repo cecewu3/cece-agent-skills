@@ -25,6 +25,7 @@ BOM_CODE_RE = re.compile(r"^[0-9A-Za-z]{8}(?:-\d{3})?$")
 MAX_FILE_BYTES = 32 * 1024 * 1024
 MAX_XML_BYTES = 8 * 1024 * 1024
 MAX_CELLS = 500_000
+NO_POE_RE = re.compile(r"\b(?:non|no|without)[\s-]*poe|不支持\s*poe|[无非]\s*poe", re.IGNORECASE)
 
 COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "bom": ("bom", "bom code", "material code", "part number", "编码", "物料编码", "部件编码", "型号编码"),
@@ -32,7 +33,7 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "desc": ("description", "spec", "specification", "描述", "规格描述", "配置描述", "详细描述", "物料描述"),
     "qty": ("qty", "quantity", "count", "num", "order qty", "total quantity", "数量", "总数", "总数量", "配置数量", "订购数量"),
     "unit": ("unit", "单位"),
-    "site": ("site", "role", "location", "站点", "位置", "角色", "区域"),
+    "site": ("site", "site name", "site id", "站点", "站点名称", "站点编号"),
 }
 
 MODULAR_CHASSIS_RE = re.compile(
@@ -232,6 +233,107 @@ def parse_qty(raw: str) -> float | None:
         return None
 
 
+def ap_supply_findings(ap_rows: list[BoqRow], switch_rows: list[BoqRow], olt_rows: list[BoqRow]) -> list[AuditFinding]:
+    poe_rows = []
+    for row in switch_rows:
+        label = f"{row.model} {row.desc}"
+        if "poe" in label.lower() and not NO_POE_RE.search(label):
+            poe_rows.append(row)
+    olt_sites = {r.site for r in olt_rows if r.qty is not None and r.qty > 0 and r.qty.is_integer()}
+    if not (any(r.site for r in ap_rows) or any(r.site for r in poe_rows) or any(olt_sites)):
+        if poe_rows or olt_sites:
+            return []
+        return [AuditFinding(
+            severity="P1",
+            dimension="PoE Power",
+            title="WLAN APs present without detected PoE switches",
+            evidence="No site column values or potential PoE switch/OLT lines identified in scope",
+            recommendation="Confirm PoE switches or external injectors and check per-port and total power separately.",
+        )]
+
+    poe_sites = {r.site for r in poe_rows if r.qty is not None and r.qty > 0 and r.qty.is_integer()}
+    ap_counts: Counter[str] = Counter()
+    for row in ap_rows:
+        if row.qty is not None and row.qty > 0 and row.qty.is_integer():
+            ap_counts[row.site] += int(row.qty)
+    findings = []
+    for site, count in sorted(ap_counts.items()):
+        if site and site in poe_sites:
+            continue
+        if not site:
+            detail = "AP site is unspecified"
+        elif site in olt_sites:
+            detail = "OLT line found; confirm which APs are optical and how they are powered"
+        else:
+            detail = "no potential PoE switch or OLT line identified at this site"
+        findings.append(AuditFinding(
+            severity="P1",
+            dimension="PoE Power",
+            title="Verify AP power path at this site",
+            evidence=f"Site={site or '(unassigned)'}, AP qty={count}: {detail}",
+            recommendation="Match APs to their local switch, injector or optical power design. Check per-port and total power with the actual model.",
+        ))
+    return findings
+
+
+def compare_ap_design(path: pathlib.Path, rows: list[BoqRow]) -> dict[str, Any]:
+    if path.stat().st_size > MAX_FILE_BYTES:
+        raise ValueError("AP handoff report exceeds the 32 MiB review limit")
+    payload = json.loads(path.read_text(encoding="utf-8-sig"))
+    if (not isinstance(payload, dict) or type(payload.get("schema_version")) is not int
+            or payload["schema_version"] != 1 or payload.get("status") not in ("READY", "PENDING", "INSUFFICIENT")
+            or not isinstance(payload.get("boq_design_counts"), list)
+            or not isinstance(payload.get("boq_counts_complete"), bool)):
+        raise ValueError("Expected a version 1 WLAN AP handoff report with usable design counts")
+
+    boq_counts: Counter[tuple[str, str]] = Counter()
+    unscoped_models = set()
+    unknown_model_sites = set()
+    incomplete = set()
+    for row in rows:
+        if row.category != "WLAN AP / Optical AP":
+            continue
+        if not row.model:
+            unknown_model_sites.add(row.site)
+            continue
+        model = row.model.casefold()
+        key = (row.site, model)
+        if not row.site:
+            unscoped_models.add(model)
+        elif row.qty is None or row.qty <= 0 or not row.qty.is_integer():
+            incomplete.add(key)
+        else:
+            boq_counts[key] += int(row.qty)
+
+    comparisons = []
+    seen = set()
+    for entry in payload["boq_design_counts"]:
+        if not isinstance(entry, dict):
+            raise ValueError("Invalid AP design count entry")
+        site, model, count = entry.get("site"), entry.get("model"), entry.get("design_count")
+        if (not isinstance(site, str) or not site.strip() or not isinstance(model, str) or not model.strip()
+                or type(count) is not int or count <= 0):
+            raise ValueError("AP design counts require a site, model, and positive integer count")
+        key = (site.strip(), model.strip().casefold())
+        if key in seen:
+            raise ValueError("Duplicate site/model in AP design counts")
+        seen.add(key)
+        quantity = None
+        if (key not in boq_counts or key in incomplete or key[1] in unscoped_models
+                or key[0] in unknown_model_sites or "" in unknown_model_sites):
+            status = "PENDING"
+        else:
+            quantity = boq_counts[key]
+            if not payload["boq_counts_complete"]:
+                status = "PENDING"
+            else:
+                status = "MATCH" if quantity == count else "DIFFERENCE"
+        comparisons.append({"site": key[0], "model": model.strip(), "design_count": count,
+                            "boq_quantity": quantity, "status": status})
+    return {"source_status": payload["status"], "source_counts_complete": payload["boq_counts_complete"],
+            "comparisons": comparisons}
+
+
 def audit_boq(rows: list[BoqRow], scenario: str) -> dict[str, Any]:
     findings: list[AuditFinding] = []
     cat_qty: dict[str, int] = defaultdict(int)
@@ -383,17 +485,8 @@ def audit_boq(rows: list[BoqRow], scenario: str) -> dict[str, Any]:
                     recommendation="Verify AC/NCE built-in AP capacity or add Huawei AP Resource RTU Licenses (check via Info-Finder License Query).",
                 )
             )
-        has_poe = any("poe" in f"{r.model} {r.desc}".lower() for r in cat_items["Fixed Switch"])
-        if not has_poe and cat_qty["OLT Chassis"] == 0:
-            findings.append(
-                AuditFinding(
-                    severity="P1",
-                    dimension="PoE Power",
-                    title="WLAN APs present without detected PoE switches",
-                    evidence=f"AP qty={int(ap_qty)}, no PoE switch detected in BOQ",
-                    recommendation="Confirm PoE switch model or external PoE injectors, and validate wattage via Info-Finder PoE Calculator.",
-                )
-            )
+        findings.extend(ap_supply_findings(cat_items["WLAN AP / Optical AP"], cat_items["Fixed Switch"],
+                                           cat_items["OLT Chassis"]))
 
     # 4. USG Firewall HA & security subscriptions
     fw_qty = cat_qty["Firewall (USG)"]
@@ -523,6 +616,22 @@ def render_markdown(res: dict[str, Any], source_name: str) -> str:
     out.append("- **光模块兼容与传输距离待查项**：" + (", ".join(map(markdown_value, q["optical_transceiver_compat_items"])) or "无"))
     out.append(f"- **PoE 功率预算实查**：`{'需要' if q['check_poe_calculator'] else '不涉及'}` | **AC-AP 配套版本核查**：`{'需要' if q['check_ac_ap_mapping'] else '不涉及'}`")
     out.append("")
+    if "ap_design_comparison" in res:
+        comparison = res["ap_design_comparison"]
+        out.extend(["## 4. WLAN 设计数量对照", "", f"- **交接表状态** `{comparison['source_status']}`",
+                    "- 数量差异需结合利旧、备件及采购范围复核。"])
+        if not comparison["source_counts_complete"]:
+            out.append("- AP 设计数量仍有待补项。")
+        out.append("")
+        if not comparison["comparisons"]:
+            out.append("没有可按站点和型号核对的 AP 设计数量。")
+        else:
+            out.extend(["| 站点 | 型号 | 设计数量 | BOQ 数量 | 对照结果 |", "| --- | --- | ---: | ---: | --- |"])
+            for item in comparison["comparisons"]:
+                site, model = map(markdown_value, (item["site"], item["model"]))
+                quantity = item["boq_quantity"] if item["boq_quantity"] is not None else "待核对"
+                out.append(f"| {site} | {model} | {item['design_count']} | {quantity} | `{item['status']}` |")
+        out.append("")
     return "\n".join(out)
 
 
@@ -533,6 +642,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("path", help="Path to Huawei BOQ .xlsx or .csv file.")
     parser.add_argument("--sheet", help="Optional Excel worksheet name to inspect (default: all matching sheets).")
     parser.add_argument("--scenario", default="auto", help="Scenario hint (auto|campus|dcn|ftto|sdwan|security).")
+    parser.add_argument("--ap-handoff", type=pathlib.Path, help="Optional JSON report from WLAN ap_handoff.py for site/model count comparison.")
     parser.add_argument("--json", action="store_true", help="Output JSON instead of Markdown.")
     parser.add_argument("-o", "--output", help="Optional output file path.")
     args = parser.parse_args(argv[1:])
@@ -579,6 +689,12 @@ def main(argv: list[str]) -> int:
         return 1
 
     res = audit_boq(boq_rows, args.scenario)
+    if args.ap_handoff:
+        try:
+            res["ap_design_comparison"] = compare_ap_design(args.ap_handoff.expanduser(), boq_rows)
+        except (OSError, ValueError) as exc:
+            print(f"[ERROR] Failed to read AP handoff report: {exc}", file=sys.stderr)
+            return 1
     rendered = json.dumps(res, ensure_ascii=False, indent=2) if args.json else render_markdown(res, src.name)
 
     if args.output:

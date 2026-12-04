@@ -11,7 +11,11 @@ claude plugin marketplace add "/path/to/huawei"
 claude plugin install huawei@cece-huawei
 ```
 
-请保留解压目录，Claude Code 将其记录为本地插件来源。在会话中输入 `/reload-plugins`，或新开会话。用 `/huawei:skills` 浏览能力，也可以直接交给它一个任务：
+请保留解压目录，Claude Code 将其记录为本地插件来源。在会话中输入 `/reload-plugins`，或新开会话。
+
+安装后，在会话中输入 `使用 huawei-network-stack 配置浏览器方式`，选择 `ego-browser`、当前客户端已授权的浏览器、本人手动操作或仅离线分析。也可在已安装的 `huawei-network-stack` 技能目录运行 `python3 scripts/setup_browser.py`。选用 `ego-browser` 自动化时才需要该 CLI。
+
+用 `/huawei:skills` 浏览能力，也可以直接交给它一个任务：
 
 ```text
 /huawei:skills 请对比这份割接前、割接后的快照，列出变化和仍需核验的项目。

@@ -1,0 +1,7 @@
+site,building,floor,ap_id,location,model,switch,poe_reserved_w,source
+教学园区,教学楼,1F,AP-01,东教室,教学示例AP,SW-1,20,示例点位图V1及PSE预留表V1
+教学园区,教学楼,1F,AP-02,西教室,教学示例AP,SW-1,20,示例点位图V1及PSE预留表V1
+教学园区,教学楼,1F,AP-03,走廊,教学示例AP,SW-1,20,示例点位图V1及PSE预留表V1
+教学园区,教学楼,2F,AP-01,东教室,教学示例AP,SW-2,20,示例点位图V1及PSE预留表V1
+教学园区,教学楼,2F,AP-02,西教室,教学示例AP,SW-2,20,示例点位图V1及PSE预留表V1
+教学园区,教学楼,2F,AP-03,走廊,教学示例AP,SW-2,20,示例点位图V1及PSE预留表V1

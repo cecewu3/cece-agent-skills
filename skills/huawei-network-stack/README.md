@@ -30,7 +30,9 @@ npx skills add cecewu3/cece-agent-skills --skill huawei-network-stack huawei-dat
 
 WLAN Planner 保留了原包里的合成 DWG 和 XLS 自检样本。受控安装的文本扫描会将它们列为覆盖缺口并暂停该包。已安装且审查过的 WLAN Planner 可以继续参与 Stack 的调度。
 
-在线规划、WLAN 仿真和报告导出使用各技能自己的官方工具及权限。只有入口或只能聊天时，也能得到所选路线、当前能做的检查及还缺的资料。
+### 选择浏览器方式
+
+安装完成后，在对话中输入「使用 `huawei-network-stack` 配置浏览器方式」，或在已审查的 Stack 技能目录运行 `python3 scripts/setup_browser.py`。Windows 可用 `py -3 scripts/setup_browser.py`。可选 `ego-browser`、客户端获准的浏览器、人工操作或仅离线。插件、`npx` 和网页导入由客户端完成，安装后运行这一步即可；也可以在首次在线任务时选择。 [浏览器设置与平台说明](references/browser-setup.md)
 
 ### 子 Agent 怎么分工和选模型
 
@@ -45,6 +47,12 @@ WLAN Planner 保留了原包里的合成 DWG 和 XLS 自检样本。受控安装
 ```
 
 这个问题已经足够选园区与 WLAN 两项。供电预算和无线资料盘点可分别处理，派给子 Agent 时默认沿用主会话模型。每层应先预留 3 个 PoE 口和 60 W，预算还剩 20 W。全楼暂计 6 个口和 120 W。无线部分列出影响布点的缺项，覆盖和容量结论等有图纸、测量或仿真数据后再核实。AP 型号、数量或位置变化时，更新园区接入和设备清单。
+
+仓库中有配套的合成 AP 和预算表。命令从仓库根目录执行。输出可交给园区核对交换机容量，也可用 BOQ 审查脚本的 `--ap-handoff` 对照站点和型号数量。 [AP 明细与字段说明](https://github.com/cecewu3/cece-agent-skills/blob/main/skills/huawei-wlan-planner/references/ap-handoff.md)
+
+```bash
+python3 skills/huawei-wlan-planner/scripts/ap_handoff.py skills/huawei-wlan-planner/assets/ap-handoff-example.csv --budgets skills/huawei-wlan-planner/assets/poe-budget-example.csv
+```
 
 ```text
 用 huawei-network-stack 看一下这份园区改造资料。当前还没决定要做规划、翻译配置还是巡检，请先看我给的目录清单和摘录。能判断的先做，只有会改变路线的地方再问我。

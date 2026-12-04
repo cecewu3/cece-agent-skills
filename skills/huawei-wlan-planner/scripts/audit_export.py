@@ -272,6 +272,19 @@ def identify_export(archive, names, inventory_only):
     return parent, project, known, candidates, True
 
 
+def compare_export_timestamps(candidates):
+    def evidence(member):
+        match = STAMPED.fullmatch(PurePosixPath(member).name) if member else None
+        return {"成员": member, "文件名时间戳": match.group(2) if match else None}
+
+    report = evidence(candidates["网规报告.docx"])
+    workbook = evidence(candidates["物料清单.xls"])
+    status = "未知"
+    if report["文件名时间戳"] and workbook["文件名时间戳"]:
+        status = "文件名时间戳一致" if report["文件名时间戳"] == workbook["文件名时间戳"] else "待复核"
+    return {"状态": status, "网规报告": report, "物料清单": workbook}
+
+
 def audit(path, sheetjs=None, inventory_only=False):
     with ZipFile(path) as archive:
         names = [entry.filename for entry in archive.infolist() if not entry.is_dir()]
@@ -279,6 +292,7 @@ def audit(path, sheetjs=None, inventory_only=False):
         images = image_labels(archive, parent, unknown or inventory_only)
         result = {"输入": str(path), "工程名（来自导出文件名）": project, "来源": files,
                   "ZIP成员": names, "ZIP内图像": images,
+                  "导出批次核对": compare_export_timestamps(candidates), "工程验收状态": "待核验",
                   "指标判读范围": "文件名仅用于定位证据；覆盖、干扰和容量是否达标需另行核验。"}
         notes = []
         if inventory_only:
