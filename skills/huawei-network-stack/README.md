@@ -30,7 +30,9 @@ npx skills add cecewu3/cece-agent-skills --skill huawei-network-stack huawei-dat
 
 WLAN Planner 保留了原包里的合成 DWG 和 XLS 自检样本。受控安装的文本扫描会将它们列为覆盖缺口并暂停该包。已安装且审查过的 WLAN Planner 可以继续参与 Stack 的调度。
 
-在线规划、WLAN 仿真和报告导出使用各技能自己的官方工具及权限。只有入口或只能聊天时，也能得到所选路线、当前能做的检查及还缺的资料。
+### 选择浏览器方式
+
+安装完成后，在对话中输入「使用 `huawei-network-stack` 配置浏览器方式」，或在已审查的 Stack 技能目录运行 `python3 scripts/setup_browser.py`。Windows 可用 `py -3 scripts/setup_browser.py`。可选 `ego-browser`、客户端获准的浏览器、人工操作或仅离线。插件、`npx` 和网页导入由客户端完成，安装后运行这一步即可；也可以在首次在线任务时选择。 [浏览器设置与平台说明](references/browser-setup.md)
 
 ### 子 Agent 怎么分工和选模型
 

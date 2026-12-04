@@ -263,6 +263,17 @@ def review(args):
                          '--scope', args.scope], Path.cwd(), install_env)
         require(result.returncode == 0, f'GitHub CLI installation failed (exit {result.returncode}).')
         report.update(status='INSTALLED', agent=args.agent, scope=args.scope)
+        if staged.name == 'huawei-network-stack':
+            report['browser_setup'] = {
+                'optional': True,
+                'action': '可部署 Ego Lite（ego-browser）做浏览器自动化，也可使用获准的客户端浏览器、人工操作或离线工作。',
+            }
+            if (staged / 'scripts/setup_browser.py').is_file():
+                report['browser_setup']['action'] += '可在已安装的技能目录运行配置向导。'
+                report['browser_setup']['commands'] = {
+                    'linux_macos': 'python3 scripts/setup_browser.py',
+                    'windows': 'py -3 scripts/setup_browser.py',
+                }
         return report, 0
 
 
