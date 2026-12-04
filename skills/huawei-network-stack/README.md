@@ -54,6 +54,8 @@ WLAN Planner 保留了原包里的合成 DWG 和 XLS 自检样本。受控安装
 python3 skills/huawei-wlan-planner/scripts/ap_handoff.py skills/huawei-wlan-planner/assets/ap-handoff-example.csv --budgets skills/huawei-wlan-planner/assets/poe-budget-example.csv
 ```
 
+同一个教学楼还可以用来演练施工和验收交接。二楼有一台 AP 改接同一台交换机的另一端口，按实际端口回填竣工 LLD，重新核对接入和 PoE。关键教学业务的实测缺项保留待验。巡检后则用相同的项目和设备代号记录整改与复验。[工程交接与验收样例](references/lifecycle-handoff.md) · [整改复验示例](assets/remediation-example.csv)
+
 ```text
 用 huawei-network-stack 看一下这份园区改造资料。当前还没决定要做规划、翻译配置还是巡检，请先看我给的目录清单和摘录。能判断的先做，只有会改变路线的地方再问我。
 ```
@@ -64,4 +66,4 @@ python3 skills/huawei-wlan-planner/scripts/ap_handoff.py skills/huawei-wlan-plan
 用 huawei-network-stack 检查这份修改过的园区 LLD，准备两台设备的配置草稿和割接核对表。本次只做离线复核。已有变更前快照，尚未收齐变更后的业务验证。
 ```
 
-入口应先校验 LLD，再将草稿交给配置安全审计，并从变更前证据整理割接检查表。报告要指出尚缺变更后快照或业务验证的范围，保留暂停建议，直到项目工程人员核对证据并决定是否放行。
+入口应先校验 LLD，再将草稿交给配置安全审计，并从变更前证据整理割接检查表。有前后快照时，交换机即使在两批文件里的编号不同，也应按采集清单中的同一设备代号配对。报告要指出尚缺快照、清单或业务验证的范围，保留暂停建议，直到项目工程人员核对证据并决定是否放行。

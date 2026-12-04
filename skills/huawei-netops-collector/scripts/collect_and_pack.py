@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from datetime import datetime
 import getpass
 import hashlib
 import io
@@ -35,6 +36,14 @@ SECRET = re.compile(r"(?i)(?:pass(?:word|phrase|wd)|secret|credential|community|
                     r"[a-z][a-z0-9+.-]*://[^/\s]+@|\b(?:AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]+)\b)")
 CONTROL = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\r\n]*(?:\x07|\x1b\\)")
 INVENTORY_FIELDS = {"hostname", "ip", "port", "role", "profile", "site"}
+CAPTURE_FIELDS = ("device_id", "change_id", "phase", "captured_at")
+STABLE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
+CAPTURE_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+                          r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])")
+
+
+class CaptureIndexError(ValueError):
+    """An index diagnostic that can be shown without disclosing source names or values."""
 
 
 def commands(role, profile):
@@ -99,6 +108,51 @@ def validate(args):
     return 0
 
 
+def load_capture_index(path, inputs):
+    if path.suffix.lower() != ".csv":
+        raise CaptureIndexError("Use a reviewed .csv index.")
+    expected = {p.name for p in inputs}
+    rows = {}
+    devices = set()
+    batch = None
+    try:
+        reader = csv.DictReader(io.StringIO(read_text(path), newline=""), strict=True)
+        header = reader.fieldnames or []
+        required = ("file", *CAPTURE_FIELDS)
+        if len(header) != len(required) or set(header) != set(required):
+            raise CaptureIndexError("Expected columns: " + ",".join(required))
+        for row in reader:
+            line = reader.line_num
+            if None in row or None in row.values():
+                raise CaptureIndexError(f"Row {line}: expected five values.")
+            name = row["file"]
+            if name not in expected or name in rows:
+                raise CaptureIndexError(f"Row {line}: file must match one staged name exactly, once.")
+            device, change, phase, timestamp = (row[key] for key in CAPTURE_FIELDS)
+            if not STABLE_ID.fullmatch(device) or not STABLE_ID.fullmatch(change):
+                raise CaptureIndexError(f"Row {line}: invalid device_id or change_id.")
+            if device in devices:
+                raise CaptureIndexError(f"Row {line}: repeated device_id in this phase.")
+            if phase not in ("pre", "post") or (batch is not None and batch != (change, phase)):
+                raise CaptureIndexError(f"Row {line}: use a single change_id and a single pre or post phase.")
+            if not CAPTURE_TIME.fullmatch(timestamp):
+                raise CaptureIndexError(f"Row {line}: captured_at requires an ISO date, time and timezone.")
+            try:
+                datetime.fromisoformat(timestamp[:19])
+            except ValueError:
+                raise CaptureIndexError(f"Row {line}: invalid capture date or time.") from None
+            batch = (change, phase)
+            devices.add(device)
+            rows[name] = (device, change, phase, timestamp)
+    except CaptureIndexError:
+        raise
+    except (OSError, ValueError, csv.Error):
+        raise CaptureIndexError("Use a readable, regular UTF-8 CSV file of at most 2 MiB.") from None
+    if len(rows) != len(expected):
+        raise CaptureIndexError("Supply exactly one row for each staged file.")
+    return rows
+
+
 def pack(args):
     source, target = Path(args.input_dir), Path(args.output)
     if source.is_symlink() or not source.is_dir():
@@ -106,6 +160,7 @@ def pack(args):
     inputs = sorted(p for p in source.iterdir() if not p.name.startswith(".") and p.suffix.lower() in (".txt", ".log"))
     if not inputs or len(inputs) > 5000 or target.suffix.lower() != ".zip":
         raise ValueError("Expected 1–5000 reviewed .txt/.log files and a new .zip output.")
+    index = load_capture_index(Path(args.capture_index), inputs) if args.capture_index is not None else None
     parts = (len(inputs) + 499) // 500
     archives = [target if parts == 1 else target.with_name(f"{target.stem}_part{n+1}.zip") for n in range(parts)]
     manifest_path = target.with_name(target.stem + "_manifest.csv")
@@ -128,11 +183,13 @@ def pack(args):
                         name = f"capture-{j:04d}.txt"
                         data = cleaned.encode()
                         z.writestr(name, data)
-                        manifest.append((idx + 1, name, len(data), count, hashlib.sha256(data).hexdigest()))
+                        entry = (idx + 1, name, len(data), count, hashlib.sha256(data).hexdigest())
+                        manifest.append(entry if index is None else entry + index[inp.name])
         with new_file(manifest_path, "w", newline="", encoding="utf-8") as stream:
             created.append(manifest_path)
             writer = csv.writer(stream)
-            writer.writerow(("part", "file", "clean_bytes", "redacted_lines", "sha256"))
+            fields = ("part", "file", "clean_bytes", "redacted_lines", "sha256")
+            writer.writerow(fields if index is None else fields + CAPTURE_FIELDS)
             writer.writerows(manifest)
     except BaseException:
         for path in reversed(created):
@@ -218,6 +275,7 @@ def main(argv=None):
     z = sub.add_parser("pack-o3")
     z.add_argument("--input-dir", required=True)
     z.add_argument("--output", required=True)
+    z.add_argument("--capture-index", help="Reviewed local CSV mapping each capture to a device, change, phase and timestamp")
     z.add_argument("--sanitize", action="store_true", help="Compatibility flag; redaction always applies")
     c = sub.add_parser("collect")
     c.add_argument("--inventory", required=True)
@@ -230,6 +288,9 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         return {"render-commands": render, "validate-commands": validate, "pack-o3": pack, "collect": collect}[args.cmd](args)
+    except CaptureIndexError as exc:
+        print(f"Capture index: {exc}", file=sys.stderr)
+        return 1
     except (OSError, ValueError, csv.Error, ImportError) as exc:
         print(f"Operation failed ({type(exc).__name__}). Check trusted inputs, available dependencies and fresh output paths.", file=sys.stderr)
         return 1

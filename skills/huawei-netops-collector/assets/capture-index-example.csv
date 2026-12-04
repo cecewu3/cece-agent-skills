@@ -1,0 +1,3 @@
+file,device_id,change_id,phase,captured_at
+access-a.log,sw-a,chg-01,pre,2026-06-01T09:00:00+08:00
+access-b.txt,sw-b,chg-01,pre,2026-06-01T01:02:03.125Z

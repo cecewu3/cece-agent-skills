@@ -76,18 +76,19 @@ Consult [references/cutover-sop-and-rollback.md](references/cutover-sop-and-roll
 
 ### Phase 1B (Mode B): Deterministic Pre/Post Live-State Diff (`scripts/diff_cutover.py`)
 
-Run the bundled zero-dependency Python diff engine on single combined capture logs OR matched `pre/` & `post/` directories:
+Run the bundled zero-dependency Python diff engine on a pair of files or two capture directories. Use reviewed [capture manifests](references/capture-manifests.md) to match stable device IDs across phases. Each manifest identifies the change, capture time and SHA-256 of the local file.
 
 ```bash
 python3 scripts/diff_cutover.py \
   --pre /abs/path/pre_capture/ \
   --post /abs/path/post_capture/ \
+  --pre-manifest pre_manifest.csv --post-manifest post_manifest.csv \
   --arp-drop-pct 10 \
   --mac-drop-pct 10 \
   -o /abs/path/cutover_diff_report.md
 ```
 
-*(Pass `--json` for structured machine output. Use UTF-8 files and a new output filename. Compare the reported commands to the required project scope: use repeatable `--require-command` for the expected command set on every device. A dimension absent from both captures is otherwise unverified. An unreadable or one-sided command section yields WARN/HOLD. CLI exit codes: 0 = scoped PASS, 1 = I/O or input error, 2 = WARN or invalid arguments, 3 = P0. None authorizes a production action.)*
+Use `--json` for structured output and a new output filename. Use repeatable `--require-command` for the expected commands on every device. Old captures without paired manifests are preliminary and stay on hold. Verify known identity conflicts before comparing results. Exit codes `0`, `1`, `2`, and `3` represent a scoped PASS, I/O or input error, WARN or argument error, and a P0 found using paired evidence. The authorized change owner reviews the plan and business acceptance before making the production decision.
 
 What `diff_cutover.py` deterministically detects:
 - **P0 (`ROLLBACK_RECOMMENDED`)**: Active physical/logical interfaces transitioning `UP -> DOWN`; lost OSPF `Full` or BGP `Established` neighbors; Eth-Trunk down or member port drop; HRP/M-LAG/VRRP abnormal HA state loss; critical route loss; ARP or MAC table sharp drop exceeding threshold (`>10%` default).
@@ -101,7 +102,7 @@ What `diff_cutover.py` deterministically detects:
 Consult [references/diff-rules-and-thresholds.md](references/diff-rules-and-thresholds.md):
 1. Reconcile every P0/P1 diff against the **Planned Delta Exemptions** (e.g., if `GE0/0/1` was intentionally migrated to `10GE1/0/1`, annotate as `Planned Migration` rather than `Unplanned Regression`).
 2. Verify remaining unplanned regressions with targeted follow-up checks (e.g., `display interface <intf>` optical power/CRC, `display ospf error`, `display hrp state verbose`).
-3. Present the advisory recommendation for authorized human sign-off using [assets/cutover-diff-summary-template.md](assets/cutover-diff-summary-template.md) (`GO / HOLD & INVESTIGATE / ROLLBACK`), and propose T+1d health inspection via **`huawei-network-inspection`**.
+3. Present the advisory recommendation for authorized human sign-off using [assets/cutover-diff-summary-template.md](assets/cutover-diff-summary-template.md). Retain the associated business requirement IDs, acceptance targets, observed results and evidence. If a critical business check is pending, record it for review along with any device checks that passed. Propose T+1d health inspection via **`huawei-network-inspection`**.
 
 ---
 

@@ -46,6 +46,10 @@ python scripts/collect_and_pack.py pack-o3 --input-dir reviewed-captures --outpu
 
 The packager removes supported paging/control sequences, creates flat UTF-8 captures with pseudonymous names, and records SHA-256, content size and redaction counts in a separate manifest. Each ZIP contains at most 500 files; larger batches are split. File and batch limits apply. Output stays local and existing files are preserved. [脱敏、文件与交接](references/security-and-sanitization-rules.md)
 
+For a cutover comparison, package the pre and post directories separately. Add `--capture-index pre-index.csv` to the command above for the pre batch. Supply one row for every eligible file using its exact basename. Use one non-sensitive device alias per file, unique within the batch and stable across phases. Use one change alias across both batches and a single `pre` or `post` phase per batch. Both IDs must match `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`. Record the actual capture time as `YYYY-MM-DDTHH:MM:SS[.fraction]` followed by `Z` or `±HH:MM`. Ask for missing identities or times. Keep the reviewed index, including its source names, in approved local records. [Example capture index](assets/capture-index-example.csv)
+
+With an index the local manifest appends `device_id,change_id,phase,captured_at` to its original five columns. Its `file` and `sha256` refer to the anonymous ZIP member and its sanitized bytes. Hand off the authorized ZIP parts and their corresponding local manifest together. A successful pack describes the supplied evidence; verify its project scope and provenance separately.
+
 ## Phase 3 · Handoff
 
 记录实际设备范围、采集时间、角色、运行态指标、失败或不完整的记录、输出路径及读者。准备 O3 模式 A 的输入时，可将已审副本交给 `huawei-network-inspection` 进一步核对。正式采集命令/字段要求以运营方当前要求为准，打包成功仅说明文件结构可读。割接、升级和故障分析可以用同一份获准材料。向其他系统上传、传给第三方和设备配置变更均需要另行核对相应授权。

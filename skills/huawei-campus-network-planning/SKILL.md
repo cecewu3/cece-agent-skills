@@ -145,6 +145,8 @@ Follow [references/post-export-deliverables.md](references/post-export-deliverab
 
 When WLAN placement is part of the project, review the `huawei-wlan-planner` AP handoff for the same design phase. Update the planning inventory and uplink/VLAN design from each physical AP and its switch assignment. Compare required PoE ports and switch-side reservations with the available budget by switch. Verify the per-port PoE standard and limits for the actual equipment, and keep estimates or missing assignments pending. Access-point model and counts can feed the BOQ count comparison. AP radio settings and purchase/spare quantities have their own source fields.
 
+For installation or service acceptance, carry the customer’s requirement ID and agreed test target into the appropriate HLD or LLD section. Retain the approved connection table, record observed changes in the as-built LLD, and mark each business test pending until its evidence is available. The Stack includes two fillable tables. [Requirements, installation and acceptance example](https://github.com/cecewu3/cece-agent-skills/blob/main/skills/huawei-network-stack/references/lifecycle-handoff.md)
+
 ---
 
 ## References, Scripts & Assets

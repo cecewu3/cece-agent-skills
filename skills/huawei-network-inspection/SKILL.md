@@ -127,6 +127,12 @@ Follow [references/report-analysis-and-deliverables.md](references/report-analys
 3. **EOS, Maintenance & Patch Analysis**: Summarize out-of-warranty / EOM / EOS hardware from《设备资产评估报告》, flag version fragmentation and security baseline gaps (Telnet, SNMPv1/v2c, weak SNMPv3 auth → recommend SSHv2 + SNMPv3 SHA2-256+), and mark any unconfirmed EOS dates or target patch numbers for Huawei official verification.
 4. **Deliver & archive**: Present the sanitized **《网络巡检 / 工程质检整改摘要》** with a three-stage remediation roadmap. Keep raw captures out of Git. Save exports only to the approved destination. Confirm recipient and transfer scope before any distribution; report recommendations without applying production changes. Close the dedicated task space using the client’s normal workflow.
 
+### 整改项交接与复验
+
+需跟踪整改时，复用项目已有问题编号，在整改摘要对应项旁标注该编号。用[整改复验台账](assets/remediation-ledger.csv)记下站点和设备代号、获准引用的原报告及行号、变更编号及实施状态、负责人和到期日。与负责人约定复验对象、时间窗和通过条件，待补字段填“待确认”。巡检与排障沿用项目里同一份台账，每轮复验按同一编号追加一行，保留历次结果。
+
+合成例：项目 `DEMO-TEACH` 的巡检报告第 6 行记录 `SW-2` 电源 B 异常，登记为 `ISS-001`。即使变更 `CHG-002` 已实施，若复检报告没有该设备，则结果填“证据不足”、问题状态填“待复验”，下一步补查双路供电读数。负责人核实约定条件后可关闭；日后复发按原编号重开，另附复发证据及接手人。
+
 ---
 
 ## References, Scripts & Assets

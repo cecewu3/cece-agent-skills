@@ -86,6 +86,8 @@ Deliverables written to `--out-dir`:
 - `port-labels.csv` (`LocalDevice,LocalPort,PeerDevice,PeerPort,Mode,VLAN_or_IP`) for physical cable labeling;
 - `generation-report.md` summarizing conflicts, auto-normalized trunk VLAN lists, and per-device stats.
 
+For an installation handoff, copy the six `port-labels.csv` columns as planned endpoints. Add the observed local and peer ports, physical link ID, evidence, reviewer and as-built LLD revision when the field team returns its records. Keep the generated labels as the design baseline. [Stack field handoff example](https://github.com/cecewu3/cece-agent-skills/blob/main/skills/huawei-network-stack/references/lifecycle-handoff.md)
+
 ---
 
 ### Phase 2 & 3: Security Audit Gate & Staging Handoff

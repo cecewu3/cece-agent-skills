@@ -9,13 +9,13 @@
 ## 如何使用
 
 1. 点名 `huawei-cutover-and-diff`，说明要方案还是差异报告。做方案时给出设备角色、维护窗口、已知影响与可恢复基线；做比对时提供有权使用的脱敏 Pre/Post 本地副本、需要覆盖的设备及命令、计划内变化。无需提供登录凭据、客户原始配置或现场连接。
-2. 目录模式要求双方文件名一一对应；单设备也可明确指定两份文件。输入按 UTF-8 保存，每段保留原始完整命令头，如 `display interface brief`，后接该命令的实际数据行。
+2. 提供变更前后各一份[采集清单](references/capture-manifests.md)。脚本按稳定设备代号核对身份、阶段、采集时间和文件摘要，两个批次的文件名可以不同。旧日志仍可用于初筛，缺少配对证据时结论保持待复核。输入按 UTF-8 保存，每段保留原始完整命令头和实际数据行。
 3. 核对报告所列已比对命令和覆盖缺口，再结合窗口内业务验证、阈值与计划变更向授权负责人提交建议。未采集的命令无法从报告推断。只有聊天环境时，可将最少量的脱敏命令头和结果粘贴到对话，由人员按同一规则核对。
 
 ## 使用案例
 
 ```text
-使用 huawei-cutover-and-diff 比较以下合成快照。训练设备只有 GE0/0/1，上联应一直为 up。
+使用 huawei-cutover-and-diff 人工复核以下合成快照。采集单上已核对二者来自同一台训练设备，前后顺序有效。GE0/0/1 上联应一直为 up。
 割接前：
 display interface brief
 GE0/0/1 up up
@@ -25,7 +25,7 @@ GE0/0/1 down down
 请列出接口差异、等级和需要谁进一步核对，只给离线建议。
 ```
 
-预期结果是识别同一接口从 up/up 变为 down/down，报告 P0 和回退评估建议。换成只有命令头的割接后快照，应提示补采，不能据此判断接口已消失。
+人工复核应识别同一接口由 up/up 变为 down/down，列为 P0 并提示负责人评估。脚本需要成对清单才给出可用于工程复核的设备比对结论。换成只有命令头的割接后快照，应提示补采，再判断接口状态。
 
 ---
 
@@ -40,6 +40,7 @@ huawei-cutover-and-diff/
 │   └── diff_cutover.py                          # 零依赖 Python 割接前后现网 display 状态自动比对引擎
 ├── references/
 │   ├── cutover-sop-and-rollback.md              # T-7d 至 T+1d 标准割接 SOP、采集命令清单与止损回退红线
+│   ├── capture-manifests.md                     # 配对同一设备的采集清单格式
 │   └── diff-rules-and-thresholds.md             # 分协议（接口/路由/OSPF/BGP/Eth-Trunk/VRRP/HRP/M-LAG/ARP/MAC）比对阈值
 └── assets/
     ├── cutover-plan-template.md                 # 交付物模板：《华为网络割接实施方案与应急回退预案》
@@ -62,28 +63,30 @@ python3 scripts/check_env.py
 
 ## 独立使用内置 Pre/Post 比对脚本
 
-支持对比单个设备完整采集日志，或自动按设备文件名配对对比整个 `pre/` 与 `post/` 目录：
+可以输入单台设备的两个文件，或输入两个批次的解包目录。加入前后采集清单后，脚本会用清单中的设备代号配对。
 
 ```bash
 # 对比单台设备割接前后日志
 python3 scripts/diff_cutover.py \
   --pre /path/to/SW-Core-pre.log \
-  --post /path/to/SW-Core-post.log
+  --post /path/to/SW-Core-post.log \
+  --pre-manifest pre_manifest.csv --post-manifest post_manifest.csv
 
 # 批量对比整网目录并输出 Markdown 报告（自定义 ARP/MAC 掉量告警阈值为 10%）
 python3 scripts/diff_cutover.py \
   --pre /path/to/pre_logs/ \
   --post /path/to/post_logs/ \
+  --pre-manifest pre_manifest.csv --post-manifest post_manifest.csv \
   --arp-drop-pct 10 \
   --mac-drop-pct 10 \
   -o cutover_diff_report.md
 
-# 输出 JSON 供二次集成
+# 没有采集清单时可输出 JSON 初筛，结果仍需核实设备身份和时间
 python3 scripts/diff_cutover.py \
   --pre pre.log --post post.log --json
 ```
 
-结果中 `PASS` 仅表示已解析的成对证据未发现 P0/P1；`WARN` 表示暂停复核（含证据缺口）；`ROLLBACK_RECOMMENDED` 表示请负责人评估回退。用可重复的 `--require-command "display interface brief"` 声明每台设备均需覆盖的完整命令。所需命令在两边都缺失、命令缺在一侧、两侧均无可解析数据、同名设备日志未配对时均不能取得 PASS。报告包含设备名、接口、下一跳等信息，请保存至获准的位置，`-o` 使用尚不存在的新文件。退出码 0 为已比对范围内未见异常，1 为输入/输出错误，2 为 WARN 或命令行参数错误，3 为存在 P0。退出码不能用作生产放行或触发自动回退的信号。
+`PASS` 表示成对证据已核实，且已比对范围内未发现 P0/P1。`WARN` 需要补证或复核，`ROLLBACK_RECOMMENDED` 由负责人评估。用可重复的 `--require-command "display interface brief"` 声明每台设备需覆盖的命令。采集缺口仍需复核。报告包含设备代号、接口和下一跳等信息，请保存到获准位置，`-o` 使用新文件。退出码 0、1、2、3 分别表示已比对项通过、输入或 I/O 错误、待核或参数错误、可核实比对中的 P0。正式放行和回退由授权人员决定。
 
 ---
 
