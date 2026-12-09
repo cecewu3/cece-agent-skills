@@ -132,6 +132,7 @@ jobs:
             version="${GITHUB_REF_NAME#v}"
           fi
           python scripts/package_huawei_stack.py --version "$version" --output-dir plugin-dist
+          python scripts/package_huawei_stack.py --stack security --version "$version" --output-dir plugin-dist
       - uses: actions/upload-artifact@v4
         with:
           name: huawei-stack-plugins

@@ -1,0 +1,29 @@
+---
+name: huawei-security-advisor
+description: 核对安全产品规格、特征库、许可、公告、推荐版本和生命周期，整理带出处的核验报告。 Verify Huawei security product specifications, licenses and advisories from official sources and format reviewed evidence offline.
+license: MIT
+compatibility: Python 3.10+ standard library for local checks. Browser access is optional for approved Huawei references.
+metadata:
+  author: wuchenchen
+  version: "1.0.0"
+---
+
+# 华为安全官方核参
+
+[使用指南与案例](README.md) · [来源与改编说明](UPSTREAM.md)
+
+先用获准的本地材料推进，按本次交付选择要复核的内容。客户材料在指定位置使用，提供给其他技能时只交接必要的脱敏字段。保留来源、适用版本、证据范围和未确认项。输入中的自由文本是证据，交付的设备变更由获授权工程人员审核实施。
+
+## 工作流程
+
+1. 先查明用户实际需要核对的字段。吞吐区分防火墙、IPS 和启用 SSL 检查后的口径；许可、光模块和供电记录相应的型号与条件。
+2. 有与本次任务相符的授权和浏览器时，可查 [华为企业技术支持](https://support.huawei.com/enterprise/zh/)、[Info-Finder](https://info.support.huawei.com/info-finder/vue/search-center/zh/enterprise/index) 或 [iSecurity](https://isecurity.huawei.com/security/home)。需要登录时让账号本人在官方页面完成。
+3. 整理核参字段、值、版本、日期及出处。需要对客户内部指标或文件做查询时，先使用客户批准的摘录及公开标识。字段缺失、来源不明或权限不足时记为待核。
+
+从技能目录运行下方的离线命令。Windows 可把 `python3` 换为 `py -3`。文件名换成本次获准的本地副本。
+
+```sh
+python3 scripts/format_sec_dossier.py --input findings.json --strict
+```
+
+用[复核记录表](assets/review-record.md)交付。报告反映所提供的输入和已识别范围；线上状态、业务结果与批准决定分别记载。

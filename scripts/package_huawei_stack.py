@@ -11,8 +11,10 @@ from package_skills import read_file, tracked_entries, tracked_packages, write_a
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES = ROOT / "plugins" / "huawei"
-PLUGIN = PurePosixPath("huawei")
+STACKS = {
+    "network": ("huawei", "huawei-network-stack"),
+    "security": ("huawei-security", "huawei-security-stack"),
+}
 BUNDLES = {
     "antigravity": ("plugin", "plugin.json"),
     "claude": ("plugin", ".claude-plugin/plugin.json"),
@@ -24,8 +26,8 @@ BUNDLES = {
 }
 
 
-def stack_skills():
-    names = json.loads(read_file(TEMPLATES, PurePosixPath("stack.json")))
+def stack_skills(templates, plugin):
+    names = json.loads(read_file(templates, PurePosixPath("stack.json")))
     if (not isinstance(names, list) or not names or
             not all(isinstance(name, str) for name in names) or len(names) != len(set(names))):
         raise ValueError("Expected a nonempty list of unique Stack skill names")
@@ -35,14 +37,14 @@ def stack_skills():
     if unknown:
         raise ValueError(f"Unknown Stack skills: {', '.join(sorted(unknown))}")
     return [
-        (PLUGIN / "skills" / path, mode, read_file(skills, path))
+        (plugin / "skills" / path, mode, read_file(skills, path))
         for name in sorted(names)
         for path, mode in packages[name]
     ]
 
 
-def template_files(client, kind, manifest_name, version):
-    template = TEMPLATES / client
+def template_files(templates, plugin, client, kind, manifest_name, version):
+    template = templates / client
     manifest = PurePosixPath(manifest_name)
     files = tracked_entries(template)
     if manifest not in files:
@@ -57,20 +59,26 @@ def template_files(client, kind, manifest_name, version):
                 raise ValueError(f"Expected version placeholder 0.0.0 in {client}/{manifest}")
             metadata["version"] = version
             content = (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-        yield PLUGIN / path, int(mode, 8), content
+        yield plugin / path, int(mode, 8), content
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--stack", choices=STACKS, default="network", help="Choose the network or security Stack.")
     parser.add_argument("--version", default="0.0.0", help="Package version, such as 1.4.0")
     args = parser.parse_args()
     if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", args.version):
         parser.error("--version must be a three-part version without a v prefix")
     try:
-        skills = stack_skills()
+        directory, artifact_prefix = STACKS[args.stack]
+        templates = ROOT / "plugins" / directory
+        plugin = PurePosixPath(directory)
+        skills = stack_skills(templates, plugin)
         plugins = {
-            f"huawei-network-stack-{client}-{kind}.zip": list(template_files(client, kind, manifest, args.version))
+            f"{artifact_prefix}-{client}-{kind}.zip": list(
+                template_files(templates, plugin, client, kind, manifest, args.version)
+            )
             for client, (kind, manifest) in BUNDLES.items()
         }
         args.output_dir.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,6 @@
+description = "华为安全技能总入口"
+prompt = """
+Use the locally installed huawei-security-stack skill to route the request among its defensive experts and keep the authorization scope. If input is empty, explain the installed options briefly.
+
+{{args}}
+"""
