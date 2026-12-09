@@ -30,6 +30,15 @@
 | [huawei-network-troubleshooting](skills/huawei-network-troubleshooting/UPSTREAM.md) | wuchenchen | 用户提供的诊断和告警日志离线分析工作流。 |
 | [huawei-sdwan-network-planning](skills/huawei-sdwan-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master SD-WAN 规划技能。 |
 | [huawei-wlan-planner](skills/huawei-wlan-planner/UPSTREAM.md) | Cece · [首次收录](https://github.com/cecewu3/cece-agent-skills/commit/13bc30369fcd779506523a6337c5b79df93efb1b) | 本仓库维护的网规流程，技术参考包括华为官方规划指南。 |
+| [huawei-security-stack](skills/huawei-security-stack/UPSTREAM.md) | Cece Agent Skills · OpenAI Codex | 按交付物选择安全专家并衔接华为数通流程。 |
+| [huawei-security-advisor](skills/huawei-security-advisor/UPSTREAM.md) | wuchenchen | 核对安全产品规格、公告、许可和生命周期依据。 |
+| [huawei-usg-vpn-engineering](skills/huawei-usg-vpn-engineering/UPSTREAM.md) | wuchenchen | 审查 USG IPsec／IKEv2／SSL VPN 双端参数和脱敏配置。 |
+| [huawei-usg-nat-routing-ha](skills/huawei-usg-nat-routing-ha/UPSTREAM.md) | wuchenchen | 核对 USG NAT、多出口、PBR、HRP 与回程一致性。 |
+| [huawei-mlps-security-architecture](skills/huawei-mlps-security-architecture/UPSTREAM.md) | wuchenchen | 规划安全域、估算安全吞吐和日志留存容量。 |
+| [huawei-antiddos-deployment](skills/huawei-antiddos-deployment/UPSTREAM.md) | wuchenchen | 核对防护容量、清洗引流与回注、恢复证据。 |
+| [huawei-nip-asg-content-security](skills/huawei-nip-asg-content-security/UPSTREAM.md) | wuchenchen | 审查 IPS、应用管控和 TLS 检查范围与误报。 |
+| [huawei-hisec-threat-ops](skills/huawei-hisec-threat-ops/UPSTREAM.md) | wuchenchen | 归并现有安全告警和日志，整理需人工核验的处置线索。 |
+| [huawei-nac-zerotrust-security](skills/huawei-nac-zerotrust-security/UPSTREAM.md) | wuchenchen | 复核 802.1X、MAB、Portal、RADIUS 和园区准入。 |
 | [humanizer](skills/humanizer/UPSTREAM.md) | [Siqi Chen（blader）](https://github.com/blader/humanizer) | 改编英文 Humanizer v4.0.0。 |
 | [humanizer-zh](skills/humanizer-zh/UPSTREAM.md) | [歸藏（op7418）](https://github.com/op7418/Humanizer-zh) | 改编中文版，其上游参考英文 Humanizer v3.0.0。 |
 | [internal-comms](skills/internal-comms/UPSTREAM.md) | [Anthropic][anthropic] | 改编团队沟通工作流和四类模板。 |

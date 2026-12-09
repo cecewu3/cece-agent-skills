@@ -8,7 +8,7 @@
 
 ## 按用途查找技能
 
-[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [方案访谈与设计](#方案访谈与设计) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [华为网络 Stack](#华为网络-stack) · [技能开发与评估](#技能开发与评估) · [安装前安全审查](#安装前安全审查)
+[资料检索与调研](#资料检索与调研) · [学习与笔记](#学习与笔记) · [方案访谈与设计](#方案访谈与设计) · [写作与沟通](#写作与沟通) · [办公文件](#办公文件) · [华为网络 Stack](#华为网络-stack) · [华为安全 Stack](#华为安全-stack) · [技能开发与评估](#技能开发与评估) · [安装前安全审查](#安装前安全审查)
 
 点技能名可查看中文介绍、使用方法和可复制的案例。每份指南都链接到 Agent 使用的 `SKILL.md` 和该技能的来源说明。
 
@@ -80,6 +80,22 @@
 | [huawei-network-inspection](skills/huawei-network-inspection/README.md) | 按企业网络巡检、工程质量检查两种模式处理材料，归纳结果和整改项。 | 在线提交与生成报告需要对应 O3 工具权限。已有材料的本地预检和审阅可离线完成。 |
 | [huawei-network-troubleshooting](skills/huawei-network-troubleshooting/README.md) | 对导出的诊断、日志或告警聚合事件，找出证据位置和故障假设。 | 本地日志分析无需账号。 |
 | [huawei-nce-api-ops](skills/huawei-nce-api-ops/README.md) | 复核已有 NCE 导出或在明确授权的控制器上通过只读接口查询，整理报表。 | 离线报表无需账号。在线查询需要目标控制器的授权。 |
+
+### 华为安全 Stack
+
+安全和数通两套 Stack 可独立安装。涉及跨领域事项时，主会话从对方 Stack 选择已安装的专家，交接必要的资料和待核问题。[整套安装](INSTALL.md#huawei-security-plugins) · [双向协作用法](skills/huawei-security-stack/references/datacom-handoff.md)
+
+| 技能 | 功能与适用场景 |
+| --- | --- |
+| [huawei-security-stack](skills/huawei-security-stack/README.md) | 按交付物选择安全专家并衔接华为数通流程。 |
+| [huawei-security-advisor](skills/huawei-security-advisor/README.md) | 核对安全产品规格、公告、许可和生命周期依据。 |
+| [huawei-usg-vpn-engineering](skills/huawei-usg-vpn-engineering/README.md) | 审查 USG IPsec／IKEv2／SSL VPN 双端参数和脱敏配置。 |
+| [huawei-usg-nat-routing-ha](skills/huawei-usg-nat-routing-ha/README.md) | 核对 USG NAT、多出口、PBR、HRP 与回程一致性。 |
+| [huawei-mlps-security-architecture](skills/huawei-mlps-security-architecture/README.md) | 规划安全域、估算安全吞吐和日志留存容量。 |
+| [huawei-antiddos-deployment](skills/huawei-antiddos-deployment/README.md) | 核对防护容量、清洗引流与回注、恢复证据。 |
+| [huawei-nip-asg-content-security](skills/huawei-nip-asg-content-security/README.md) | 审查 IPS、应用管控和 TLS 检查范围与误报。 |
+| [huawei-hisec-threat-ops](skills/huawei-hisec-threat-ops/README.md) | 归并现有安全告警和日志，整理需人工核验的处置线索。 |
+| [huawei-nac-zerotrust-security](skills/huawei-nac-zerotrust-security/README.md) | 复核 802.1X、MAB、Portal、RADIUS 和园区准入。 |
 
 ### 技能开发与评估
 
@@ -174,11 +190,12 @@ CI 在运行仓库测试之前，先用固定版本的 Cisco CLI 逐个检查技
 python -m unittest discover -s tests -v
 python scripts/package_skills.py --output-dir dist
 python scripts/package_huawei_stack.py --output-dir plugin-dist --version 1.0.0
+python scripts/package_huawei_stack.py --stack security --output-dir plugin-dist --version 1.0.0
 ```
 
-单技能包位于 `dist/`。华为整组包位于 `plugin-dist/`，按 [Stack 成员清单](plugins/huawei/stack.json)复用同一份技能内容，再加入客户端文件。将示例版本 `1.0.0` 换为目标版本。两个打包脚本均读取 Git 已跟踪文件在工作副本中的内容，新增技能资源或宿主清单需要先纳入跟踪。要分发可复现版本，请从目标提交的干净工作副本打包或取该提交的 Actions 构建产物。在线 Notion 写入和华为仿真需要在相应客户端及有权限的目标上另行验证。
+单技能包位于 `dist/`。华为整组包位于 `plugin-dist/`，按[数通成员清单](plugins/huawei/stack.json)和[安全成员清单](plugins/huawei-security/stack.json)复用独立技能内容，再加入客户端文件。将示例版本 `1.0.0` 换为目标版本。两个打包脚本均读取 Git 已跟踪文件在工作副本中的内容，新增技能资源或宿主清单需要先纳入跟踪。要分发可复现版本，请从目标提交的干净工作副本打包或取该提交的 Actions 构建产物。在线 Notion 写入和华为仿真需要在相应客户端及有权限的目标上另行验证。
 
-维护者发布整仓版本时，在要发布的提交推送形如 `v1.0.0` 的新标签。三平台检查通过后，Actions 会把 `skill-zips` 中的单技能 ZIP 和 `huawei-stack-plugins` 中的六个宿主插件、一个 OpenCode 配置包，一并上传至同一 GitHub Release 的 Assets。
+维护者发布整仓版本时，在要发布的提交推送形如 `v1.0.0` 的新标签。三平台检查通过后，Actions 会把 `skill-zips` 中的单技能 ZIP 和 `huawei-stack-plugins` 中两套 Stack 的各客户端包，一并上传至同一 GitHub Release 的 Assets。
 
 仓库存放可复用的说明、模板和合成样本。项目图纸、私人页面、凭据、受限第三方原件和运行产物留在各自的资料目录。
 

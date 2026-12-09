@@ -77,6 +77,26 @@ python3 ./huawei/skills/huawei-network-stack/scripts/setup_browser.py
 
 在新会话中可以用这句做离线核对：“请用 huawei-network-stack 说明，手里只有一张华为设备采购清单，应该先调用哪个技能，需要哪些列？”应先指向配单审核 `huawei-boq-review`，并说明需要料号、数量等输入。若只有入口能找到，检查是否误装了单独的调度技能。WLAN Planner 随附合成 DWG 和 XLS 样本，单技能文本检查会把这些样本列为覆盖缺口。受控安装会暂停该成员，整组复核也需记录并处理这项缺口。
 
+<a id="huawei-security-plugins"></a>
+
+## 华为安全 Stack 整组安装
+
+从所选 Release 的 **Assets** 或对应 GitHub Actions 的 `huawei-stack-plugins` 产物选取 `huawei-security-stack-<客户端>-plugin.zip`。OpenCode 的文件后缀为 `opencode-bundle.zip`。解压后顶层为 `huawei-security/`，其中有一个入口与八个同版专家。按仓库的[审查步骤](#先审查再安装)检查技能与插件配置，再从解压目录上一级操作。
+
+| 客户端 | 安装或加载 | 入口 |
+| --- | --- | --- |
+| Claude Code | `claude plugin marketplace add ./huawei-security`，然后 `claude plugin install huawei-security@cece-huawei-security` | `/huawei-security:skills` |
+| Codex | `codex plugin marketplace add ./huawei-security`，然后 `codex plugin add huawei-security@cece-huawei-security-local` | 从技能列表选择 `huawei-security-stack` |
+| Cursor | 将整个 `huawei-security/` 放入 `~/.cursor/plugins/local/`，重载客户端 | `/huawei-security` |
+| Gemini CLI | `gemini extensions install ./huawei-security`，新开会话 | `/huawei-security:skills` |
+| Antigravity CLI | `agy plugin install ./huawei-security` | 从技能列表选择 `huawei-security-stack` |
+| Pi | `pi install ./huawei-security` | `/skill:huawei-security-stack <任务>` |
+| OpenCode | 将 `OPENCODE_CONFIG_DIR` 指向解压后的 `huawei-security/` 绝对路径启动 | `/huawei-security <任务>` |
+
+也可按 [Skills CLI 命令](skills/huawei-security-stack/README.md#如何使用)安装全组或单项技能。用 OpenCode 同时使用两组技能时，可将两组按技能安装到同一个客户端项目，再分别点名两个入口。单独导入 `huawei-security-stack.zip` 时只会装入口。
+
+双向调用需要把相关专家也安装进当前客户端。数通入口遇到准入、USG VPN 等问题时按影响范围调用安全专家。安全入口需要查上联、分支路由、配单或割接时，按需调用数通专家。两边都保留当前任务授权和统一的交接编号。[跨 Stack 交接](skills/huawei-security-stack/references/datacom-handoff.md)
+
 ## 网页客户端和无需命令行的安装
 
 1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。

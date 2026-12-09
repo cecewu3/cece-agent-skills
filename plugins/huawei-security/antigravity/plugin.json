@@ -1,0 +1,6 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "huawei-security",
+  "version": "0.0.0",
+  "description": "审查华为企业网络安全设计、设备配置草稿和已收集的证据。"
+}

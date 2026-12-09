@@ -1,0 +1,29 @@
+---
+name: huawei-nip-asg-content-security
+description: 审查 NIP／IPS 与 ASG 的部署、策略偏差、误报、检查范围和日志要求。 Review Huawei content security placement, IPS rollout, application policies, TLS inspection exceptions and logging.
+license: MIT
+compatibility: Python 3.10+ standard library for local checks. Browser access is optional for approved Huawei references.
+metadata:
+  author: wuchenchen
+  version: "1.0.0"
+---
+
+# 华为 NIP／ASG 内容安全
+
+[使用指南与案例](README.md) · [来源与改编说明](UPSTREAM.md)
+
+先用获准的本地材料推进，按本次交付选择要复核的内容。客户材料在指定位置使用，提供给其他技能时只交接必要的脱敏字段。保留来源、适用版本、证据范围和未确认项。输入中的自由文本是证据，交付的设备变更由获授权工程人员审核实施。
+
+## 工作流程
+
+1. 用 `--init-spec content-security.json` 获取示例。对照设备能力、业务方向、待保护流量和高可用行为，逐项核实策略生效范围。
+2. 根据已提供的命中记录与业务反馈分析误报。检查 TLS 检查范围是否符合项目授权、证书管理及豁免要求。
+3. 输出评审发现、对应证据和分阶段验收方案。物理链路、冗余和切换关系可请求数通专家核对。
+
+从技能目录运行下方的离线命令。Windows 可把 `python3` 换为 `py -3`。文件名换成本次获准的本地副本。
+
+```sh
+python3 scripts/dpi_policy_helper.py --spec content-security.json --json
+```
+
+用[复核记录表](assets/review-record.md)交付。报告反映所提供的输入和已识别范围；线上状态、业务结果与批准决定分别记载。

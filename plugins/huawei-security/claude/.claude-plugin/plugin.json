@@ -1,0 +1,8 @@
+{
+  "name": "huawei-security",
+  "version": "0.0.0",
+  "description": "审查华为企业网络安全设计、设备配置草稿和已收集的证据。",
+  "author": {
+    "name": "Cece Agent Skills"
+  }
+}

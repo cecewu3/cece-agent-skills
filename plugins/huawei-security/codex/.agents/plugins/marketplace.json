@@ -1,0 +1,20 @@
+{
+  "name": "cece-huawei-security-local",
+  "interface": {
+    "displayName": "华为安全助手"
+  },
+  "plugins": [
+    {
+      "name": "huawei-security",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
