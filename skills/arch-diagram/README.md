@@ -8,6 +8,14 @@
 
 ## 如何使用
 
+在目标项目目录打开终端，执行命令并按提示选择客户端，再开新会话点名 `arch-diagram`。
+
+```sh
+npx skills add cecewu3/cece-agent-skills --skill arch-diagram
+```
+
+也可把受审查的整个 `arch-diagram/` 目录复制到客户端的技能目录，或在支持 ZIP 的客户端导入 `arch-diagram.zip`。[手动安装与 ZIP 导入](https://github.com/cecewu3/cece-agent-skills/blob/main/INSTALL.md#网页客户端和无需命令行的安装)
+
 告诉 Agent 这张图给谁看、最想弄清哪件事，再提供材料和想要的格式。材料有限时可以先画已经核实的部分。在仅能聊天的环境中可取得 Mermaid 文本，有 Node.js 18+ 的环境可用随包脚本生成独立 HTML 文件，在本地浏览器打开。
 
 从本仓库根目录可直接运行下面的示例。它读取[合成变更审查案例](examples/branch-review.json)，使用浅色文档主题，在当前目录生成新文件 `branch-review.html`。单独安装技能后，将命令里的两处 `skills/arch-diagram/` 换成技能所在路径。路径含空格时加双引号。

@@ -1,6 +1,6 @@
 # 安装与调用
 
-从[首页分类表](README.md#按用途查找技能)选一个技能。想用正式版，可下载 Release 里的同名 ZIP；想试尚未合并的改动，可下载该 PR 的构建产物，或安装对应分支的本地副本。入口、脚本、模板和参考资料都应取自所选版本。
+从[首页分类表](README.md#按用途查找技能)选一个技能。已发版的技能可从 Release 的 **Assets** 下载同名 ZIP。要用最新合并的技能，可用 [README 的 Skills CLI 命令](README.md#单独安装技能)、下载 [main 的成功构建产物](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain)或安装源码副本。试用未合并改动时，取对应 PR 的构建产物或源码副本。入口、脚本、模板和参考资料都应取自所选版本。
 
 ## 先审查再安装
 
@@ -81,7 +81,7 @@ python3 ./huawei/skills/huawei-network-stack/scripts/setup_browser.py
 
 ## 华为安全 Stack 整组安装
 
-从所选 Release 的 **Assets** 或对应 GitHub Actions 的 `huawei-stack-plugins` 产物选取 `huawei-security-stack-<客户端>-plugin.zip`。OpenCode 的文件后缀为 `opencode-bundle.zip`。解压后顶层为 `huawei-security/`，其中有一个入口与八个同版专家。按仓库的[审查步骤](#先审查再安装)检查技能与插件配置，再从解压目录上一级操作。
+从所选 Release 的 **Assets** 选取 `huawei-security-stack-<客户端>-plugin.zip`，OpenCode 对应 `huawei-security-stack-opencode-bundle.zip`。所选版本还没有安全插件时，下载 [main 对应提交的成功构建](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain)中的 `huawei-stack-plugins`，解开外层 ZIP 后再选客户端包。解压客户端包后，顶层 `huawei-security/` 中有一个入口与八个同版专家。按仓库的[审查步骤](#先审查再安装)检查技能与插件配置，再从解压目录的上一级操作。
 
 | 客户端 | 安装或加载 | 入口 |
 | --- | --- | --- |
@@ -92,6 +92,19 @@ python3 ./huawei/skills/huawei-network-stack/scripts/setup_browser.py
 | Antigravity CLI | `agy plugin install ./huawei-security` | 从技能列表选择 `huawei-security-stack` |
 | Pi | `pi install ./huawei-security` | `/skill:huawei-security-stack <任务>` |
 | OpenCode | 将 `OPENCODE_CONFIG_DIR` 指向解压后的 `huawei-security/` 绝对路径启动 | `/huawei-security <任务>` |
+
+在工作项目里启动 OpenCode，将下面的示例路径换成实际的解压路径。
+
+```sh
+OPENCODE_CONFIG_DIR="/path/to/huawei-security" opencode
+```
+
+Windows 用户可在新的 PowerShell 窗口执行。
+
+```powershell
+$env:OPENCODE_CONFIG_DIR = "C:\path\to\huawei-security"
+opencode
+```
 
 也可按 [Skills CLI 命令](skills/huawei-security-stack/README.md#如何使用)安装全组或单项技能。用 OpenCode 同时使用两组技能时，可将两组按技能安装到同一个客户端项目，再分别点名两个入口。单独导入 `huawei-security-stack.zip` 时只会装入口。
 
