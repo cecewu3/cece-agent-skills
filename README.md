@@ -2,7 +2,7 @@
 
 持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、方案访谈与设计、中英文写作、办公文件、无线网络规划、华为数通项目交付与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
-[安装命令](#安装与调用) · [华为 Stack 关系图](#huawei-stack-flow) · [安装指南](INSTALL.md) · [技能来源索引](SOURCES.md) · [浏览全部技能文件](skills/)
+[单技能安装](#单独安装技能) · [数通 Stack 安装](#整套安装华为网络-stack) · [安全 Stack 安装](#整套安装华为安全-stack) · [安装指南](INSTALL.md) · [华为 Stack 关系图](#huawei-stack-flow) · [技能来源](SOURCES.md) · [浏览全部技能文件](skills/)
 
 <a id="选择-skill"></a>
 
@@ -61,6 +61,8 @@
 
 ### 华为网络 Stack
 
+[单独安装技能](#单独安装技能) · [安装数通整套插件](#整套安装华为网络-stack)
+
 | 技能 | 功能与适用场景 | 上线使用是否需要华为账号 |
 | --- | --- | --- |
 | [huawei-network-stack](skills/huawei-network-stack/README.md) | 不确定用哪个技能时，从问题和材料判断路线，必要时补问，并调用或衔接所需技能。 | 调度和离线分析无需账号。在线操作遵循所选技能的权限要求。 |
@@ -84,7 +86,7 @@
 
 ### 华为安全 Stack
 
-安全和数通两套 Stack 可独立安装。涉及跨领域事项时，主会话从对方 Stack 选择已安装的专家，交接必要的资料和待核问题。[整套安装](INSTALL.md#huawei-security-plugins) · [双向协作用法](skills/huawei-security-stack/references/datacom-handoff.md)
+安全和数通两套 Stack 可独立安装。涉及跨领域事项时，主会话从对方 Stack 选择已安装的专家，交接必要的资料和待核问题。[安装安全整套插件](#整套安装华为安全-stack) · [双向协作用法](skills/huawei-security-stack/references/datacom-handoff.md)
 
 | 技能 | 功能与适用场景 |
 | --- | --- |
@@ -131,15 +133,19 @@
 
 ## 安装与调用
 
-首次引入或更新技能时，先在客户端不会自动加载的位置审查候选包。正式版文件在 Release 的 **Assets**，PR 对应的 Actions 构建提供单技能产物 `skill-zips` 和华为整组产物 `huawei-stack-plugins`。[GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases) · [安装前审查](INSTALL.md#先审查再安装)
+首次引入或更新技能时，先在客户端不会自动加载的位置审查候选包。已发版的 ZIP 从对应 Release 的 **Assets** 下载。要用 `main` 上的最新技能，可以用下方命令安装，或从对应提交的成功构建获取 `skill-zips`（单技能）和 `huawei-stack-plugins`（两套插件）。下载 Actions 产物后，先解开外层 ZIP，再选择对应技能或客户端的 ZIP。[GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases) · [主分支构建](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain) · [安装前审查](INSTALL.md#先审查再安装)
 
 ### 单独安装技能
 
-用 Skills CLI 指定技能名。以下示例只安装华为数通参数查询。也可以下载同名 ZIP，从客户端的技能管理页导入，或把完整的 `skills/<技能名>/` 复制到客户端的技能目录。[手动安装](INSTALL.md#手动安装) · [网页导入](INSTALL.md#网页客户端和无需命令行的安装) · [复制提示词安装](INSTALL.md#复制提示词安装)
+先安装 Node.js（含 npm 和 `npx`）。在目标项目目录打开终端，挑一条命令执行，按提示选择客户端。`--skill` 后可换成[分类表](#按用途查找技能)中的技能名。要安装已经审查的本地副本，将命令里的 `cecewu3/cece-agent-skills` 换成该副本的本地路径。
 
 ```sh
 npx skills add cecewu3/cece-agent-skills --skill huawei-datacom-advisor
+npx skills add cecewu3/cece-agent-skills --skill huawei-usg-vpn-engineering
+npx skills add cecewu3/cece-agent-skills --skill arch-diagram
 ```
+
+没有命令行时，可在客户端技能管理页上传同名 ZIP。也可解压后复制**整个技能目录**，例如从源码复制 `skills/arch-diagram/` 到 Codex 项目的 `.agents/skills/`，得到 `.agents/skills/arch-diagram/SKILL.md`。Claude Code 项目使用 `.claude/skills/`。安装后新建会话，输入「使用 `arch-diagram` 根据这份材料画流程图」。[下载源码 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip) · [ZIP 导入](INSTALL.md#网页客户端和无需命令行的安装) · [各客户端的技能目录](INSTALL.md#手动安装)
 
 ### 整套安装华为网络 Stack
 
@@ -162,7 +168,35 @@ $env:OPENCODE_CONFIG_DIR = "C:\path\to\huawei"
 opencode
 ```
 
-使用 Claude Code 或 Gemini CLI 时，只输入 `/huawei:skills` 可查看能力概览。要用通用 Skills CLI 装齐 18 个技能，可复制 Stack 指南中的整组命令。`huawei-network-stack.zip` 单独导入时只安装调度入口。[整组 Skills CLI 命令](skills/huawei-network-stack/README.md#如何使用) · [Stack 调用案例](skills/huawei-network-stack/README.md#使用案例)
+也可用 Skills CLI 一次装齐入口和 17 个专家。
+
+```sh
+npx skills add cecewu3/cece-agent-skills --skill huawei-network-stack huawei-datacom-advisor huawei-boq-review huawei-campus-network-planning huawei-wlan-planner huawei-dcn-network-planning huawei-cloudfabric-dcn-planning huawei-ftto-network-planning huawei-sdwan-network-planning huawei-config-translation huawei-lld-to-config huawei-config-security-audit huawei-cutover-and-diff huawei-device-upgrade huawei-netops-collector huawei-network-inspection huawei-network-troubleshooting huawei-nce-api-ops
+```
+
+只导入 `huawei-network-stack.zip` 会装入调度入口。安装完成后，在新会话中输入「使用 `huawei-network-stack` 配置浏览器方式」，选择 `ego-browser`、客户端浏览器、人工操作或离线。Claude Code 和 Gemini CLI 可输入 `/huawei:skills` 查看能力概览。[浏览器配置](INSTALL.md#选择浏览器方式) · [数通调用案例](skills/huawei-network-stack/README.md#使用案例)
+
+### 整套安装华为安全 Stack
+
+用 Skills CLI 安装入口和 8 个专家。
+
+```sh
+npx skills add cecewu3/cece-agent-skills --skill huawei-security-stack huawei-security-advisor huawei-usg-vpn-engineering huawei-usg-nat-routing-ha huawei-mlps-security-architecture huawei-antiddos-deployment huawei-nip-asg-content-security huawei-hisec-threat-ops huawei-nac-zerotrust-security
+```
+
+用整套插件时，从对应 Release 或[主分支的成功构建](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain)下载 `huawei-security-stack-<客户端>-plugin.zip`。OpenCode 对应 `huawei-security-stack-opencode-bundle.zip`。解压后，从包含 `huawei-security/` 的上一级目录操作。[安全插件完整步骤](INSTALL.md#huawei-security-plugins)
+
+| 客户端 | 安装或加载 | 安装后调用 |
+| --- | --- | --- |
+| Claude Code | 依次执行 `claude plugin marketplace add ./huawei-security` 和 `claude plugin install huawei-security@cece-huawei-security` | `/huawei-security:skills <任务>` |
+| Codex | 依次执行 `codex plugin marketplace add ./huawei-security` 和 `codex plugin add huawei-security@cece-huawei-security-local` | 从技能列表选择 `huawei-security-stack` |
+| Cursor | 将 `huawei-security/` 复制到 `~/.cursor/plugins/local/`，重载客户端 | `/huawei-security <任务>` |
+| Gemini CLI | `gemini extensions install ./huawei-security` | `/huawei-security:skills <任务>` |
+| Antigravity CLI | `agy plugin install ./huawei-security` | 从技能列表选择 `huawei-security-stack` |
+| Pi | `pi install ./huawei-security` | `/skill:huawei-security-stack <任务>` |
+| OpenCode | `OPENCODE_CONFIG_DIR="/path/to/huawei-security" opencode`，替换成实际解压路径 | `/huawei-security <任务>` |
+
+只导入 `huawei-security-stack.zip` 会装入调度入口。需要数通和安全双向调用时，在同一客户端安装两套，或补装任务需要的对方专家。安全技能可先离线使用，在线核参时再选择获准的浏览器。[双向调用案例](skills/huawei-security-stack/README.md#使用案例)
 
 ## 调用示例
 
