@@ -1,0 +1,386 @@
+{
+  "lang": "zh-CN",
+  "pageTitle": "华为网络 Stack · 专家技能关系图",
+  "title": "华为网络 Stack 关系图",
+  "width": 816,
+  "theme": "terminal",
+  "flows": [
+    {
+      "id": "call",
+      "label": "按任务调用",
+      "color": "blue",
+      "dash": false
+    },
+    {
+      "id": "deliver",
+      "label": "形成交付物",
+      "color": "cyan",
+      "dash": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "route-presales",
+      "label": "{w:{b:售前审单}}",
+      "x": 242,
+      "y": 105,
+      "w": 338,
+      "h": 48,
+      "color": "dim",
+      "solid": true
+    },
+    {
+      "id": "route-planning",
+      "label": "{w:{b:方案规划}}",
+      "x": 242,
+      "y": 179,
+      "w": 338,
+      "h": 98,
+      "color": "dim",
+      "solid": true
+    },
+    {
+      "id": "route-configuration",
+      "label": "{w:{b:配置与迁移}}",
+      "x": 242,
+      "y": 303,
+      "w": 338,
+      "h": 48,
+      "color": "dim",
+      "solid": true
+    },
+    {
+      "id": "route-change",
+      "label": "{w:{b:变更复核}}",
+      "x": 242,
+      "y": 377,
+      "w": 338,
+      "h": 73,
+      "color": "dim",
+      "solid": true
+    },
+    {
+      "id": "route-operations",
+      "label": "{w:{b:验收与运维}}",
+      "x": 242,
+      "y": 476,
+      "w": 338,
+      "h": 73,
+      "color": "dim",
+      "solid": true
+    }
+  ],
+  "notes": [
+    {
+      "id": "label-entry",
+      "text": "统一入口",
+      "x": 4,
+      "y": 70,
+      "w": 205,
+      "align": "center",
+      "dim": true
+    },
+    {
+      "id": "label-skills",
+      "text": "17 项专家技能",
+      "x": 242,
+      "y": 70,
+      "w": 338,
+      "align": "center",
+      "dim": true
+    },
+    {
+      "id": "label-results",
+      "text": "典型交付物",
+      "x": 629,
+      "y": 70,
+      "w": 183,
+      "align": "center",
+      "dim": true
+    },
+    {
+      "id": "huawei-datacom-advisor",
+      "text": "{w:数通参数核验}",
+      "x": 265,
+      "y": 119,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-boq-review",
+      "text": "{w:BOQ 配单审核}",
+      "x": 419,
+      "y": 119,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-campus-network-planning",
+      "text": "{w:园区网规划}",
+      "x": 265,
+      "y": 193,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-wlan-planner",
+      "text": "{w:WLAN 无线规划}",
+      "x": 419,
+      "y": 193,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-dcn-network-planning",
+      "text": "{w:传统 IP DCN}",
+      "x": 265,
+      "y": 218,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-cloudfabric-dcn-planning",
+      "text": "{w:CloudFabric DCN}",
+      "x": 419,
+      "y": 218,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-ftto-network-planning",
+      "text": "{w:FTTO 全光规划}",
+      "x": 265,
+      "y": 243,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-sdwan-network-planning",
+      "text": "{w:SD-WAN 分支规划}",
+      "x": 419,
+      "y": 243,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-config-translation",
+      "text": "{w:配置翻译}",
+      "x": 265,
+      "y": 317,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-lld-to-config",
+      "text": "{w:LLD 生成配置}",
+      "x": 419,
+      "y": 317,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-config-security-audit",
+      "text": "{w:配置安全审计}",
+      "x": 265,
+      "y": 391,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-cutover-and-diff",
+      "text": "{w:割接前后对比}",
+      "x": 419,
+      "y": 391,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-device-upgrade",
+      "text": "{w:设备升级核验}",
+      "x": 265,
+      "y": 416,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-netops-collector",
+      "text": "{w:运行态采集}",
+      "x": 265,
+      "y": 490,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-network-inspection",
+      "text": "{w:网络巡检}",
+      "x": 419,
+      "y": 490,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-network-troubleshooting",
+      "text": "{w:故障排查}",
+      "x": 265,
+      "y": 515,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-nce-api-ops",
+      "text": "{w:NCE 只读查询}",
+      "x": 419,
+      "y": 515,
+      "w": 146,
+      "align": "left"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "huawei-network-stack",
+      "title": "华为网络总入口",
+      "sub": "huawei-network-stack",
+      "x": 4,
+      "y": 291,
+      "w": 205,
+      "h": 72,
+      "color": "blue"
+    },
+    {
+      "id": "result-presales",
+      "text": "经核规格与配单疑点",
+      "x": 629,
+      "y": 107,
+      "w": 183,
+      "h": 44,
+      "color": "faint"
+    },
+    {
+      "id": "result-planning",
+      "text": "拓扑、LLD 与设备清单",
+      "x": 629,
+      "y": 206,
+      "w": 183,
+      "h": 44,
+      "color": "faint"
+    },
+    {
+      "id": "result-configuration",
+      "text": "配置草稿与迁移差异",
+      "x": 629,
+      "y": 305,
+      "w": 183,
+      "h": 44,
+      "color": "faint"
+    },
+    {
+      "id": "result-change",
+      "text": "安全与就绪结论\n放行、暂停或回退建议",
+      "x": 629,
+      "y": 381,
+      "w": 183,
+      "h": 64,
+      "color": "faint"
+    },
+    {
+      "id": "result-operations",
+      "text": "验收与整改记录\n诊断线索与资产报表",
+      "x": 629,
+      "y": 480,
+      "w": 183,
+      "h": 64,
+      "color": "faint"
+    }
+  ],
+  "edges": [
+    {
+      "from": "huawei-network-stack.r",
+      "to": "route-presales.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-presales.r",
+      "to": "result-presales.l",
+      "flow": "deliver",
+      "packet": false
+    },
+    {
+      "from": "huawei-network-stack.r",
+      "to": "route-planning.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-planning.r",
+      "to": "result-planning.l",
+      "flow": "deliver",
+      "packet": false
+    },
+    {
+      "from": "huawei-network-stack.r",
+      "to": "route-configuration.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-configuration.r",
+      "to": "result-configuration.l",
+      "flow": "deliver",
+      "packet": false
+    },
+    {
+      "from": "huawei-network-stack.r",
+      "to": "route-change.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-change.r",
+      "to": "result-change.l",
+      "flow": "deliver",
+      "packet": false
+    },
+    {
+      "from": "huawei-network-stack.r",
+      "to": "route-operations.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-operations.r",
+      "to": "result-operations.l",
+      "flow": "deliver",
+      "packet": false
+    }
+  ],
+  "dots": [
+    {
+      "at": [
+        225,
+        228
+      ],
+      "color": "blue"
+    },
+    {
+      "at": [
+        225,
+        327
+      ],
+      "color": "blue"
+    },
+    {
+      "at": [
+        225,
+        413
+      ],
+      "color": "blue"
+    }
+  ],
+  "direction": "LR"
+}
