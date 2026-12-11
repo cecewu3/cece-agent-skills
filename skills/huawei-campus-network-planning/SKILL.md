@@ -156,3 +156,9 @@ For installation or service acceptance, carry the customer’s requirement ID an
 - [references/browser-automation-pitfalls.md](references/browser-automation-pitfalls.md) — Verified `ego-browser` workarounds plus all 10 official Huawei eN Master FAQs.
 - [references/post-export-deliverables.md](references/post-export-deliverables.md) — Export artifact inventory (24-sheet LLD, Visio, ZTP, NCE files, `.cfg` zip), QA checklist, and repo integration rules.
 - [assets/project-intake-template.md](assets/project-intake-template.md) — Pre-flight intake checklist for Phase 0 interviews.
+
+## 客户文件选用
+
+园区总体方案用 A05，勘察和接入余量用 W02。仅双核心、每台接入两条光上联的园区可用 A05 的自动核算，取数需附项目副本。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-campus-network-planning`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

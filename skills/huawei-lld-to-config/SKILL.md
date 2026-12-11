@@ -105,3 +105,9 @@ For an installation handoff, copy the six `port-labels.csv` columns as planned e
 - [references/lld-schema-and-mapping.md](references/lld-schema-and-mapping.md) — Excel/CSV sheet schema, Chinese/English column aliases, O3 LLD mapping notes, and VRP5 vs VRP8/YunShan CLI differences.
 - [references/ztp-and-staging-guide.md](references/ztp-and-staging-guide.md) — ZTP (DHCP Option 148 / USB) staging workflow, credential rotation, and pre-cutover QA handoff.
 - [assets/lld-input-spec-template.md](assets/lld-input-spec-template.md) — Human-readable LLD table format specification & example rows.
+
+## 客户文件选用
+
+LLD 评审用 B01，连线和竣工回填用 W06。保留原件版次，未经现场确认不填实际端点。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-lld-to-config`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

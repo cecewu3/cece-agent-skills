@@ -157,3 +157,9 @@ Follow [references/post-export-deliverables.md](references/post-export-deliverab
 - [references/browser-automation-pitfalls.md](references/browser-automation-pitfalls.md) — Tested `ego-browser` selectors, iframe/checkbox/radio/encryption-modal workarounds, and official FAQ.
 - [references/post-export-deliverables.md](references/post-export-deliverables.md) — Export `.zip` (28-sheet ZH/EN Excel LLD) and Word `SD-WAN控制器操作指导书` breakdown, Python stdlib verification snippet, 8-item QA checklist, and repo archival mapping.
 - [assets/project-intake-template.md](assets/project-intake-template.md) — Structured SD-WAN requirements intake checklist for Phase 0 interviews.
+
+## 客户文件选用
+
+分支设计用 B11，以站点和应用为单位列明线路服务、故障路径与验收依据。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-sdwan-network-planning`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

@@ -53,3 +53,9 @@ With an index the local manifest appends `device_id,change_id,phase,captured_at`
 ## Phase 3 · Handoff
 
 记录实际设备范围、采集时间、角色、运行态指标、失败或不完整的记录、输出路径及读者。准备 O3 模式 A 的输入时，可将已审副本交给 `huawei-network-inspection` 进一步核对。正式采集命令/字段要求以运营方当前要求为准，打包成功仅说明文件结构可读。割接、升级和故障分析可以用同一份获准材料。向其他系统上传、传给第三方和设备配置变更均需要另行核对相应授权。
+
+## 客户文件选用
+
+证据移交用 D07，列明范围、时点、摘要和缺项。只登记获准交接的文件，不随报告公开原始日志。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-netops-collector`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

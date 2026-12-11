@@ -50,3 +50,9 @@ python scripts/audit_config.py sample.cfg --profile standard --role auto --json
 - [references/remediation-cli-playbook.md](references/remediation-cli-playbook.md) — Lockout-safe remediation CLI templates for VRP5, VRP8/YunShan, USG, and OLT.
 - [assets/audit-intake-template.md](assets/audit-intake-template.md) — Phase 0 lightweight audit scope checklist.
 - [assets/security-audit-report-template.md](assets/security-audit-report-template.md) — Customer-ready audit report template.
+
+## 客户文件选用
+
+基线审计用 S02，整改复验用 W07。以匿名行号关联判据，不在交付材料中引用敏感原文。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-config-security-audit`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

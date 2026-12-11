@@ -143,3 +143,9 @@ Follow [references/report-analysis-and-deliverables.md](references/report-analys
 - [references/report-analysis-and-deliverables.md](references/report-analysis-and-deliverables.md) — Local `.xlsx`/`.docx` parsing snippets, 4-dimension AI report interpretation rubric, EOS/patch guardrails, and archival rules.
 - [assets/inspection-intake-template.md](assets/inspection-intake-template.md) — Phase 0 dual-mode pre-flight intake checklist.
 - [assets/remediation-summary-template.md](assets/remediation-summary-template.md) — Customer-readable《网络巡检 / 工程质检整改摘要》output template.
+
+## 客户文件选用
+
+巡检摘要用 D01，工程质检用 D02，整改复验用 D03 和 W07。保留官方报告、问题编号及未覆盖项。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-network-inspection`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

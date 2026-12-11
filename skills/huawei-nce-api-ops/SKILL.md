@@ -44,3 +44,9 @@ python scripts/nce_client.py devices --host controller.example.org --ca-bundle a
 
 - 资产清单与 BOQ 存在差异时，可用用户许可的脱敏字段交给 BOQ 复核。版本/维保问题可交给设备升级或数通资料核对。异常状态仅表示需后续核实。
 - English handoff: record the authorized scope, inventory kind, number of returned rows, pagination limit, versions and outstanding questions. Keep the original export restricted to the approved operator.
+
+## 客户文件选用
+
+资产与运行状态用 D05 和 W08。注明授权范围、采集时点、分页完整性与重复记录处理。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-nce-api-ops`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

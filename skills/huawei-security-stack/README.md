@@ -23,3 +23,9 @@ npx skills add cecewu3/cece-agent-skills --skill huawei-security-stack huawei-se
 ```
 
 主会话可先让 VPN 专家核对双方参数，再把分支链路及路由问题交给数通的 SD-WAN 或割接比对专家。若缺应用实测或变更后采集，保留待核。数通作为初始入口时，园区方案中涉及访客认证和失败策略的问题可交给安全 Stack 的 NAC 专家。
+
+## 交付给客户
+
+[安全专项模板和示例](references/customer-delivery.md)涵盖建设方案、基线审计及八项安全专家报告。安全入口单独安装时可整理文字稿。需要 Word、PDF 和 Excel 文件时，配套安装同版 huawei-network-stack 入口，读取其文档工具，无需安装全部数通专家。
+
+> 按制造园区建设实施场景，生成 S05 准入方案和 W09 访问矩阵。沿用原需求号，例外审批和现场结果留空。

@@ -145,3 +145,9 @@ Follow [references/post-translation-review-guide.md](references/post-translation
 - [references/post-translation-review-guide.md](references/post-translation-review-guide.md) — Phase 4 AI post-processing playbook: 6 status markers, 6 XLSM colors, 10 empirically observed translator defects & VRP fixes, and 7-domain cutover review checklist.
 - [assets/translation-intake-template.md](assets/translation-intake-template.md) — Phase 0 requirements, sanitization & batching intake checklist.
 - [assets/cutover-diff-report-template.md](assets/cutover-diff-report-template.md) — Deliverable template for《割接配置翻译差异与人工补全清单》.
+
+## 客户文件选用
+
+迁移差异用 B03，记录映射、缺项及业务验证条件。只引用脱敏定位，配置原文留在受控渠道。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-config-translation`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。
