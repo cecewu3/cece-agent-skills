@@ -71,3 +71,11 @@ python3 skills/huawei-wlan-planner/scripts/ap_handoff.py skills/huawei-wlan-plan
 ```
 
 入口应先校验 LLD，再将草稿交给配置安全审计，并从变更前证据整理割接检查表。有前后快照时，交换机即使在两批文件里的编号不同，也应按采集清单中的同一设备代号配对。报告要指出尚缺快照、清单或业务验证的范围，保留暂停建议，直到项目工程人员核对证据并决定是否放行。
+
+## 客户交付模板
+
+[选择场景及本地制作](references/proposal-delivery.md) · [全部模板与使用案例](references/proposal-catalog.md)
+
+包含 42 种 Word 模板、12 本工作簿和 5 份空白 CSV 的本地生成工具。为减小安装体积，按需生成 DOCX、DOTX 和 PDF。可用 `--expert` 选择 25 个专家的常用组合。非匿名场景下使用 `--records` 读取专家记录，自动填写报告和台账。A05 通过 `--project` 单独核算。安装脚本不会自动运行生成器。Word 使用原生表格，拓扑源图可用 draw.io 编辑。行业可选教育、医疗、制造、酒店、办公园区和通用。
+
+> 用 huawei-network-stack 做一份办公园区割接与验收资料包，按 B04、B06、C02、W05 取模板，保留业务验收证据栏。已有官方 LLD 另交。

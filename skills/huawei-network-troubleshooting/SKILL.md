@@ -46,3 +46,9 @@ python scripts/parse_diag.py sample.log --cpu-warn 70 --mem-warn 80 --top 20 --j
 - [references/fault-isolation-playbooks.md](references/fault-isolation-playbooks.md) — L1→L7 troubleshooting decision trees across 6 high-frequency Huawei enterprise fault domains.
 - [references/diag-collection-commands.md](references/diag-collection-commands.md) — Non-disruptive diagnostic command packs by fault category & Info-Finder linkage.
 - [assets/rca-report-template.md](assets/rca-report-template.md) — Customer-ready《现网故障根因分析与处置报告 (RCA)》template.
+
+## 客户文件选用
+
+故障根因分析用 D04，整改闭环用 D03 和 W07。区分观察、可能原因与复验证据。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-network-troubleshooting`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

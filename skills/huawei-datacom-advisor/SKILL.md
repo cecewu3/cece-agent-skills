@@ -142,3 +142,9 @@ Before automating any tool, review [references/browser-automation-pitfalls.md](r
 - [references/engineering-ops-tools-guide.md](references/engineering-ops-tools-guide.md) — Hands-on playbooks for Switch Stack Assistant (8-level cascade + iframe + PDF), CE Interface Split, AC-AP Mapping, Recommended Version, Fault Insights, Script Maker, and Product Gallery (VSS sunset notice).
 - [references/browser-automation-pitfalls.md](references/browser-automation-pitfalls.md) — 10 empirically verified `ego-browser` DOM/UI traps (including `aria-controls` helper pattern) and WAF/login `handOff()` guardrails.
 - [assets/datacom-verification-report-template.md](assets/datacom-verification-report-template.md) — Structured official verification report & downstream planning handoff template.
+
+## 客户文件选用
+
+设备核参交付 A03。注明完整型号、版本、查询日期和原厂章节，采购审单另选 A04。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-datacom-advisor`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

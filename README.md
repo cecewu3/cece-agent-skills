@@ -119,6 +119,8 @@
 
 ## 华为网络 Stack 的工程生命周期
 
+**客户交付模板**　按[场景与安装依赖](skills/huawei-network-stack/references/proposal-delivery.md)选择技术交流、投标或建设实施，查看[42 份文档与 12 本台账](skills/huawei-network-stack/references/proposal-catalog.md)。数通和安全共用数通入口内的离线生成工具，官方 LLD 保留原件。
+
 整套插件装好后，从 `huawei-network-stack` 进入。给出问题和已有材料，入口就会按交付目标选择一个或多个阶段，再调用对应的专家技能。只审一份配单或查一个参数时，可以直接走售前路线。[完整路由和案例](skills/huawei-network-stack/README.md)
 
 [![华为网络 Stack 按任务调度 17 个专家技能，覆盖售前、规划、配置、变更和运维](docs/images/huawei-stack-flow.png)](docs/images/huawei-stack-flow.png)

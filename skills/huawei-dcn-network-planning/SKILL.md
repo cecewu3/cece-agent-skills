@@ -148,3 +148,9 @@ Follow [references/post-export-deliverables.md](references/post-export-deliverab
 - [references/browser-automation-pitfalls.md](references/browser-automation-pitfalls.md) — Live-verified `ego-browser` workarounds (floating `用户指南` overlay, radio span intercept, 1.4 auto-model trap, 120s export timeout) and all 5 official FAQs.
 - [references/post-export-deliverables.md](references/post-export-deliverables.md) — Bilingual 21-sheet Excel LLD `.zip`, Word `.docx`, Visio `.vsdx`, and `.cfg` archive inventory, verification scripts, 10-point DCN QA checklist, and repo archival mapping.
 - [assets/project-intake-template.md](assets/project-intake-template.md) — Pre-flight DCN intake form for Phase 0 interviews.
+
+## 客户文件选用
+
+传统 IP DCN 复核用 B10，按站点写明流量模型、收敛比和故障域。不要套用园区数量或 Fabric 专属假设。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-dcn-network-planning`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

@@ -27,3 +27,9 @@ python3 scripts/nac_config_auditor.py campus-access.cfg
 ```
 
 用[复核记录表](assets/review-record.md)交付。报告反映所提供的输入和已识别范围；线上状态、业务结果与批准决定分别记载。
+
+## 客户文件选用
+
+准入策略用 S05，业务授权矩阵用 W09。按角色与终端保留审批、有效期和验证条件。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-nac-zerotrust-security`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

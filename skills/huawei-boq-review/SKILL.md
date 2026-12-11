@@ -108,3 +108,9 @@ Deliver the final review using [assets/boq-review-report-template.md](assets/boq
 - [references/advisor-handoff-workflow.md](references/advisor-handoff-workflow.md) — Mapping BOQ verification queues to `huawei-datacom-advisor` Info-Finder micro-tools.
 - [assets/boq-intake-template.md](assets/boq-intake-template.md) — Phase 0 lightweight BOQ review intake template.
 - [assets/boq-review-report-template.md](assets/boq-review-report-template.md) — Structured《华为网络 BOQ 配单完整性与风险审核报告》template.
+
+## 客户文件选用
+
+审单报告用 A04，物料差量用 W04。按料号和供货单位记录已列、利旧和备件，商务报价另行授权。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-boq-review`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。

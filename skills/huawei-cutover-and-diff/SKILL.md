@@ -114,3 +114,9 @@ Consult [references/diff-rules-and-thresholds.md](references/diff-rules-and-thre
 - [references/diff-rules-and-thresholds.md](references/diff-rules-and-thresholds.md) — Per-protocol diff thresholds & Campus/DCN M-LAG/USG HRP/WAN interpretation rules.
 - [assets/cutover-plan-template.md](assets/cutover-plan-template.md) — Customer-ready《华为网络割接实施方案与应急回退预案》template.
 - [assets/cutover-diff-summary-template.md](assets/cutover-diff-summary-template.md) — 《割接前后现网状态比对与放行结论报告》template.
+
+## 客户文件选用
+
+割接前计划用 B04 和 W05，割接后比对用 B06。关联变更号、窗口与同一对象的前后证据，放行由授权人员确认。
+
+只做问答时直接回答。需要交付文件时，在已安装的 `huawei-network-stack` 中按 `references/proposal-delivery.md` 选用模板。常用组合为 `--expert huawei-cutover-and-diff`，特定阶段用 `--pick` 限定编号。将获准证据和待核项交给主会话统一填写，原厂导出件保留原样。缺少文档组件时给出同字段的文字稿并说明缺口。
