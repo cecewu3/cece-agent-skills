@@ -33,6 +33,7 @@ python3 scripts/setup_env.py --expert huawei-nac-zerotrust-security --task word 
 
 | 入口参数 | 需要什么 | 补齐后怎么验 |
 | --- | --- | --- |
+| `--task ip-xlsx` | 仅在地址规划选择 Excel 时使用 openpyxl | 用新解释器复查导出的地址表，CSV 和 JSON 无需第三方包 |
 | `--task excel` | 同版数通入口和文档生成器的五个 Python 包 | 写入并读回中文台账样本，无需桌面 Office |
 | `--task word` 或 `--task pdf` | 上述生成器、LibreOffice Writer、可用中文字体 | 临时中文样本转 PDF，读回文字和字形。正式文件另验分页 |
 | `--task cjk` | 中文字体 | 核对系统字体库，实际文档另测 |

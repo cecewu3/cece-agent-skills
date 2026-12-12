@@ -34,7 +34,9 @@ SECURITY_TOOLS = {
 TOOLS = {
     "huawei-datacom-advisor": "check_env.py",
     "huawei-boq-review": "review_boq.py",
-    "huawei-campus-network-planning": "check_env.py",
+    "huawei-campus-network-planning": "campus_capacity.py",
+    "huawei-ip-planning": "plan_ip.py",
+    "huawei-network-topology": "topology.py",
     WLAN: "check_tools.py",
     "huawei-dcn-network-planning": "check_env.py",
     "huawei-cloudfabric-dcn-planning": "calc_fabric_plan.py",
@@ -60,6 +62,7 @@ DOC_MODULES = {"python-docx": "docx", "openpyxl": "openpyxl", "XlsxWriter": "xls
 DOC_TASKS = ("excel", "word", "pdf")
 # task -> (distribution, module, expected API). Do not execute discovered skill code.
 LOCAL_TASKS = {
+    "ip-xlsx": ("openpyxl", "openpyxl", "Workbook"),
     "cad": ("ezdxf", "ezdxf", "new"),
     "issues": ("Pillow", "PIL.Image", "new"),
     "cad-fonts": ("fonttools", "fontTools.ttLib", "TTFont"),

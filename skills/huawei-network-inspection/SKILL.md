@@ -148,6 +148,12 @@ Follow [references/report-analysis-and-deliverables.md](references/report-analys
 - [assets/inspection-intake-template.md](assets/inspection-intake-template.md) — Phase 0 dual-mode pre-flight intake checklist.
 - [assets/remediation-summary-template.md](assets/remediation-summary-template.md) — Customer-readable《网络巡检 / 工程质检整改摘要》output template.
 
+## 改造与验收交接
+
+改造时按站点、稳定设备代号、型号、板卡、版本、维保期、问题编号和证据日期整理获准的现网快照。先交数通核参确认兼容性，由负责人决定利旧、替换或待核，再交 `huawei-boq-review` 按 SKU 计算差额。仅凭在线状态不能抵扣采购数量。
+
+验收时把园区容量工具的候选用例与 W01 按需求逐条映射。分别核对端口及供电、忙时吞吐、冗余恢复目标、持续时间和现场证据。按 C02 记录目标、实测与判定，缺证据保留 `PENDING`。禁止用理论容量代替现场测试，未获专项授权不执行断链或切换。
+
 ## 客户文件选用
 
 巡检摘要用 D01，工程质检用 D02，整改复验用 D03 和 W07。保留官方报告、问题编号及未覆盖项。

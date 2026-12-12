@@ -47,6 +47,10 @@ def main() -> int:
         required_failed = True
         results.append(("FAIL", "REQ", "Python 3 (>=3.8)", f"Found {py_ver}; requires Python 3.8+"))
 
+    if not pathlib.Path(__file__).with_name("reuse.py").is_file():
+        results.append(("FAIL", "REQ", "reuse.py", "Missing offline tool. Review package contents."))
+        required_failed = True
+
     reviewer = pathlib.Path(__file__).resolve().parent / "review_boq.py"
     if reviewer.is_file():
         results.append(("PASS", "REQ", "review_boq.py", str(reviewer)))

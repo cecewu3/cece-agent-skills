@@ -1,0 +1,9 @@
+{
+  "project":"DEMO-OFFICE", "site":"办公区", "design_ref":"HLD-01", "requirement_source":"示例需求-01",
+  "cores":["CORE-A"], "aggregation":[], "growth_pct":20, "require_n_minus_one":false,
+  "access":[
+    {"id":"SW-1", "building":"办公楼", "ports":48, "wired":28, "poe_ports":12, "power_w":180, "port_w":30,
+     "poe":[{"count":5,"watts":20},{"count":3,"watts":12}], "peak_mbps":600}
+  ],
+  "links":[{"id":"L01","lower":"SW-1","upper":"CORE-A","mbps":1000,"medium":"copper"}]
+}

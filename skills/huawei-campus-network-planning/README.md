@@ -66,6 +66,10 @@ python3 scripts/check_env.py --skip-network
 
 常见弹窗、下载与工作台故障见[浏览器排障与 FAQ](references/browser-automation-pitfalls.md)。
 
+### 小型及多楼宇离线核算
+
+从本技能目录执行 `python3 scripts/campus_capacity.py assets/small-office.json --out office-review`。多楼栋改用 `assets/multi-building.json` 和不同目录，样例会指出单故障下 300 Mbps 的缺口。见[架构选择、输入、结果和验收](references/offline-design.md)。原厂 LLD 仍通过 O3 导出。
+
 ## 使用案例
 
 ```text

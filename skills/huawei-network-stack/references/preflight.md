@@ -11,6 +11,7 @@
 | 安全评审要复核分支回程 | `python3 scripts/check_env.py --expert huawei-sdwan-network-planning` |
 | 选定 Ego Lite 后检查可信 CLI | `python3 scripts/check_env.py --mode ego` |
 | 只做 Excel 台账 | `python3 scripts/check_env.py --task excel` |
+| 仅导出 IP 规划 Excel | `python3 scripts/check_env.py --task ip-xlsx` |
 | 准入方案和台账一起交付 | `python3 scripts/check_env.py --expert huawei-nac-zerotrust-security --task word --task excel` |
 | 检查 PDF 导出并返回 JSON | `python3 scripts/check_env.py --task pdf --format json` |
 

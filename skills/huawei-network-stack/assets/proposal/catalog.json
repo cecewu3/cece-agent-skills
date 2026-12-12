@@ -187,6 +187,7 @@
     "example": "数据手册只有理论上限时，特定工况的保证值应列为待核。"
   },
   "B01": {
+    "also": ["huawei-ip-planning"],
     "title": "详细设计评审与差异确认单",
     "skill": "huawei-lld-to-config",
     "summary": "对照获准的原厂详细设计与现场资料，确认设计版本、差异和回填责任。",
@@ -552,6 +553,7 @@
     "example": "仅对一期签署时，后续楼层和未交付系统在范围栏明确排除。"
   },
   "C04": {
+    "also": ["huawei-network-topology"],
     "title": "竣工报告与图纸移交清单",
     "skill": "huawei-network-stack",
     "summary": "说明实际建设结果、设计差异、竣工图版次与交付凭据。",

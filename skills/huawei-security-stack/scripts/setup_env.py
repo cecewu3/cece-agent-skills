@@ -113,7 +113,7 @@ def plan(args, tasks, flags, before):
     instructions = {}
     packages = python_packages(tasks)
     if check.NETWORK in failed:
-        packages = [name for name in packages if name not in check.DOC_MODULES]
+        packages = python_packages(set(tasks) - set(check.DOC_TASKS))
     system = system_commands(failed) if args.system else {}
     install = None
     if failed.keys() & (set(packages) | {"Excel"}) and "Python" not in failed:

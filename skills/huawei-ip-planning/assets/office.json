@@ -1,0 +1,10 @@
+{
+  "pool": "198.18.0.0/22",
+  "pool6": "2001:db8:24::/56",
+  "reserved": ["198.18.3.0/24", "2001:db8:24:ff::/64"],
+  "segments": [
+    {"site":"办公楼","device":"SW-Core-01","service":"办公","vlan":10,"hosts":85,"growth_pct":20,"static":8},
+    {"site":"办公楼","device":"SW-Core-01","service":"AP 管理","vlan":20,"hosts":12,"fixed":"198.18.2.0/27"},
+    {"site":"办公楼","device":"SW-Core-01","service":"访客","vlan":30,"hosts":140,"growth_pct":25}
+  ]
+}

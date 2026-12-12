@@ -305,6 +305,7 @@ def validate_lld(tables: dict[str, list[dict[str, str]]]) -> tuple[list[str], li
                 errors.append(f"Devices R{idx} ({h}): invalid MgmtGateway '{d['mgmtgateway']}'.")
 
     seen_vlans: set[tuple[str, str]] = set()
+    gateway_subnets = defaultdict(list)
     for idx, v in enumerate(tables["vlans"], start=2):
         h = v.get("hostname", "*")
         if h != "*" and h not in seen_hosts:
@@ -313,9 +314,9 @@ def validate_lld(tables: dict[str, list[dict[str, str]]]) -> tuple[list[str], li
         if not re.fullmatch(r"[0-9]{1,4}", vid) or not (1 <= int(vid) <= 4094):
             errors.append(f"VLANs R{idx} ({h}): invalid VlanID '{vid}'.")
         for host in (seen_hosts if h == "*" else (h,)):
-            if (host, vid) in seen_vlans:
+            if (host, vid.lstrip("0")) in seen_vlans:
                 errors.append(f"VLANs R{idx}: duplicate VLAN definition for {host}")
-            seen_vlans.add((host, vid))
+            seen_vlans.add((host, vid.lstrip("0")))
         if h == "*" and v.get("gatewayip") and len(seen_hosts) > 1:
             errors.append(f"VLANs R{idx}: shared wildcard would duplicate a gateway IP across devices")
         if v.get("dhcpmode", "").lower() not in ("", "none", "relay", "global"):
@@ -328,6 +329,19 @@ def validate_lld(tables: dict[str, list[dict[str, str]]]) -> tuple[list[str], li
             except ValueError:
                 errors.append(f"VLANs R{idx}: invalid or missing relay server")
         check_ip(v.get("gatewayip", ""), v.get("mask", ""), f"VLANs R{idx} ({h}) Vlanif{vid}")
+        if v.get("gatewayip") and v.get("mask"):
+            try:
+                addr = ipaddress.IPv4Interface(f"{v['gatewayip']}/{normalize_mask(v['mask'])}")
+            except ValueError:
+                continue  # check_ip already reported invalid addresses or masks.
+            net = addr.network
+            if net.prefixlen <= 30 and addr.ip in (net.network_address, net.broadcast_address):
+                errors.append(f"VLANs R{idx}: network or broadcast address cannot be a gateway")
+            for host in (seen_hosts if h == "*" else (h,)):
+                for other, line in gateway_subnets[host]:
+                    if net.overlaps(other):
+                        errors.append(f"VLANs R{idx} and R{line}: overlapping gateway subnets on {host}")
+                gateway_subnets[host].append((net, idx))
 
     seen_ports: set[tuple[str, str]] = set()
     trunk_settings: dict[tuple[str, str], tuple[str, str]] = {}

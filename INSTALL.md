@@ -36,9 +36,9 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 
 ## 华为网络 Stack 整组安装
 
-如果只做一个阶段，例如审计配置，可直接安装 `huawei-config-security-audit.zip`。需要统一入口和全部 17 项专家能力时，在提供整组包的 GitHub Release 的 **Assets** 里下载当前客户端对应的文件。试用 PR 时，下载对应提交的 Actions 产物 `huawei-stack-plugins`，先解开外层 ZIP，再选客户端包。同次安装只需一个客户端包。[正式版本](https://github.com/cecewu3/cece-agent-skills/releases)
+如果只做一个阶段，例如审计配置，可直接安装 `huawei-config-security-audit.zip`。需要统一入口和全部 19 项专家能力时，在提供整组包的 GitHub Release 的 **Assets** 里下载当前客户端对应的文件。试用 PR 时，下载对应提交的 Actions 产物 `huawei-stack-plugins`，先解开外层 ZIP，再选客户端包。同次安装只需一个客户端包。[正式版本](https://github.com/cecewu3/cece-agent-skills/releases)
 
-解压客户端包，在文件管理器中确认顶层为 `huawei/`，其 `skills/` 下有 18 个同版技能目录。安装前逐项复核技能和宿主配置。从解压目录的上一级操作，下文的 `./huawei` 表示这份已审目录。只支持单技能导入的客户端，可在同版 Release 或 Actions 的 `skill-zips` 中选取单独 ZIP。独立的 `huawei-network-stack.zip` 只安装调度入口。
+解压客户端包，在文件管理器中确认顶层为 `huawei/`，其 `skills/` 下有 20 个同版技能目录。安装前逐项复核技能和宿主配置。从解压目录的上一级操作，下文的 `./huawei` 表示这份已审目录。只支持单技能导入的客户端，可在同版 Release 或 Actions 的 `skill-zips` 中选取单独 ZIP。独立的 `huawei-network-stack.zip` 只安装调度入口。
 
 | 客户端与下载文件 | 从本地加载或安装 | 在客户端核对 |
 | --- | --- | --- |
@@ -61,7 +61,17 @@ $env:OPENCODE_CONFIG_DIR = "C:\path\to\huawei"
 opencode
 ```
 
-已用 Claude Code 2.1.334、Codex CLI 0.173.0、Gemini CLI 0.72.0、Antigravity CLI 1.5.22、Pi 1.7.0 和 OpenCode 1.19.6 核对整组安装或加载，均识别到 18 个技能。Cursor 已校验宿主清单格式，仍待桌面端实测。
+旧版 18 项整组包曾用 Claude Code 2.1.334、Codex CLI 0.173.0、Gemini CLI 0.72.0、Antigravity CLI 1.5.22、Pi 1.7.0 和 OpenCode 1.19.6 核对整组安装或加载，均识别到当时的全部技能。新版请核对入口和 19 个专家，旧版结果不代表新版桌面实测。Cursor 已校验宿主清单格式，仍待桌面端实测。
+
+### 单独安装园区离线工具
+
+只需要分配网段或绘制物理拓扑时，可以分别安装 `huawei-ip-planning` 和 `huawei-network-topology`。合入默认分支后可以运行下面的命令，单装时仅保留对应名称。
+
+```sh
+npx skills add cecewu3/cece-agent-skills --skill huawei-ip-planning huawei-network-topology
+```
+
+在 PR 期间可先下载本次 Actions 的 `skill-zips`，复核同名 ZIP 后按客户端方式导入。两项基础操作需要 Python 3.8+，无需 O3。地址表可选 Excel 输出，缺少 openpyxl 时仍可使用 CSV。详见[地址规划](skills/huawei-ip-planning/README.md)及[拓扑绘图](skills/huawei-network-topology/README.md)。
 
 ### 选择浏览器方式
 
