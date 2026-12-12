@@ -124,7 +124,7 @@
 
 | 要解决的问题 | 从哪里开始 | 查看关系图 |
 | --- | --- | --- |
-| 审配单、做网络规划、迁移配置、复核割接或验收 | [`huawei-network-stack`](skills/huawei-network-stack/README.md) | [数通 · 17 个专家](#数通工程流程) |
+| 审配单、做网络规划、迁移配置、复核割接或验收 | [`huawei-network-stack`](skills/huawei-network-stack/README.md) | [数通 · 专家分工](#数通工程流程) |
 | 核对安全产品、规划安全域、评审准入和边界防护、分析告警 | [`huawei-security-stack`](skills/huawei-security-stack/README.md) | [安全 · 8 个专家](#huawei-security-stack-flow) |
 
 **客户交付模板**　按[使用场景](skills/huawei-network-stack/references/proposal-delivery.md)从 [42 份文档与 12 本台账](skills/huawei-network-stack/references/proposal-catalog.md)中选用，华为官方 LLD 保留原件。安全 Stack 可单独整理文字稿。离线生成 Word、Excel 或 PDF 时，需安装同版本的数通入口并[配置生成环境](skills/huawei-network-stack/references/proposal-delivery.md#本地制作)，无需装齐数通专家。
