@@ -1,0 +1,66 @@
+{
+  "lang": "zh-CN",
+  "pageTitle": "华为数通与安全 Stack · 双向调用示例",
+  "title": "华为数通与安全 Stack 双向调用",
+  "width": 816,
+  "theme": "terminal",
+  "flows": [
+    {"id": "call", "label": "调用对方专家", "color": "blue", "dash": false},
+    {"id": "return", "label": "回传复核结果", "color": "cyan", "dash": true}
+  ],
+  "notes": [
+    {"id": "network", "text": "{w:{b:数通 Stack}}", "x": 8, "y": 70, "w": 240, "align": "center"},
+    {"id": "security", "text": "{w:{b:安全 Stack}}", "x": 568, "y": 70, "w": 240, "align": "center"}
+  ],
+  "nodes": [
+    {
+      "id": "huawei-network-stack",
+      "title": "数通入口 · 园区 WLAN 规划",
+      "text": "访客接入后能访问哪些资源？",
+      "x": 8, "y": 105, "w": 240, "h": 64, "color": "blue"
+    },
+    {
+      "id": "huawei-nac-zerotrust-security",
+      "title": "安全专家 · 园区准入",
+      "text": "复核访客权限和隔离要求",
+      "x": 568, "y": 105, "w": 240, "h": 64, "color": "faint"
+    },
+    {
+      "id": "main",
+      "title": "主会话统一交付",
+      "text": "沿用原需求编号，汇总结论、证据和待核项",
+      "x": 8, "y": 213, "w": 800, "h": 64, "color": "cyan"
+    },
+    {
+      "id": "huawei-security-stack",
+      "title": "安全入口 · 分支 VPN 评审",
+      "text": "双端参数已核对，业务仍不通",
+      "x": 568, "y": 321, "w": 240, "h": 64, "color": "blue"
+    },
+    {
+      "id": "huawei-sdwan-network-planning",
+      "title": "数通专家 · SD-WAN",
+      "text": "复核分支链路和回程路径",
+      "x": 8, "y": 321, "w": 240, "h": 64, "color": "faint"
+    }
+  ],
+  "edges": [
+    {
+      "from": "huawei-network-stack.r", "to": "huawei-nac-zerotrust-security.l",
+      "flow": "call", "label": "WLAN、VLAN 范围和终端类别", "labelColor": "text", "packet": false
+    },
+    {
+      "from": "huawei-nac-zerotrust-security.b", "to": "main.t@0.85",
+      "flow": "return", "label": "准入建议", "labelColor": "cyan", "packet": false
+    },
+    {
+      "from": "huawei-security-stack.l", "to": "huawei-sdwan-network-planning.r",
+      "flow": "call", "label": "流量方向、脱敏拓扑和已有路径证据", "labelColor": "text", "packet": false
+    },
+    {
+      "from": "huawei-sdwan-network-planning.t", "to": "main.b@0.15",
+      "flow": "return", "label": "路径核对结果", "labelColor": "cyan", "packet": false
+    }
+  ],
+  "direction": "LR"
+}

@@ -1,6 +1,6 @@
 # Cece 的 Agent Skills
 
-持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、方案访谈与设计、中英文写作、办公文件、无线网络规划、华为数通项目交付与技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
+持续收录可复用工作流的个人技能库，涵盖资料检索与调研、学习笔记、方案访谈与设计、中英文写作、办公文件、无线网络规划、华为数通与安全项目交付及技能维护。每个 Skill 都使用 [Agent Skills](https://agentskills.io/specification) 的 `SKILL.md` 格式，可按需安装到支持 Agent Skills 的客户端。
 
 [单技能安装](#单独安装技能) · [数通 Stack 安装](#整套安装华为网络-stack) · [安全 Stack 安装](#整套安装华为安全-stack) · [安装指南](INSTALL.md) · [华为 Stack 关系图](#huawei-stack-flow) · [技能来源](SOURCES.md) · [浏览全部技能文件](skills/)
 
@@ -61,7 +61,7 @@
 
 ### 华为网络 Stack
 
-[单独安装技能](#单独安装技能) · [安装数通整套插件](#整套安装华为网络-stack)
+[单独安装技能](#单独安装技能) · [数通 Stack 关系图](#数通工程流程) · [安装数通整套插件](#整套安装华为网络-stack) · [双向调用](#数通与安全如何相互调用)
 
 | 技能 | 功能与适用场景 | 上线使用是否需要华为账号 |
 | --- | --- | --- |
@@ -86,7 +86,7 @@
 
 ### 华为安全 Stack
 
-安全和数通两套 Stack 可独立安装。涉及跨领域事项时，主会话从对方 Stack 选择已安装的专家，交接必要的资料和待核问题。[安装安全整套插件](#整套安装华为安全-stack) · [双向协作用法](skills/huawei-security-stack/references/datacom-handoff.md)
+[单独安装技能](#单独安装技能) · [安全 Stack 关系图](#huawei-security-stack-flow) · [安装安全整套插件](#整套安装华为安全-stack) · [双向调用](#数通与安全如何相互调用)
 
 | 技能 | 功能与适用场景 |
 | --- | --- |
@@ -116,18 +116,60 @@
 | [cisco-skill-scanner](skills/cisco-skill-scanner/README.md) | 用 Cisco CLI 检查固定版本的技能，对高危发现和扫描失败阻断后续步骤。适合本地安装和 CI。 |
 
 <a id="huawei-stack-flow"></a>
+<a id="华为网络-stack-的工程生命周期"></a>
 
-## 华为网络 Stack 的工程生命周期
+## 华为数通与安全 Stack 的工程生命周期
 
-**客户交付模板**　按[场景与安装依赖](skills/huawei-network-stack/references/proposal-delivery.md)选择技术交流、投标或建设实施，查看[42 份文档与 12 本台账](skills/huawei-network-stack/references/proposal-catalog.md)。数通和安全共用数通入口内的离线生成工具，官方 LLD 保留原件。
+两套 Stack 可独立安装。按本次要交付的成果选一个入口，说明需求并提供已有材料。入口会按需调用已安装的专家，可从任一阶段开始。
 
-整套插件装好后，从 `huawei-network-stack` 进入。给出问题和已有材料，入口就会按交付目标选择一个或多个阶段，再调用对应的专家技能。只审一份配单或查一个参数时，可以直接走售前路线。[完整路由和案例](skills/huawei-network-stack/README.md)
+| 要解决的问题 | 从哪里开始 | 查看关系图 |
+| --- | --- | --- |
+| 审配单、做网络规划、迁移配置、复核割接或验收 | [`huawei-network-stack`](skills/huawei-network-stack/README.md) | [数通 · 17 个专家](#数通工程流程) |
+| 核对安全产品、规划安全域、评审准入和边界防护、分析告警 | [`huawei-security-stack`](skills/huawei-security-stack/README.md) | [安全 · 8 个专家](#huawei-security-stack-flow) |
+
+**客户交付模板**　按[使用场景](skills/huawei-network-stack/references/proposal-delivery.md)从 [42 份文档与 12 本台账](skills/huawei-network-stack/references/proposal-catalog.md)中选用，华为官方 LLD 保留原件。安全 Stack 可单独整理文字稿。离线生成 Word、Excel 或 PDF 时，需安装同版本的数通入口并[配置生成环境](skills/huawei-network-stack/references/proposal-delivery.md#本地制作)，无需装齐数通专家。
+
+### 数通与安全如何相互调用
+
+主会话只把跨领域的子问题交给对方。职责明确时，直接调用对方已安装的专家。需要判断分工时，只请对方入口分派一次。同一问题沿用原需求编号，结果回到主会话汇总，避免两个入口反复转派。
+
+[![数通入口将 WLAN 访客权限交给安全准入专家，安全入口将 VPN 路径问题交给数通 SD-WAN 专家。两条路线均由主会话汇总结果](docs/images/huawei-stack-handoff.png)](docs/images/huawei-stack-handoff.png)
+
+- **[数通 → 安全](skills/huawei-network-stack/references/security-handoff.md)**　园区规划中的访客接入由 [`huawei-nac-zerotrust-security`](skills/huawei-nac-zerotrust-security/README.md) 复核，主会话把准入建议写回园区方案。
+- **[安全 → 数通](skills/huawei-security-stack/references/datacom-handoff.md)**　分支 VPN 评审中的路径问题由 [`huawei-sdwan-network-planning`](skills/huawei-sdwan-network-planning/README.md) 复核，主会话把回程证据和待验证项写入评审报告。
+
+缺少对应专家时，先完成可核实的部分，说明还需要哪些技能和资料。证据不足时保留暂停建议，由获授权的工程人员决定实际放行。客户端支持时，主会话可以把独立任务交给子 Agent，默认沿用主会话模型，由主会话核对交付。
+
+### 数通工程流程
+
+例如，园区和 WLAN 专家先核对各楼层的 AP 数量、交换机端口和 PoE 预算，再由配置专家根据已确认的 LLD 生成配置草稿，审计通过后交给割接专家复核。只查参数或审核配单时，直接走售前路线即可。
 
 [![华为网络 Stack 按任务调度 17 个专家技能，覆盖售前、规划、配置、变更和运维](docs/images/huawei-stack-flow.png)](docs/images/huawei-stack-flow.png)
 
-[可编辑 JSON 图稿](docs/images/huawei-stack-flow.spec.json) · [绘图方法和重建命令](skills/arch-diagram/README.md)
+<a id="huawei-security-stack-flow"></a>
 
-跨阶段任务按证据交接。例如，园区和 WLAN 先对齐每层 AP 数量、端口和 PoE，再把确认后的 LLD 用于生成配置草稿，审计通过后交给割接复核。证据不足时保留暂停建议，由获授权的工程人员决定实际放行。客户端支持时，主会话可以把独立任务交给子 Agent，默认沿用主会话模型，由主会话核对交付。
+### 安全工程流程
+
+例如，园区要做访客准入评审时，准入专家可根据终端类别、认证范围和访问要求整理 **S05 身份准入与访问授权方案**，并用 **W09 安全域与权限复核表** 记录谁能访问哪些资源、哪些例外还待审批。
+
+[![华为安全 Stack 按任务调度 8 个专家，覆盖选型与规划、准入与互联、出口与防护、策略与运营，对应 S03 至 S10 专项文档](docs/images/huawei-security-stack-flow.png)](docs/images/huawei-security-stack-flow.png)
+
+除图中的 S03 至 S10 外，**S01 网络安全建设方案书** 由安全入口汇总，**S02 配置安全基线审计报告** 由数通侧的[配置安全审计专家](skills/huawei-config-security-audit/README.md)负责。[安全专项模板与案例](skills/huawei-security-stack/references/customer-delivery.md)
+
+<details>
+<summary>编辑和重建三张关系图</summary>
+
+编辑[双向调用图稿](docs/images/huawei-stack-handoff.spec.json)、[数通图稿](docs/images/huawei-stack-flow.spec.json)或[安全图稿](docs/images/huawei-security-stack-flow.spec.json)，按 [arch-diagram 使用说明](skills/arch-diagram/README.md)准备环境。在仓库根目录运行以下命令，核对新图后再替换对应的 PNG。
+
+```sh
+python3 skills/arch-diagram/scripts/render.py docs/images/huawei-stack-handoff.spec.json handoff-new.png --scale 2
+python3 skills/arch-diagram/scripts/render.py docs/images/huawei-stack-flow.spec.json network-new.png --scale 2
+python3 skills/arch-diagram/scripts/render.py docs/images/huawei-security-stack-flow.spec.json security-new.png --scale 2
+```
+
+</details>
+
+### 使用前准备
 
 - **本地准备。** 预检和配置翻译的本地审查脚本使用 Python 3.8+。支持该选项的 O3 环境预检可加 `--skip-network` 跳过对华为站点的可达性探测。需求问答可另行安装并使用 `grilling`，也可在普通对话里逐项确认。
 - **在线工具。** 优先使用支持已登录会话、iframe 和下载的 `ego-browser`。相应指南允许时，可使用有同等能力的 Chromium 客户端或手工操作。使用前核对华为账号是否有对应权限。
