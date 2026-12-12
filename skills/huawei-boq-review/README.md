@@ -83,6 +83,16 @@ python3 scripts/review_boq.py example-boq.xlsx --scenario campus --ap-handoff ap
 
 指定 `-o` 时请给新的文件名，已有目标文件会受到保护。
 
+### 利旧核算
+
+```sh
+python3 scripts/reuse.py assets/reuse-demand.csv assets/reuse-assets.csv --out procurement-review
+```
+
+复制[需求表](assets/reuse-demand.csv)和[资产表](assets/reuse-assets.csv)到项目目录。按唯一站点和 SKU 填写需求总量、可选同币种同税制单价，每件资产用唯一代号。只有经授权人员确认兼容、状态、许可、维保和部署位置且 `decision=approved` 并附 `evidence` 的同站同料号设备才能抵扣。需替换用 `replace`，未决用 `pending`，无证据自动归待核。依据编号仍需人工验证。
+
+`purchase.csv` 给出抵扣、富余、采购量和有价格依据的估算，`decisions.csv` 保留资产与范围标记。采购量为需求总量减可抵扣数量，最低为零，替换项不重复加购。两份文件均为内部审核资料。示例办公楼需求 4 台，仅 1 台符合抵扣条件，需采购 3 台。
+
 ## 使用案例
 
 ```text

@@ -23,11 +23,13 @@
 | [huawei-dcn-network-planning](skills/huawei-dcn-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master IP DCN 规划技能。 |
 | [huawei-device-upgrade](skills/huawei-device-upgrade/UPSTREAM.md) | wuchenchen | 用户提供的设备版本升级就绪检查和回退规划。 |
 | [huawei-ftto-network-planning](skills/huawei-ftto-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 FTTO Planner 全光园区设计技能。 |
+| [huawei-ip-planning](skills/huawei-ip-planning/UPSTREAM.md) | Cece Agent Skills · OpenAI Codex | 本仓库编写的地址池、网关及 VLAN 离线规划工具。 |
 | [huawei-lld-to-config](skills/huawei-lld-to-config/UPSTREAM.md) | wuchenchen | 用户提供的 LLD 校验与配置草稿生成工具。 |
 | [huawei-nce-api-ops](skills/huawei-nce-api-ops/UPSTREAM.md) | wuchenchen | 用户提供的 NCE 只读查询和离线报表流程。 |
 | [huawei-netops-collector](skills/huawei-netops-collector/UPSTREAM.md) | wuchenchen | 用户提供的指定设备采集与脱敏归档工具。 |
 | [huawei-network-inspection](skills/huawei-network-inspection/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的企业网络巡检和工程质量检查技能。 |
-| [huawei-network-stack](skills/huawei-network-stack/UPSTREAM.md) | Cece Agent Skills · OpenAI Codex | 本仓库编写的生命周期入口，负责选择、调用和衔接 17 个专家技能。 |
+| [huawei-network-stack](skills/huawei-network-stack/UPSTREAM.md) | Cece Agent Skills · OpenAI Codex | 本仓库编写的生命周期入口，负责选择、调用和衔接 19 个专家技能。 |
+| [huawei-network-topology](skills/huawei-network-topology/UPSTREAM.md) | Cece Agent Skills · OpenAI Codex | 本仓库编写的物理连线与竣工图生成工具。 |
 | [huawei-network-troubleshooting](skills/huawei-network-troubleshooting/UPSTREAM.md) | wuchenchen | 用户提供的诊断和告警日志离线分析工作流。 |
 | [huawei-sdwan-network-planning](skills/huawei-sdwan-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master SD-WAN 规划技能。 |
 | [huawei-wlan-planner](skills/huawei-wlan-planner/UPSTREAM.md) | Cece · [首次收录](https://github.com/cecewu3/cece-agent-skills/commit/13bc30369fcd779506523a6337c5b79df93efb1b) | 本仓库维护的网规流程，技术参考包括华为官方规划指南。 |

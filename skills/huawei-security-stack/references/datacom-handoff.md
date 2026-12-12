@@ -5,6 +5,7 @@
 | 从安全到数通 | 调用与交接 |
 | --- | --- |
 | VPN 或防火墙业务需要核对广域网底层、园区接入或 DCN 转发 | 按项目类型交 `huawei-sdwan-network-planning`、`huawei-campus-network-planning`、`huawei-dcn-network-planning` 或 `huawei-cloudfabric-dcn-planning`。交付流量方向、预期路径、脱敏拓扑和已有回程证据。 |
+| 准入分区需要补齐网段或核对接入点的实际端口 | 按范围交 `huawei-ip-planning` 复核地址边界，或交 `huawei-network-topology` 根据 W06 回填绘图。把地址草稿、设计图和现场证据分开，主会话收回结论。 |
 | 防护清洗、内容检查或 NAC 结论牵涉路由、无线或上联 | 交相应的园区或 DCN 专家复核依赖。涉及无线覆盖、容量或射频规划时交 `huawei-wlan-planner`。给出观察窗和在安全侧已核实的边界。 |
 | 型号或许可已核实，下一步是物料清单 | 交 `huawei-boq-review`。提供确认的型号、料号、计数单位和验证条件。 |
 | 安全变更准备割接、升级或整改复验 | 依任务交 `huawei-cutover-and-diff`、`huawei-device-upgrade` 或 `huawei-network-inspection`。保留变更编号、稳定设备代号和待补的验收证据。 |

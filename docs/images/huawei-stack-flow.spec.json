@@ -35,7 +35,7 @@
       "x": 242,
       "y": 179,
       "w": 338,
-      "h": 98,
+      "h": 124,
       "color": "dim",
       "solid": true
     },
@@ -43,7 +43,7 @@
       "id": "route-configuration",
       "label": "{w:{b:配置与迁移}}",
       "x": 242,
-      "y": 303,
+      "y": 329,
       "w": 338,
       "h": 48,
       "color": "dim",
@@ -53,7 +53,7 @@
       "id": "route-change",
       "label": "{w:{b:变更复核}}",
       "x": 242,
-      "y": 377,
+      "y": 403,
       "w": 338,
       "h": 73,
       "color": "dim",
@@ -63,7 +63,7 @@
       "id": "route-operations",
       "label": "{w:{b:验收与运维}}",
       "x": 242,
-      "y": 476,
+      "y": 502,
       "w": 338,
       "h": 73,
       "color": "dim",
@@ -82,7 +82,7 @@
     },
     {
       "id": "label-skills",
-      "text": "17 项专家技能",
+      "text": "19 项专家技能",
       "x": 242,
       "y": 70,
       "w": 338,
@@ -163,10 +163,26 @@
       "align": "left"
     },
     {
+      "id": "huawei-ip-planning",
+      "text": "{w:IP 与 VLAN 规划}",
+      "x": 265,
+      "y": 268,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-network-topology",
+      "text": "{w:物理拓扑绘制}",
+      "x": 419,
+      "y": 268,
+      "w": 146,
+      "align": "left"
+    },
+    {
       "id": "huawei-config-translation",
       "text": "{w:配置翻译}",
       "x": 265,
-      "y": 317,
+      "y": 343,
       "w": 146,
       "align": "left"
     },
@@ -174,7 +190,7 @@
       "id": "huawei-lld-to-config",
       "text": "{w:LLD 生成配置}",
       "x": 419,
-      "y": 317,
+      "y": 343,
       "w": 146,
       "align": "left"
     },
@@ -182,7 +198,7 @@
       "id": "huawei-config-security-audit",
       "text": "{w:配置安全审计}",
       "x": 265,
-      "y": 391,
+      "y": 417,
       "w": 146,
       "align": "left"
     },
@@ -190,7 +206,7 @@
       "id": "huawei-cutover-and-diff",
       "text": "{w:割接前后对比}",
       "x": 419,
-      "y": 391,
+      "y": 417,
       "w": 146,
       "align": "left"
     },
@@ -198,7 +214,7 @@
       "id": "huawei-device-upgrade",
       "text": "{w:设备升级核验}",
       "x": 265,
-      "y": 416,
+      "y": 442,
       "w": 146,
       "align": "left"
     },
@@ -206,7 +222,7 @@
       "id": "huawei-netops-collector",
       "text": "{w:运行态采集}",
       "x": 265,
-      "y": 490,
+      "y": 516,
       "w": 146,
       "align": "left"
     },
@@ -214,7 +230,7 @@
       "id": "huawei-network-inspection",
       "text": "{w:网络巡检}",
       "x": 419,
-      "y": 490,
+      "y": 516,
       "w": 146,
       "align": "left"
     },
@@ -222,7 +238,7 @@
       "id": "huawei-network-troubleshooting",
       "text": "{w:故障排查}",
       "x": 265,
-      "y": 515,
+      "y": 541,
       "w": 146,
       "align": "left"
     },
@@ -230,7 +246,7 @@
       "id": "huawei-nce-api-ops",
       "text": "{w:NCE 只读查询}",
       "x": 419,
-      "y": 515,
+      "y": 541,
       "w": 146,
       "align": "left"
     }
@@ -241,7 +257,7 @@
       "title": "华为网络总入口",
       "sub": "huawei-network-stack",
       "x": 4,
-      "y": 291,
+      "y": 317,
       "w": 205,
       "h": 72,
       "color": "blue"
@@ -259,7 +275,7 @@
       "id": "result-planning",
       "text": "拓扑、LLD 与设备清单",
       "x": 629,
-      "y": 206,
+      "y": 219,
       "w": 183,
       "h": 44,
       "color": "faint"
@@ -268,7 +284,7 @@
       "id": "result-configuration",
       "text": "配置草稿与迁移差异",
       "x": 629,
-      "y": 305,
+      "y": 331,
       "w": 183,
       "h": 44,
       "color": "faint"
@@ -277,7 +293,7 @@
       "id": "result-change",
       "text": "安全与就绪结论\n放行、暂停或回退建议",
       "x": 629,
-      "y": 381,
+      "y": 407,
       "w": 183,
       "h": 64,
       "color": "faint"
@@ -286,7 +302,7 @@
       "id": "result-operations",
       "text": "验收与整改记录\n诊断线索与资产报表",
       "x": 629,
-      "y": 480,
+      "y": 506,
       "w": 183,
       "h": 64,
       "color": "faint"
@@ -363,21 +379,21 @@
     {
       "at": [
         225,
-        228
+        241
       ],
       "color": "blue"
     },
     {
       "at": [
         225,
-        327
+        353
       ],
       "color": "blue"
     },
     {
       "at": [
         225,
-        413
+        439
       ],
       "color": "blue"
     }

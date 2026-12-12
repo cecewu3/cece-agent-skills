@@ -1,6 +1,6 @@
 ---
 name: huawei-campus-network-planning
-description: Plan Huawei enterprise campus networks through a structured dependency-tree requirements interview (grilling gate) and then generate detailed LLD packages (24-sheet Excel LLD, Word LLD, Visio .vsdx topology, ZTP Excel, NCE-Campus deployment files, and VRP CLI .cfg scripts) via Huawei O3 Community's official "园区网规划设计@eN Master" web tool. Use when the user asks to plan a Huawei campus network, create or export a Huawei LLD, generate Huawei campus topology or switch/firewall configs using Huawei's official online tool, or run the O3 Community / eN Master workflow.
+description: 比较小型与多楼宇园区架构，离线核算接入、PoE、冗余故障影响并生成验收草案。Plan Huawei enterprise campus networks through a structured dependency-tree requirements interview (grilling gate) and then generate detailed LLD packages (24-sheet Excel LLD, Word LLD, Visio .vsdx topology, ZTP Excel, NCE-Campus deployment files, and VRP CLI .cfg scripts) via Huawei O3 Community's official "园区网规划设计@eN Master" web tool. Use when the user asks to plan a Huawei campus network, create or export a Huawei LLD, generate Huawei campus topology or switch/firewall configs using Huawei's official online tool, or run the O3 Community / eN Master workflow.
 compatibility: Offline requirements and review need only the bundled Markdown. Online export requires an authorized Huawei Uniportal account with access to this O3 tool and a browser supporting its workbench and downloads. Optional local checks use Python 3.8+. Optional network preflight sends anonymous HTTPS HEAD to the supported Huawei websites.
 metadata:
   author: wuchenchen
@@ -19,6 +19,10 @@ license: MIT
 缺环境时先选已有工具或离线方式。Python 和 Ego Lite 只从可信来源按用户确认的范围补装，装后用上面的对应参数复检。已装华为 Stack 时可用入口的 `scripts/setup_env.py --mode ego` 核对所选浏览器。
 
 Use this skill to plan a Huawei enterprise campus network and export an official, detailed **LLD** package (**Excel LLD / Word LLD / Visio `.vsdx` / ZTP Excel / NCE-Campus & CampusInsight deployment files / VRP `.cfg` scripts**) through Huawei O3 Community's cloud tool **园区网规划设计@eN Master** (`GT2021113011`).
+
+## 园区选型与离线评审
+
+先按[离线设计、容量与故障复核](references/offline-design.md)区分单栋与多楼宇、新建与改造，核对预算、停机目标、上联条件和扩容。仅需离线选型、核算或验收用例时不进入在线向导。用 `python3 scripts/campus_capacity.py 项目副本.json --out 新目录` 对照各方案的端口、PoE、光模块、正常及故障时的上联容量。向用户报告限制与不满足项，保留 W01 待测用例。涉及网段和图纸时按需调用 `huawei-ip-planning` 和 `huawei-network-topology`。原厂导出仍按以下流程。
 
 ## Prerequisites, Tool Limits & Compliance Guardrails
 

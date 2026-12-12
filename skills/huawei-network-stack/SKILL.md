@@ -1,6 +1,6 @@
 ---
 name: huawei-network-stack
-description: 为华为企业网工程选择并衔接已安装的专家技能，涵盖售前核参与审单、方案规划、配置生成与迁移、割接与升级、验收与运维。主会话判断是否派发子 Agent，能从材料判断时直接开始。Use as the entry point for Huawei network projects from BOQ review and network design through configuration, change review, inspection, and operations.
+description: 为华为企业网工程选择并衔接已安装的专家技能，涵盖售前核参与审单、园区容量与故障复核、IP 地址规划、物理拓扑绘制、配置生成与迁移、割接与升级、验收与运维。主会话判断是否派发子 Agent，能从材料判断时直接开始。Use as the entry point for Huawei network projects from BOQ review and network design through configuration, change review, inspection, and operations.
 license: MIT
 ---
 
@@ -50,8 +50,10 @@ license: MIT
 | 阶段 | 问题或已有材料 | 对应技能 |
 | --- | --- | --- |
 | 售前 | 查型号、规格、光模块、PoE 或软件兼容性，核对官方出处和适用条件。 | `huawei-datacom-advisor` |
-| 售前 | 有 BOQ，需要查行项目、配件覆盖、数量、许可和冗余。 | `huawei-boq-review` |
-| 规划 | 园区有线设计或有线无线一体项目的接入、上联、PoE 与设备清单。 | `huawei-campus-network-planning` |
+| 售前 | 有 BOQ，需要查行项目、配件、数量、许可、冗余或改造利旧。 | `huawei-boq-review` |
+| 规划 | 小型或多楼宇园区架构比较、接入端口、PoE、上联容量、单点与共因故障复核。 | `huawei-campus-network-planning` |
+| 规划 | 需要单独划分 IPv4 子网、VLAN、网关、DHCP 范围或双栈 /64。 | `huawei-ip-planning` |
+| 规划与竣工 | 已有端口标签表或 W06 实际连线，需要可编辑物理拓扑及缺项清单。 | `huawei-network-topology` |
 | 规划 | 楼层图、墙体、比例、AP 点位及 WLAN Planner 仿真结果。 | `huawei-wlan-planner` |
 | 规划 | 传统 IP DCN、纯路由或 M-LAG 网络的拓扑和 LLD。 | `huawei-dcn-network-planning` |
 | 规划 | CloudFabric、EVPN-VXLAN、NCE-Fabric 或 RoCEv2 智算无损网络的容量及地址规划。 | `huawei-cloudfabric-dcn-planning` |
@@ -66,6 +68,14 @@ license: MIT
 | 运维 | 已有巡检包、工程质检材料、维保清单或整改报告。 | `huawei-network-inspection` |
 | 运维 | 有故障现象、时间窗、诊断文件或告警日志，需要分析原因。 | `huawei-network-troubleshooting` |
 | 运维 | 有 NCE 站点／资产接口导出，或需要在获准控制器上做只读查询。 | `huawei-nce-api-ops` |
+
+## 小型和中大型园区怎样衔接
+
+先看交付目标。只有地址池或连线表时直接调用对应独立技能。前期架构选择或无 O3 时先由园区专家离线比较候选。小型办公重点核对端口、PoE、增长和单点影响。多楼宇再核对汇聚与核心故障、共享管道、跨楼带宽及独立上联。保留不同版本和假设，不以人数固定架构。
+
+- 改造项目先用巡检或 NCE 的获准快照核实资产、版本与既有故障，由 BOQ 按站点、料号、复核证据抵扣可利旧量。只有同版资料才能合并。
+- WLAN 交接物理 AP 和供电侧预留，园区核算后将地址草案交 LLD 复核。拓扑按设计或实际回填分别绘制。官方 LLD 与 Visio 原件保留。已有官方文件且只需评审时跳过重新规划。
+- 将容量与冗余用例合入 W01，保留项目需求编号和观察目标，交巡检与验收负责人处理。缺少实测时不判通过。专业工具缺失时先给出可复核的文字或表格，说明待补项。
 
 ## 何时请华为安全 Stack 协作
 

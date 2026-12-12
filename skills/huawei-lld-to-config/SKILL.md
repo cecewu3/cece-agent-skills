@@ -110,6 +110,10 @@ For an installation handoff, copy the six `port-labels.csv` columns as planned e
 - [references/ztp-and-staging-guide.md](references/ztp-and-staging-guide.md) — ZTP (DHCP Option 148 / USB) staging workflow, credential rotation, and pre-cutover QA handoff.
 - [assets/lld-input-spec-template.md](assets/lld-input-spec-template.md) — Human-readable LLD table format specification & example rows.
 
+## 地址与图纸交接
+
+地址规划工具给出的 `VLANs.csv` 只含网关行。先将核实后的变更合入完整 LLD 副本，保留设备、二层 VLAN 和中继等信息，再用 `python3 scripts/lld_to_cfg.py 副本目录 --validate-only`。同一设备下不同 VLAN 网关网段重叠、常规子网网关占用网络或广播地址时停止。同一输入未区分 VRF，独立路由域分开核查。已有 `port-labels.csv` 可交 `huawei-network-topology` 绘制设计图，无须为画图重新生成配置。
+
 ## 客户文件选用
 
 LLD 评审用 B01，连线和竣工回填用 W06。保留原件版次，未经现场确认不填实际端点。

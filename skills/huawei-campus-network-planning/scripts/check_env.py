@@ -124,6 +124,10 @@ def main() -> int:
         required_failed = True
         results.append(("FAIL", "REQ", "Python 3 (>=3.8)", f"Found {py_ver}; please install Python 3.8+"))
 
+    if not pathlib.Path(__file__).with_name("campus_capacity.py").is_file():
+        results.append(("FAIL", "REQ", "campus_capacity.py", "Missing offline tool. Review package contents."))
+        required_failed = True
+
     # Only the explicit automation route needs the CLI.
     if args.offline:
         results.append(("SKIP", "OPT", "ego-browser CLI", "Offline review"))
