@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -107,6 +108,8 @@ def main() -> int:
         action="store_true",
         help="Skip HTTPS reachability checks to Huawei O3 / Uniportal.",
     )
+    parser.add_argument("--offline", action="store_true",
+                        help="Local checks only. Skip the browser CLI and HTTPS probes.")
     args = parser.parse_args()
 
     results: list[tuple[str, str, str, str]] = []  # (status, level, item, detail)
@@ -120,26 +123,23 @@ def main() -> int:
         required_failed = True
         results.append(("FAIL", "REQ", "Python 3 (>=3.8)", f"Found {py_ver}; please install Python 3.8+"))
 
-    # 2. ego-browser CLI (Required)
-    ego_bin = shutil.which("ego-browser")
-    if ego_bin:
-        ok, ver = run_cmd(["ego-browser", "--version"])
-        detail = f"{ego_bin} ({ver})" if ok and ver else ego_bin
-        results.append(("PASS", "REQ", "ego-browser CLI", detail))
+    # Only the explicit automation route needs the CLI.
+    if args.offline:
+        results.append(("SKIP", "OPT", "ego-browser CLI", "Offline review"))
     else:
-        required_failed = True
-        results.append(
-            (
-                "FAIL",
-                "REQ",
-                "ego-browser CLI",
-                "Not found in PATH. Install Ego Lite / ego-browser (see ego-browser skill references/install.md).",
-            )
-        )
+        ego_bin = shutil.which("ego-browser")
+        ok, ver = run_cmd([ego_bin, "--version"]) if ego_bin else (False, "")
+        if ok and re.search(r"\d+\.\d+", ver):
+            results.append(("PASS", "REQ", "ego-browser CLI version", "Version probe succeeded"))
+        else:
+            required_failed = True
+            reason = "Version probe failed" if ego_bin else "Not found in PATH"
+            results.append(("FAIL", "REQ", "ego-browser CLI version",
+                            reason + ". Check Ego Lite or choose manual browsing / --offline."))
 
     # 3. Network reachability (Required unless skipped)
-    if args.skip_network:
-        results.append(("SKIP", "REQ", "Huawei O3 Network", "Skipped via --skip-network"))
+    if args.offline or args.skip_network:
+        results.append(("SKIP", "REQ", "Huawei O3 Network", "Skipped by request"))
     else:
         for label, url in [
             ("O3 Community HTTPS", "https://cn.o3community.huawei.com/"),
@@ -210,6 +210,10 @@ def main() -> int:
     for status, level, item, detail in results:
         print(f"[{status:4s}] ({level}) {item:24s} : {detail}")
 
+    if args.offline:
+        print("RESULT: LOCAL BLOCKED" if required_failed else "RESULT: LOCAL READY (browser and network untested)")
+        return int(required_failed)
+
     print("\nManual prerequisites (verify with user):")
     print("  - Valid Huawei Uniportal / O3 Community account with access to 企业网络配置翻译@eN Master (GT2021113007).")
     print("  - Signed《客户网络接入与数据处理授权书》if uploading real customer configs (select '否' for sanitized/demo configs).")
@@ -223,4 +227,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main())

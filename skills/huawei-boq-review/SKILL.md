@@ -1,6 +1,6 @@
 ---
 name: huawei-boq-review
-description: Audit Huawei Datacom, Campus, DCN, FTTO, SD-WAN, and Security BOQ spreadsheets (.xlsx/.csv exported from UniSTAR SCT or channel quoting sheets) for structural completeness, modular chassis mandatory subcards/power/fans, optical transceiver pairing, AP/AC/NCE/USG License omissions, HA redundancy, and BOM hygiene, then build a structured verification queue for live Huawei Info-Finder ground-truth checks (power/weight/heat, optics compatibility, PoE budget, EOM/EOS) via huawei-datacom-advisor. Trigger whenever the user asks to review a Huawei BOQ or BOM list, check SCT configuration completeness, find missing boards/power/fans/optics/licenses in a Huawei quotation, or pre-validate a BOQ before importing it into O3 eN Master planning tools. Do NOT use for full LLD generation (use huawei-*-network-planning) or single-model standalone lookups without a BOQ (use huawei-datacom-advisor).
+description: 按站点、料号和审批证据做现网利旧评估和采购差额核算。Audit Huawei Datacom, Campus, DCN, FTTO, SD-WAN, and Security BOQ spreadsheets (.xlsx/.csv exported from UniSTAR SCT or channel quoting sheets) for structural completeness, modular chassis mandatory subcards/power/fans, optical transceiver pairing, AP/AC/NCE/USG License omissions, HA redundancy, and BOM hygiene, then build a structured verification queue for live Huawei Info-Finder ground-truth checks (power/weight/heat, optics compatibility, PoE budget, EOM/EOS) via huawei-datacom-advisor. Trigger whenever the user asks to review a Huawei BOQ or BOM list, check SCT configuration completeness, find missing boards/power/fans/optics/licenses in a Huawei quotation, or pre-validate a BOQ before importing it into O3 eN Master planning tools. Do NOT use for full LLD generation (use huawei-*-network-planning) or single-model standalone lookups without a BOQ (use huawei-datacom-advisor).
 compatibility: Requires Python 3.8+ (standard library only for offline .xlsx/.csv structural auditing). Composes with huawei-datacom-advisor (for live Info-Finder hardware/optics/License/PoE/EoX ground-truth checks) and downstream huawei-*-network-planning skills.
 metadata:
   author: wuchenchen
@@ -12,6 +12,10 @@ license: MIT
 # Huawei Network BOQ Completeness & Compliance Review (华为网络配单 BOQ 合规与完整性审查)
 
 [使用说明](README.md) · [来源与改编说明](UPSTREAM.md)
+
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
 
 Use this skill to catch costly pre-sales and pre-delivery BOQ mistakes **before procurement or O3 eN Master import** by combining a zero-dependency local `.xlsx`/`.csv` structural auditor (`scripts/review_boq.py`) with live official ground-truth verification through **`huawei-datacom-advisor`**.
 
@@ -33,7 +37,7 @@ Use this skill to catch costly pre-sales and pre-delivery BOQ mistakes **before 
 
 ## End-to-End Workflow
 
-### Pre-Flight: Optional Local Environment Check
+### Pre-Flight: Local Tools
 
 ```bash
 python3 scripts/check_env.py
@@ -108,6 +112,10 @@ Deliver the final review using [assets/boq-review-report-template.md](assets/boq
 - [references/advisor-handoff-workflow.md](references/advisor-handoff-workflow.md) — Mapping BOQ verification queues to `huawei-datacom-advisor` Info-Finder micro-tools.
 - [assets/boq-intake-template.md](assets/boq-intake-template.md) — Phase 0 lightweight BOQ review intake template.
 - [assets/boq-review-report-template.md](assets/boq-review-report-template.md) — Structured《华为网络 BOQ 配单完整性与风险审核报告》template.
+
+## 现网改造与利旧
+
+用已获准的资产表、巡检结论、生命周期和兼容性证据按设备代号复核。按[利旧核算示例](README.md#利旧核算)运行 `scripts/reuse.py`。不得把在线、在库或型号相仿视为获准利旧。逐项区分确认可用、替换、待核与不在需求范围，按站点和 SKU 核算缺口，保留未抵扣原因。将依据和数量交 A04、W04。价格和估算仅保存在获准的内部或商务材料，自行核对税率与币种。
 
 ## 客户文件选用
 

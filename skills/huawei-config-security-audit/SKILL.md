@@ -13,6 +13,10 @@ license: MIT
 
 [使用指南](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
+
 ## 审计范围
 
 评估用户提供的配置快照，涵盖 VRP5、VRP8、云杉、USG、AC 和 OLT。对需要审计的本地文件使用 `scripts/audit_config.py`，也可按下列流程人工审阅。割接前后运行态比对可另用 `huawei-cutover-and-diff`。
@@ -23,7 +27,7 @@ license: MIT
 
 ## 2. 离线检查
 
-在技能目录可运行下列命令，配置文件名可替换为本地输入。可选预检为 `python scripts/check_env.py --target sample.cfg`。
+在技能目录可运行下列命令，配置文件名可替换为本地输入。如需同时检查输入，使用 `python scripts/check_env.py --target sample.cfg`。
 
 ```text
 python scripts/audit_config.py sample.cfg --profile standard --role auto --json

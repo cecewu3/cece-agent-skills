@@ -14,6 +14,10 @@ license: MIT
 
 [使用说明](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py --offline`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。只有选用 Ego Lite 时才改用 `--skip-network` 检查版本。仅在获准检查华为站点连通性时才省略这两个参数。
+
+缺环境时先选已有工具或离线方式。Python 和 Ego Lite 只从可信来源按用户确认的范围补装，装后用上面的对应参数复检。已装华为 Stack 时可用入口的 `scripts/setup_env.py --mode ego` 核对所选浏览器。
+
 Use this skill to design Huawei **F5G-A FTTO / POL** all-optical campus networks end to end through Huawei O3 Community's official cloud platform **FTTO Planner@eN Master** (`tool-id: GT202511100001`, portal `fttoplanner.partner.huawei.com`), covering both **HLD Planning & Estimation** (CAD/PDF AI recognition, optical AP Wi-Fi simulation, BOM/TCO comparison, SCT quoting) and **LLD Delivery Configuration** (OLT/ONU/VLAN/Wi-Fi/service scripts & LLD Excel report).
 
 ## Prerequisites, Tool Limits & Compliance Guardrails
@@ -27,7 +31,7 @@ Use this skill to design Huawei **F5G-A FTTO / POL** all-optical campus networks
    - Use synthetic drawings and project names for demonstrations. Before any cloud import, confirm the destination project, specific drawings or ledger, purpose and customer authorization. Keep local-only work offline.
 4. **Hard Official Tool Constraints (Surface Early in Phase 0)**:
    - **Industry lock is permanent**: Once a project is created (`医疗`/`教育`/`酒店`/`制造`/`其它`), its selected industry **cannot be modified**.
-   - **CAD drawing checklist**: `.dxf`/`.dwg` files must be **AutoCAD 2007+ (`AC1021` or newer)** to avoid garbled Chinese text, have coordinates within **`[-20037508.34, 20037508.34]`**, contain **one building per file**, and split composite point blocks / merge Xrefs beforehand (`.pdf` supported in 2026Q1+). Check the file locally in a CAD viewer or use `scripts/check_env.py --skip-network --check-drawing <path>` before an authorized upload.
+   - **CAD drawing checklist**: `.dxf`/`.dwg` files must be **AutoCAD 2007+ (`AC1021` or newer)** to avoid garbled Chinese text, have coordinates within **`[-20037508.34, 20037508.34]`**, contain **one building per file**, and split composite point blocks / merge Xrefs beforehand (`.pdf` supported in 2026Q1+). Check the file locally in a CAD viewer or use `scripts/check_env.py --offline --check-drawing <path>` before an authorized upload.
    - **PON optical power budget is NOT auto-verified by FTTO Planner**: For high split ratios (`1:32`/`2:32`/`1:64`), long fiber runs (`> 500 m`), or `Type B` (`2:N` +0.3–0.5 dB loss) / `Type C` protection, cross-check attenuation via O3 Market **`华为产品工具专区 → PON链路预算器`** (Huawei Optical Info-Finder) ensuring `total loss + 3 dB margin <= optical module budget`.
    - **LLD Installation Ledger (`工装台账`) strict rules**: `OLT名称*` must match `OLT管理` verbatim; `设备名称*` (ONU description) **forbids Chinese characters** (1–128 ASCII chars); `楼栋/楼层/房间` must match `楼栋管理` verbatim so VLANs bind automatically.
    - **Never unlock LLD config after deployment**: Official LLD guide warns that once generated OLT scripts are pushed to live devices, clicking `解锁配置` corrupts future incremental script indices.
@@ -46,9 +50,9 @@ Use this skill to design Huawei **F5G-A FTTO / POL** all-optical campus networks
 For the optional local checker, use Python 3.8+ from this skill directory (the launcher may be `python` or `py` on Windows). `--skip-network` suppresses the HTTP probes. The checker tests the `ego-browser` CLI specifically. Offline interviewing and human-operated browsing do not require this CLI.
 
 ```bash
-python3 scripts/check_env.py
+python3 scripts/check_env.py --skip-network
 # Optional local check for a user-selected drawing:
-python3 scripts/check_env.py --skip-network --check-drawing "building.dxf"
+python3 scripts/check_env.py --offline --check-drawing "building.dxf"
 ```
 
 - **Online requirements**: an account with FTTO Planner access and a browser that can reach O3, Uniportal and the FTTO workbench.

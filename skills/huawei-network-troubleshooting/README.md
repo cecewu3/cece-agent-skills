@@ -8,6 +8,8 @@
 
 ## 如何使用
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 提供可在本地处理的 UTF-8 诊断记录或去标识片段。有 Python 3.8+ 时，在技能目录运行 `python scripts/parse_diag.py sample.log --json`；输入也可以是 .gz、包含日志的 .zip 或目录。阈值可用 `--cpu-warn`、`--mem-warn` 调整，`-o` 写入新文件。Windows 可使用 `py -3`。在普通聊天里可直接分析已去标识的片段。
 
 ## 使用案例

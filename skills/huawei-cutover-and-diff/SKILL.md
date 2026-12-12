@@ -13,6 +13,10 @@ license: MIT
 
 [中文使用指南](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
+
 **Local advisory workflow.** Use only specifically authorized, sanitized local copies. When a CLI is unavailable, compare pasted sanitized excerpts using the same rules; record that the comparison was manual. Produce a draft or recommendation. Authorized change personnel own production approval, deployment, restarts, rollback and scheduling. Do not connect to devices, start remote collection, run device commands, or request secrets in chat.
 
 

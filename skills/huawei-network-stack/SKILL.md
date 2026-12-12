@@ -1,6 +1,6 @@
 ---
 name: huawei-network-stack
-description: 为华为企业网工程选择并衔接已安装的专家技能，涵盖售前核参与审单、方案规划、配置生成与迁移、割接与升级、验收与运维。主会话判断是否派发子 Agent，能从材料判断时直接开始。Use as the entry point for Huawei network projects from BOQ review and network design through configuration, change review, inspection, and operations.
+description: 为华为企业网工程选择并衔接已安装的专家技能，涵盖售前核参与审单、园区容量与故障复核、IP 地址规划、物理拓扑绘制、配置生成与迁移、割接与升级、验收与运维。主会话判断是否派发子 Agent，能从材料判断时直接开始。Use as the entry point for Huawei network projects from BOQ review and network design through configuration, change review, inspection, and operations.
 license: MIT
 ---
 
@@ -10,6 +10,16 @@ license: MIT
 
 从用户的问题和已提供材料判断目标交付物、网络范围、当前阶段及允许的操作。先用用户的语言简述判断与采用的技能，然后在本轮开始做已有依据且获准的工作。用户明确点名了某项技能时，按要求使用，并仅在交付确实依赖其他技能时说明衔接。
 
+## 按任务做本地预检
+
+纯问答和手工阅稿可直接开始。安装后用户要求检查、首次运行本地工具、更换执行环境或依赖报错时，从当前入口目录按[本地预检指南](references/preflight.md)运行 `python3 scripts/check_env.py`，Windows 可用 `py -3`。只检查本次选用的能力，云端结果只代表当前云端。无终端或 Python 时标注未检测，给出人工核对方法，继续可独立完成的部分。
+
+- 调用专家前加 `--expert 技能名`，跨 Stack 同样适用。核对客户端实际加载的版本，再按专家指引做专项检查。文件存在不能证明技能已注册。缺少专家时列出所需技能或资料，避免重复转派。
+- 只在需要浏览器时选择方式。未指定时一次询问使用 Ego Lite、客户端浏览器、人工操作或离线。可用 `--mode detect` 查找命令，选择 Ego Lite 后才用 `--mode ego` 验证运行状态。在线会话和授权另行核实。
+- 输出客户文件前按需加 `--task excel`、`--task word` 或 `--task pdf`。报告本次已验证、待核和修复建议。失败仅影响对应步骤，缺少生成环境时先整理文字稿。上传材料需另行授权。
+
+**预检未通过时**，先核对已有工具和替代路径。按[按需部署](references/deployment.md)让用户选择只补本次、整套本地工具、自选、复用已有工具或跳过。在本入口用 `python3 scripts/setup_env.py` 加本次任务参数预览，需系统软件时另加 `--system`。主会话汇总来源、安装位置、联网与权限影响，明确获准后才可带 `--apply` 和本次计划摘要执行。用返回的解释器复检并运行专家专项检查。缺少 Python、Ego Lite 或技能时走指南中的可信来源和审查流程。
+
 ## 客户交付物
 
 请求方案书、客户报告、交付模板、投标响应或验收移交时，按[文档选用与制作](references/proposal-delivery.md)选择阶段、行业和必要编号。优先使用客户指定表样。沿用需求、链路和问题编号，保留华为原厂文件，附加材料只写评审差异和现场证据。技术资料默认无价，匿名投标不带身份素材，商务与原件按明确授权另交。
@@ -18,11 +28,9 @@ license: MIT
 
 按交付目标选文档，普通问答直接回答。主会话将各专家获准使用的结构化结果按同一项目编号和版本汇总，按数通入口的 `references/proposal-delivery.md` 用 `--records` 生成评审稿，核对需求编号、数量、点位和证据，分开交付资料、源文件与内部记录。缺资料保留待核状态，严禁代签或自动放行。
 
-## 安装后选择浏览器方式
+## 浏览器设置向导
 
-用户要求「配置浏览器方式」时，直接按[浏览器设置](references/browser-setup.md)提供选项。正常任务若首次需要操作华为在线工作台，先复用用户在安装时、本会话或现有设置中明确选择的方式。还没有选择时，在进入工作台前集中问一次，让用户在部署或使用 `ego-browser`、使用客户端已获准的浏览器、由本人操作官方网页或先离线完成之间选择。用户已明确选择且该方式可用时直接继续。纯离线任务直接按材料处理。
-
-可用终端时，从技能目录运行 `python3 scripts/setup_browser.py --check`（Windows 可用 `py -3`），查看当前环境的命令入口。云端结果只适用于云端。没有终端则标明可用性待确认，按对话提供相同选项。选择 `ego-browser` 时，如未检测到，提供经用户确认的部署指引或其他操作方式，等工具就绪后再执行依赖它的步骤。选择客户端浏览器时，核对本次所需的操作能力和授权会话。选择人工时，给出页面、步骤和可回带的获准证据。登录、验证码、平台条款仍由账号本人在官方界面处理。开始在线步骤前按所选专家技能核对项目权限。
+用户要求「配置浏览器方式」时，按[浏览器设置](references/browser-setup.md)提供四种选项。可运行 `python3 scripts/setup_browser.py --check` 查看命令入口。首次在线操作前优先沿用用户已明确的选择。选用客户端浏览器时确认所需的操作能力和授权会话。人工操作时给出页面和步骤，说明需要回传哪些获准证据。账号登录、验证码和平台条款由本人处理。
 
 ## 判断、补问和调用
 
@@ -42,8 +50,10 @@ license: MIT
 | 阶段 | 问题或已有材料 | 对应技能 |
 | --- | --- | --- |
 | 售前 | 查型号、规格、光模块、PoE 或软件兼容性，核对官方出处和适用条件。 | `huawei-datacom-advisor` |
-| 售前 | 有 BOQ，需要查行项目、配件覆盖、数量、许可和冗余。 | `huawei-boq-review` |
-| 规划 | 园区有线设计或有线无线一体项目的接入、上联、PoE 与设备清单。 | `huawei-campus-network-planning` |
+| 售前 | 有 BOQ，需要查行项目、配件、数量、许可、冗余或改造利旧。 | `huawei-boq-review` |
+| 规划 | 小型或多楼宇园区架构比较、接入端口、PoE、上联容量、单点与共因故障复核。 | `huawei-campus-network-planning` |
+| 规划 | 需要单独划分 IPv4 子网、VLAN、网关、DHCP 范围或双栈 /64。 | `huawei-ip-planning` |
+| 规划与竣工 | 已有端口标签表或 W06 实际连线，需要可编辑物理拓扑及缺项清单。 | `huawei-network-topology` |
 | 规划 | 楼层图、墙体、比例、AP 点位及 WLAN Planner 仿真结果。 | `huawei-wlan-planner` |
 | 规划 | 传统 IP DCN、纯路由或 M-LAG 网络的拓扑和 LLD。 | `huawei-dcn-network-planning` |
 | 规划 | CloudFabric、EVPN-VXLAN、NCE-Fabric 或 RoCEv2 智算无损网络的容量及地址规划。 | `huawei-cloudfabric-dcn-planning` |
@@ -58,6 +68,14 @@ license: MIT
 | 运维 | 已有巡检包、工程质检材料、维保清单或整改报告。 | `huawei-network-inspection` |
 | 运维 | 有故障现象、时间窗、诊断文件或告警日志，需要分析原因。 | `huawei-network-troubleshooting` |
 | 运维 | 有 NCE 站点／资产接口导出，或需要在获准控制器上做只读查询。 | `huawei-nce-api-ops` |
+
+## 小型和中大型园区怎样衔接
+
+先看交付目标。只有地址池或连线表时直接调用对应独立技能。前期架构选择或无 O3 时先由园区专家离线比较候选。小型办公重点核对端口、PoE、增长和单点影响。多楼宇再核对汇聚与核心故障、共享管道、跨楼带宽及独立上联。保留不同版本和假设，不以人数固定架构。
+
+- 改造项目先用巡检或 NCE 的获准快照核实资产、版本与既有故障，由 BOQ 按站点、料号、复核证据抵扣可利旧量。只有同版资料才能合并。
+- WLAN 交接物理 AP 和供电侧预留，园区核算后将地址草案交 LLD 复核。拓扑按设计或实际回填分别绘制。官方 LLD 与 Visio 原件保留。已有官方文件且只需评审时跳过重新规划。
+- 将容量与冗余用例合入 W01，保留项目需求编号和观察目标，交巡检与验收负责人处理。缺少实测时不判通过。专业工具缺失时先给出可复核的文字或表格，说明待补项。
 
 ## 何时请华为安全 Stack 协作
 

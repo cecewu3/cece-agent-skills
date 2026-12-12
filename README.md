@@ -68,7 +68,9 @@
 | [huawei-network-stack](skills/huawei-network-stack/README.md) | 不确定用哪个技能时，从问题和材料判断路线，必要时补问，并调用或衔接所需技能。 | 调度和离线分析无需账号。在线操作遵循所选技能的权限要求。 |
 | [huawei-datacom-advisor](skills/huawei-datacom-advisor/README.md) | 汇总规格、选型、光模块、PoE、兼容性等 14 个官方网页工具，适合查参数和交叉核验。 | 公开查询免登录。受限功能需要相应的华为账号、渠道权限或 O3 工具权限。 |
 | [huawei-boq-review](skills/huawei-boq-review/README.md) | 审核售前 BOQ，找出板卡、电源、光模块、许可和冗余疑点，将待证参数交给数通查询。 | 本地审核无需账号。 |
-| [huawei-campus-network-planning](skills/huawei-campus-network-planning/README.md) | 用 eN Master 梳理园区需求、选择拓扑、核对网络设计和交付清单。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
+| [huawei-campus-network-planning](skills/huawei-campus-network-planning/README.md) | 离线比较小型及多楼宇架构、核算容量和故障影响，也可用 eN Master 生成官方 LLD。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
+| [huawei-ip-planning](skills/huawei-ip-planning/README.md) | 从地址池划分 VLAN 子网，保留既有与预留网段，输出 DHCP 候选范围、IPv6 /64 和 LLD 对照行。 | 离线运行，可选 Excel。 |
+| [huawei-network-topology](skills/huawei-network-topology/README.md) | 由设计端口或已复核的竣工记录生成可编辑 draw.io 图、SVG 和链路索引。 | 离线运行，无需 O3。 |
 | [huawei-wlan-planner](skills/huawei-wlan-planner/README.md) | 审阅 DWG、整理底图和截图确认单，按场景、期别和频段规划 AP，核对仿真和报告。 | 本地审图无需账号。在线规划、仿真和导出需要对应 Planner 权限。 |
 | [huawei-dcn-network-planning](skills/huawei-dcn-network-planning/README.md) | 用 eN Master 规划 IP DCN，核对拓扑、连线和交付文档。 | 在线规划和导出需要 Uniportal 及对应 O3 工具权限。 |
 | [huawei-cloudfabric-dcn-planning](skills/huawei-cloudfabric-dcn-planning/README.md) | 为 EVPN-VXLAN、NCE-Fabric 或 RoCEv2 场景规划容量、地址、ASN、VNI 和链路约束。 | 离线规划无需账号。 |
@@ -144,7 +146,7 @@
 
 例如，园区和 WLAN 专家先核对各楼层的 AP 数量、交换机端口和 PoE 预算，再由配置专家根据已确认的 LLD 生成配置草稿，审计通过后交给割接专家复核。只查参数或审核配单时，直接走售前路线即可。
 
-[![华为网络 Stack 按任务调度 17 个专家技能，覆盖售前、规划、配置、变更和运维](docs/images/huawei-stack-flow.png)](docs/images/huawei-stack-flow.png)
+[![华为网络 Stack 按任务调度 19 个专家技能，覆盖售前、规划、配置、变更和运维](docs/images/huawei-stack-flow.png)](docs/images/huawei-stack-flow.png)
 
 <a id="huawei-security-stack-flow"></a>
 
@@ -179,6 +181,12 @@ python3 skills/arch-diagram/scripts/render.py docs/images/huawei-security-stack-
 
 首次引入或更新技能时，先在客户端不会自动加载的位置审查候选包。已发版的 ZIP 从对应 Release 的 **Assets** 下载。要用 `main` 上的最新技能，可以用下方命令安装，或从对应提交的成功构建获取 `skill-zips`（单技能）和 `huawei-stack-plugins`（两套插件）。下载 Actions 产物后，先解开外层 ZIP，再选择对应技能或客户端的 ZIP。[GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases) · [主分支构建](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain) · [安装前审查](INSTALL.md#先审查再安装)
 
+**华为环境预检**　安装新版数通或安全 Stack 后可说「检查当前华为 Stack 的本地环境」。也可在对应入口目录运行 `python3 scripts/check_env.py --inventory --mode detect`。首次调用时按所选任务检查，离线工作无需 Ego Lite。[安装提示与命令](INSTALL.md#华为环境预检) · [按任务检查与修复](skills/huawei-network-stack/references/preflight.md)
+
+**园区离线设计**　小型办公室先核对端口、PoE 和单点风险。多楼宇项目再核对共享上联、单设备故障及共用管道。可[查看样例和计算口径](skills/huawei-campus-network-planning/references/offline-design.md)，或[单独安装 IP 规划与拓扑绘制](INSTALL.md#单独安装园区离线工具)。验收用例保留待测状态。
+
+**缺少依赖时**　可说「只补齐这次方案和台账所需的环境，先列出安装项」。两个入口都可运行 `python3 scripts/setup_env.py --task word --task excel` 预览。用户确认后按计划部署并复检，也可以沿用现有工具或跳过。[部署范围和操作步骤](skills/huawei-network-stack/references/deployment.md)
+
 ### 单独安装技能
 
 先安装 Node.js（含 npm 和 `npx`）。在目标项目目录打开终端，挑一条命令执行，按提示选择客户端。`--skill` 后可换成[分类表](#按用途查找技能)中的技能名。要安装已经审查的本地副本，将命令里的 `cecewu3/cece-agent-skills` 换成该副本的本地路径。
@@ -212,10 +220,10 @@ $env:OPENCODE_CONFIG_DIR = "C:\path\to\huawei"
 opencode
 ```
 
-也可用 Skills CLI 一次装齐入口和 17 个专家。
+也可用 Skills CLI 一次装齐入口和 19 个专家。
 
 ```sh
-npx skills add cecewu3/cece-agent-skills --skill huawei-network-stack huawei-datacom-advisor huawei-boq-review huawei-campus-network-planning huawei-wlan-planner huawei-dcn-network-planning huawei-cloudfabric-dcn-planning huawei-ftto-network-planning huawei-sdwan-network-planning huawei-config-translation huawei-lld-to-config huawei-config-security-audit huawei-cutover-and-diff huawei-device-upgrade huawei-netops-collector huawei-network-inspection huawei-network-troubleshooting huawei-nce-api-ops
+npx skills add cecewu3/cece-agent-skills --skill huawei-network-stack huawei-datacom-advisor huawei-boq-review huawei-campus-network-planning huawei-ip-planning huawei-network-topology huawei-wlan-planner huawei-dcn-network-planning huawei-cloudfabric-dcn-planning huawei-ftto-network-planning huawei-sdwan-network-planning huawei-config-translation huawei-lld-to-config huawei-config-security-audit huawei-cutover-and-diff huawei-device-upgrade huawei-netops-collector huawei-network-inspection huawei-network-troubleshooting huawei-nce-api-ops
 ```
 
 只导入 `huawei-network-stack.zip` 会装入调度入口。安装完成后，在新会话中输入「使用 `huawei-network-stack` 配置浏览器方式」，选择 `ego-browser`、客户端浏览器、人工操作或离线。Claude Code 和 Gemini CLI 可输入 `/huawei:skills` 查看能力概览。[浏览器配置](INSTALL.md#选择浏览器方式) · [数通调用案例](skills/huawei-network-stack/README.md#使用案例)

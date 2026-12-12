@@ -1,0 +1,18 @@
+{
+  "project":"DEMO-PARK", "site":"科技园", "design_ref":"HLD-02", "requirement_source":"示例需求-02",
+  "cores":["CORE-A","CORE-B"], "aggregation":["AGG-A","AGG-B"], "growth_pct":20, "require_n_minus_one":true,
+  "access":[
+    {"id":"SW-1","building":"研发楼","ports":48,"wired":30,"poe_ports":12,"power_w":240,"port_w":30,
+     "poe":[{"count":8,"watts":22}],"peak_mbps":600},
+    {"id":"SW-2","building":"办公楼","ports":48,"wired":26,"poe_ports":12,"power_w":240,"port_w":30,
+     "poe":[{"count":6,"watts":22}],"peak_mbps":700}
+  ],
+  "links":[
+    {"id":"L01","lower":"AGG-A","upper":"CORE-A","mbps":1000,"medium":"fiber","domain":"东管道"},
+    {"id":"L02","lower":"AGG-B","upper":"CORE-B","mbps":1000,"medium":"fiber","domain":"西管道"},
+    {"id":"L03","lower":"SW-1","upper":"AGG-A","mbps":1000,"medium":"fiber","domain":"东管道"},
+    {"id":"L04","lower":"SW-1","upper":"AGG-B","mbps":1000,"medium":"fiber","domain":"西管道"},
+    {"id":"L05","lower":"SW-2","upper":"AGG-A","mbps":1000,"medium":"fiber","domain":"东管道"},
+    {"id":"L06","lower":"SW-2","upper":"AGG-B","mbps":1000,"medium":"fiber","domain":"西管道"}
+  ]
+}

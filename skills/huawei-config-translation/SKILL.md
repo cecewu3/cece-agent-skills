@@ -14,6 +14,10 @@ license: MIT
 
 [中文使用指南](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py --offline`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。只有选用 Ego Lite 时才改用 `--skip-network` 检查版本。仅在获准检查华为站点连通性时才省略这两个参数。
+
+缺环境时先选已有工具或离线方式。Python 和 Ego Lite 只从可信来源按用户确认的范围补装，装后用上面的对应参数复检。已装华为 Stack 时可用入口的 `scripts/setup_env.py --mode ego` 核对所选浏览器。
+
 Use this skill to migrate legacy/third-party switch, router, and firewall configurations into cutover-ready Huawei **VRP / YunShan (云杉)** CLI scripts by combining Huawei O3 Community's cloud tool **企业网络配置翻译@eN Master** (`GT2021113007`) with a rigorous **Phase 4 AI post-processing, VRP syntax repair, and untranslated-command completion loop**.
 
 ## Prerequisites, Compliance & Tool Guardrails

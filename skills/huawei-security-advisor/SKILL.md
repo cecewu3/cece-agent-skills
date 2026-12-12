@@ -16,6 +16,10 @@ metadata:
 
 ## 工作流程
 
+首次运行本地工具、切换环境或依赖报错时，先在本技能目录运行 `python3 scripts/check_env.py`。它离线检查 Python 3.10+ 和随包脚本。无法运行时说明缺项，先按获准材料人工复核。纯问答跳过。需要生成文件或跨 Stack 时，按对应入口的任务预检确认工具和专家。
+
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
+
 1. 先查明用户实际需要核对的字段。吞吐区分防火墙、IPS 和启用 SSL 检查后的口径；许可、光模块和供电记录相应的型号与条件。
 2. 有与本次任务相符的授权和浏览器时，可查 [华为企业技术支持](https://support.huawei.com/enterprise/zh/)、[Info-Finder](https://info.support.huawei.com/info-finder/vue/search-center/zh/enterprise/index) 或 [iSecurity](https://isecurity.huawei.com/security/home)。需要登录时让账号本人在官方页面完成。
 3. 整理核参字段、值、版本、日期及出处。需要对客户内部指标或文件做查询时，先使用客户批准的摘录及公开标识。字段缺失、来源不明或权限不足时记为待核。

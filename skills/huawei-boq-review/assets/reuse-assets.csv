@@ -1,0 +1,5 @@
+asset_id,site,sku,decision,evidence
+SW-01,办公楼,DEMO-SW,approved,复核单-01
+SW-02,办公楼,DEMO-SW,replace,复核单-02
+SW-03,办公楼,DEMO-SW,pending,
+SW-04,研发楼,DEMO-SW,approved,

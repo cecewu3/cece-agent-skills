@@ -152,6 +152,40 @@ class ReviewInstallTests(unittest.TestCase):
         self.assertEqual((code, report['status']), (0, 'INSTALLED'))
         self.assertNotIn('commands', report['browser_setup'])
 
+    def test_preflight_is_advisory_and_only_after_install(self):
+        self.source = self.base / 'huawei-security-stack'
+        scripts = self.source / 'scripts'
+        scripts.mkdir(parents=True)
+        (self.source / 'SKILL.md').write_text('---\nname: huawei-security-stack\ndescription: Check local tools.\n---\n')
+        (scripts / 'check_env.py').write_text('raise AssertionError("do not run")\n')
+        args = ['--install', '--agent', 'codex', '--reviewed-sha256', gate.snapshot_hash(self.source)]
+        self.assertNotIn('environment_check', self.cli()[1])
+        self.failure = 'high'
+        self.assertNotIn('environment_check', self.cli(*args)[1])
+        self.failure = None
+        gate.invoke.reset_mock()
+        code, report = self.cli(*args)
+        self.assertEqual(code, 0)
+        self.assertNotIn('on_failure', report['environment_check'])
+        self.assertEqual(report['environment_check']['commands']['windows'],
+                         'py -3 scripts/check_env.py --inventory --mode detect')
+        self.assertEqual(gate.invoke.call_count, 4)
+
+    def test_huawei_install_prompts_use_local_only_routes(self):
+        for folder in (ROOT / 'skills').glob('huawei-*'):
+            with self.subTest(folder=folder.name):
+                notice = gate.huawei_preflight_notice(folder)
+                self.assertIsNotNone(notice)
+                if folder.name.endswith('-stack'):
+                    self.assertIn('setup_env.py', notice['on_failure'])
+                    self.assertNotIn('--apply', notice['on_failure'])
+                cmd = notice['commands']['linux_macos'].split()
+                source = (folder / cmd[1]).read_text(encoding='utf-8')
+                if '--skip-network' in source:
+                    self.assertEqual(cmd[2:], ['--offline'])
+                if folder.name == 'huawei-wlan-planner':
+                    self.assertEqual(cmd[2:], ['--task', 'planner'])
+
     def test_errors_and_high_findings_do_not_install(self):
         for failure in ('high', 'critical', 'conflicting-exit', 'missing', 'version', 'timeout', 'invalid-json',
                         'analysis-incomplete', 'missing-core', 'rule-contract', 'cel-incomplete', 'wrong-skill',

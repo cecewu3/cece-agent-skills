@@ -13,6 +13,10 @@ license: MIT
 
 [中文使用指南](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
+
 Use this skill when a customer edits VLANs, IP addresses, interfaces, or routes in an Excel LLD **after** O3 eN Master export (or maintains a custom Excel/CSV LLD) and needs **deterministic, conflict-checked batch `.cfg` scripts, ZTP manifests, and cable-label CSVs** without re-running the cloud wizard.
 
 ## Skill Boundaries & Workflow Chain
@@ -105,6 +109,10 @@ For an installation handoff, copy the six `port-labels.csv` columns as planned e
 - [references/lld-schema-and-mapping.md](references/lld-schema-and-mapping.md) — Excel/CSV sheet schema, Chinese/English column aliases, O3 LLD mapping notes, and VRP5 vs VRP8/YunShan CLI differences.
 - [references/ztp-and-staging-guide.md](references/ztp-and-staging-guide.md) — ZTP (DHCP Option 148 / USB) staging workflow, credential rotation, and pre-cutover QA handoff.
 - [assets/lld-input-spec-template.md](assets/lld-input-spec-template.md) — Human-readable LLD table format specification & example rows.
+
+## 地址与图纸交接
+
+地址规划工具给出的 `VLANs.csv` 只含网关行。先将核实后的变更合入完整 LLD 副本，保留设备、二层 VLAN 和中继等信息，再用 `python3 scripts/lld_to_cfg.py 副本目录 --validate-only`。同一设备下不同 VLAN 网关网段重叠、常规子网网关占用网络或广播地址时停止。同一输入未区分 VRF，独立路由域分开核查。已有 `port-labels.csv` 可交 `huawei-network-topology` 绘制设计图，无须为画图重新生成配置。
 
 ## 客户文件选用
 

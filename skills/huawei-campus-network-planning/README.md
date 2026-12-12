@@ -24,6 +24,8 @@ huawei-campus-network-planning/
 
 ## 如何使用
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py --offline`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。只有选用 Ego Lite 时才改用 `--skip-network` 检查版本。仅在获准检查华为站点连通性时才省略这两个参数。
+
 ### 安装与环境预检
 
 保留整个技能目录及其相对路径，按客户端文档将其放入该客户端支持的技能目录。只做人工或对话式评审时，直接打开技能指令与需求表即可。
@@ -63,6 +65,10 @@ python3 scripts/check_env.py --skip-network
 - 交付前复核出口路由、规划口令、SNMPv3 认证算法及第三方设备。行业手册和 16 个官方交付指南条目见[向导字段与工具边界](references/wizard-steps-and-fields.md)。
 
 常见弹窗、下载与工作台故障见[浏览器排障与 FAQ](references/browser-automation-pitfalls.md)。
+
+### 小型及多楼宇离线核算
+
+从本技能目录执行 `python3 scripts/campus_capacity.py assets/small-office.json --out office-review`。多楼栋改用 `assets/multi-building.json` 和不同目录，样例会指出单故障下 300 Mbps 的缺口。见[架构选择、输入、结果和验收](references/offline-design.md)。原厂 LLD 仍通过 O3 导出。
 
 ## 使用案例
 

@@ -8,6 +8,8 @@
 
 ## 如何使用
 
+首次使用本地脚本前，在本技能目录运行 `python3 scripts/check_env.py`（Windows 可用 `py -3`）。可加 `--format json`。预检只核对 Python 3.10+ 和随包脚本的可读性、语法，不读取客户资料。
+
 在支持 Agent Skills 的客户端点名 `huawei-hisec-threat-ops` 并说明本次要核对的范围。可以单独安装，也可通过 `huawei-security-stack` 选择它。离线脚本需要 Python 3.10+ 标准库，官方资料查询按实际任务与权限进行。
 
 准备 明确选中的脱敏日志或告警导出、时区与观察窗、设备代号、已阻断动作和关键资产范围。每文件解码后最多 2 MiB。

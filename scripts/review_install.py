@@ -216,6 +216,33 @@ def sentry_scan(candidate, work, env):
             'coverage': coverage}
 
 
+def huawei_preflight_notice(staged):
+    """Suggest a local check after an approved install. Never run staged code."""
+    if not staged.name.startswith('huawei-'):
+        return None
+    if staged.name == 'huawei-wlan-planner':
+        script, flags = 'check_tools.py', ' --task planner'
+    elif staged.name in ('huawei-network-stack', 'huawei-security-stack'):
+        script, flags = 'check_env.py', ' --inventory --mode detect'
+    else:
+        script = 'check_env.py'
+        flags = ' --offline' if staged.name in {
+            'huawei-campus-network-planning', 'huawei-dcn-network-planning', 'huawei-ftto-network-planning',
+            'huawei-sdwan-network-planning', 'huawei-config-translation', 'huawei-datacom-advisor',
+            'huawei-network-inspection',
+        } else ''
+    if not (staged / 'scripts' / script).is_file():
+        return None
+    command = f'scripts/{script}{flags}'
+    notice = {
+        'action': '可在已安装的技能目录按需检查本地环境。首次调用按实际任务补查。安装器未运行此命令。',
+        'commands': {'linux_macos': f'python3 {command}', 'windows': f'py -3 {command}'},
+    }
+    if staged.name in ('huawei-network-stack', 'huawei-security-stack') and (staged / 'scripts/setup_env.py').is_file():
+        notice['on_failure'] = '按本次任务用 scripts/setup_env.py 预览缺项。说明来源和影响，用户确认后再部署并复检。'
+    return notice
+
+
 def review(args):
     source = args.skill.absolute()
     source_info = source.lstat()
@@ -263,7 +290,10 @@ def review(args):
                          '--scope', args.scope], Path.cwd(), install_env)
         require(result.returncode == 0, f'GitHub CLI installation failed (exit {result.returncode}).')
         report.update(status='INSTALLED', agent=args.agent, scope=args.scope)
-        if staged.name == 'huawei-network-stack':
+        notice = huawei_preflight_notice(staged)
+        if notice:
+            report['environment_check'] = notice
+        if staged.name in ('huawei-network-stack', 'huawei-security-stack'):
             report['browser_setup'] = {
                 'optional': True,
                 'action': '可部署 Ego Lite（ego-browser）做浏览器自动化，也可使用获准的客户端浏览器、人工操作或离线工作。',

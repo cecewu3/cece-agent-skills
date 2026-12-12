@@ -8,6 +8,10 @@
 
 ## 如何使用
 
+安装后可说「检查当前华为 Stack 的本地环境」。有终端时，在本技能根目录运行 `python3 scripts/check_env.py --inventory --mode detect`，查看两套 Stack 的文件和浏览器命令。首次使用只检查当前任务需要的工具。[按任务预检、缺项处理和缓存](references/preflight.md)
+
+如有缺项，可说「只补齐这次交付所需的环境，先给我看安装计划」。例如 `python3 scripts/setup_env.py --task word --task excel` 会预览文档和台账依赖。确认方案后才能安装，完成后自动复检。[部署选项和替代方式](references/deployment.md)
+
 可以按技能安装，也可下载匹配客户端的整套包。解压单技能 ZIP 时保留目录内全部文件。下列命令会选择同版的安全入口与专家，离线分析需要的 Python 版本见各技能说明。
 
 ```sh

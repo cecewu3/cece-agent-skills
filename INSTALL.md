@@ -36,9 +36,9 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 
 ## 华为网络 Stack 整组安装
 
-如果只做一个阶段，例如审计配置，可直接安装 `huawei-config-security-audit.zip`。需要统一入口和全部 17 项专家能力时，在提供整组包的 GitHub Release 的 **Assets** 里下载当前客户端对应的文件。试用 PR 时，下载对应提交的 Actions 产物 `huawei-stack-plugins`，先解开外层 ZIP，再选客户端包。同次安装只需一个客户端包。[正式版本](https://github.com/cecewu3/cece-agent-skills/releases)
+如果只做一个阶段，例如审计配置，可直接安装 `huawei-config-security-audit.zip`。需要统一入口和全部 19 项专家能力时，在提供整组包的 GitHub Release 的 **Assets** 里下载当前客户端对应的文件。试用 PR 时，下载对应提交的 Actions 产物 `huawei-stack-plugins`，先解开外层 ZIP，再选客户端包。同次安装只需一个客户端包。[正式版本](https://github.com/cecewu3/cece-agent-skills/releases)
 
-解压客户端包，在文件管理器中确认顶层为 `huawei/`，其 `skills/` 下有 18 个同版技能目录。安装前逐项复核技能和宿主配置。从解压目录的上一级操作，下文的 `./huawei` 表示这份已审目录。只支持单技能导入的客户端，可在同版 Release 或 Actions 的 `skill-zips` 中选取单独 ZIP。独立的 `huawei-network-stack.zip` 只安装调度入口。
+解压客户端包，在文件管理器中确认顶层为 `huawei/`，其 `skills/` 下有 20 个同版技能目录。安装前逐项复核技能和宿主配置。从解压目录的上一级操作，下文的 `./huawei` 表示这份已审目录。只支持单技能导入的客户端，可在同版 Release 或 Actions 的 `skill-zips` 中选取单独 ZIP。独立的 `huawei-network-stack.zip` 只安装调度入口。
 
 | 客户端与下载文件 | 从本地加载或安装 | 在客户端核对 |
 | --- | --- | --- |
@@ -61,7 +61,17 @@ $env:OPENCODE_CONFIG_DIR = "C:\path\to\huawei"
 opencode
 ```
 
-已用 Claude Code 2.1.334、Codex CLI 0.173.0、Gemini CLI 0.72.0、Antigravity CLI 1.5.22、Pi 1.7.0 和 OpenCode 1.19.6 核对整组安装或加载，均识别到 18 个技能。Cursor 已校验宿主清单格式，仍待桌面端实测。
+旧版 18 项整组包曾用 Claude Code 2.1.334、Codex CLI 0.173.0、Gemini CLI 0.72.0、Antigravity CLI 1.5.22、Pi 1.7.0 和 OpenCode 1.19.6 核对整组安装或加载，均识别到当时的全部技能。新版请核对入口和 19 个专家，旧版结果不代表新版桌面实测。Cursor 已校验宿主清单格式，仍待桌面端实测。
+
+### 单独安装园区离线工具
+
+只需要分配网段或绘制物理拓扑时，可以分别安装 `huawei-ip-planning` 和 `huawei-network-topology`。合入默认分支后可以运行下面的命令，单装时仅保留对应名称。
+
+```sh
+npx skills add cecewu3/cece-agent-skills --skill huawei-ip-planning huawei-network-topology
+```
+
+在 PR 期间可先下载本次 Actions 的 `skill-zips`，复核同名 ZIP 后按客户端方式导入。两项基础操作需要 Python 3.8+，无需 O3。地址表可选 Excel 输出，缺少 openpyxl 时仍可使用 CSV。详见[地址规划](skills/huawei-ip-planning/README.md)及[拓扑绘图](skills/huawei-network-topology/README.md)。
 
 ### 选择浏览器方式
 
@@ -110,6 +120,32 @@ opencode
 
 双向调用需要把相关专家也安装进当前客户端。数通入口遇到准入、USG VPN 等问题时按影响范围调用安全专家。安全入口需要查上联、分支路由、配单或割接时，按需调用数通专家。两边都保留当前任务授权和统一的交接编号。[跨 Stack 交接](skills/huawei-security-stack/references/datacom-handoff.md)
 
+## 华为环境预检
+
+使用本仓库的受控安装器时，成功安装后查看 `environment_check` 中的命令。安装器只给提示，不运行候选包的脚本。通过插件、Skills CLI 或手工复制安装时，没有通用的安装钩子。安装含预检工具的版本后，可以直接告诉 Agent「检查当前华为 Stack 的本地环境，按本次任务列出缺项和可选方案」。在实际的 Agent 运行环境检查，Cloud 与个人电脑需分别确认。
+
+从对应入口的技能目录执行。Windows 可用 `py -3`。以下命令只检查本地文件、Python 和浏览器命令入口，不访问华为站点。
+
+```sh
+python3 scripts/check_env.py --inventory --mode detect
+```
+
+按实际任务再核对所选专家、浏览器或客户文件生成条件。独立技能可直接按各自 README 预检。旧版本若没有入口预检脚本，按其随包说明操作。[数通预检指南](skills/huawei-network-stack/references/preflight.md) · [安全预检指南](skills/huawei-security-stack/references/preflight.md)
+
+### 环境检查未通过时
+
+两个华为入口使用相同命令。先确认当前任务需要哪部分。在已审核的入口目录选一条预览，Windows 可把 `python3` 换成 `py -3`。
+
+```sh
+python3 scripts/setup_env.py --task word --task excel
+python3 scripts/setup_env.py --task cad --task issues
+python3 scripts/setup_env.py --all --system
+```
+
+前两条分别检查客户方案与台账、WLAN 图纸与截图。最后一条预览整套本地工具和适用的系统安装。**预览不会安装软件。** 核对软件源、下载范围和位置后，如同意，在原命令后追加 `--apply 计划摘要`。Python 依赖装进新建的个人虚拟环境，复检后沿用输出的解释器。缺 Python、Ego Lite 或专家技能时先看人工处理项。旧版本请按随包说明处理。
+
+[数通部署指南](skills/huawei-network-stack/references/deployment.md) · [安全部署指南](skills/huawei-security-stack/references/deployment.md)
+
 ## 网页客户端和无需命令行的安装
 
 1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
@@ -133,7 +169,9 @@ opencode
 
 请直接完成安装，用客户端的技能列表确认识别状态，并告诉我安装位置。客户端没有技能列表时，请核对已安装的目录和 SKILL.md 并说明核对结果。如果客户端需要我手动导入或授权，请告诉我具体需要做哪一步。
 
-如果安装范围包含 huawei-network-stack，并且它已安装或已存在，请在本次安装对话中提示我选择浏览器方式。有终端时检查 Agent 实际运行环境是否能找到 ego-browser；没有终端就注明未检测，不要推断我电脑的安装情况。若我尚未选，请问我一次，让我在部署或使用 ego-browser、用客户端已获准的浏览器、由我手工操作官方网页及只用离线中选择。浏览器选择可以跳过，不影响技能安装。选定后说明怎么开始，无需代我安装外部工具、登录或批准平台条款。
+安装或更新华为技能后，请提示本次可用的本地预检方式。安装任一华为 Stack 时，可以从已审核的入口目录运行 python3 scripts/check_env.py --inventory --mode detect，两个入口装在一起时只需检查一次。若缺少该脚本，请说明当前版本不支持，按随包说明处理。单个专家按其 README 选择离线检查方式。不要在安装时运行可能联网的专家无参检查。
+
+如果安装范围包含 huawei-network-stack 或 huawei-security-stack，并且它已安装或已存在，请在本次安装对话中提示我选择浏览器方式。有终端时检查 Agent 实际运行环境是否能找到 ego-browser；没有终端就注明未检测，不要推断我电脑的安装情况。若我尚未选，请问我一次，让我在部署或使用 ego-browser、用客户端已获准的浏览器、由我手工操作官方网页及只用离线中选择。浏览器选择可以跳过，不影响技能安装。选定后说明怎么开始，无需代我安装外部工具、登录或批准平台条款。
 ```
 
 ## 手动安装
