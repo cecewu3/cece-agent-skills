@@ -300,6 +300,6 @@ python3 skills/arch-diagram/scripts/render.py docs/images/huawei-security-stack-
 
 </details>
 
-[Cece](https://github.com/cecewu3) 维护本仓库。[OpenAI Codex](https://github.com/codex) 是主要 AI 贡献者，参与技能改编、中文文档、打包和测试。首批 7 个华为数通技能由 **wuchenchen** 署名，**Gemini 4 Neon** 整理制作。
+[Cece](https://github.com/cecewu3) 维护本仓库。[OpenAI Codex](https://github.com/codex) 是主要 AI 贡献者，参与技能改编、中文文档、打包和测试。
 
 华为相关技能由社区维护，产品名称用于说明适用范围。[MIT 许可](LICENSE)仅覆盖许可文件列明的原创材料。其他技能与第三方内容沿用[各自的来源与许可](SOURCES.md)。
