@@ -13,6 +13,8 @@ license: MIT
 
 [使用说明](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 Use this skill to catch costly pre-sales and pre-delivery BOQ mistakes **before procurement or O3 eN Master import** by combining a zero-dependency local `.xlsx`/`.csv` structural auditor (`scripts/review_boq.py`) with live official ground-truth verification through **`huawei-datacom-advisor`**.
 
 ## Skill Boundaries & Workflow Chain
@@ -33,7 +35,7 @@ Use this skill to catch costly pre-sales and pre-delivery BOQ mistakes **before 
 
 ## End-to-End Workflow
 
-### Pre-Flight: Optional Local Environment Check
+### Pre-Flight: Local Tools
 
 ```bash
 python3 scripts/check_env.py

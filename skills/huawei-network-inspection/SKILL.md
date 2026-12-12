@@ -15,6 +15,8 @@ license: MIT
 
 [使用指南与案例](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py --offline`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。只有选用 Ego Lite 时才改用 `--skip-network` 检查版本。仅在获准检查华为站点连通性时才省略这两个参数。
+
 Use this skill to run end-to-end Huawei enterprise network **routine/maintenance health inspections** or **project acceptance engineering quality checks**, from local data collection and package validation through O3 cloud execution and AI-powered customer remediation reporting.
 
 已有报告直接进入 Phase 4，仅作本地核对；准备采集包可直接进入 Phase 1。云端部分按模式 A（日常/维保）或 B（工程验收）执行，缺少在线权限时照常交付本地发现和具体交接步骤。

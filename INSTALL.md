@@ -110,6 +110,18 @@ opencode
 
 双向调用需要把相关专家也安装进当前客户端。数通入口遇到准入、USG VPN 等问题时按影响范围调用安全专家。安全入口需要查上联、分支路由、配单或割接时，按需调用数通专家。两边都保留当前任务授权和统一的交接编号。[跨 Stack 交接](skills/huawei-security-stack/references/datacom-handoff.md)
 
+## 华为环境预检
+
+使用本仓库的受控安装器时，成功安装后查看 `environment_check` 中的命令。安装器只给提示，不运行候选包的脚本。通过插件、Skills CLI 或手工复制安装时，没有通用的安装钩子。安装含预检工具的版本后，可以直接告诉 Agent「检查当前华为 Stack 的本地环境，按本次任务列出缺项和可选方案」。在实际的 Agent 运行环境检查，Cloud 与个人电脑需分别确认。
+
+从对应入口的技能目录执行。Windows 可用 `py -3`。以下命令只检查本地文件、Python 和浏览器命令入口，不访问华为站点。
+
+```sh
+python3 scripts/check_env.py --inventory --mode detect
+```
+
+按实际任务再核对所选专家、浏览器或客户文件生成条件。独立技能可直接按各自 README 预检。旧版本若没有入口预检脚本，按其随包说明操作。[数通预检指南](skills/huawei-network-stack/references/preflight.md) · [安全预检指南](skills/huawei-security-stack/references/preflight.md)
+
 ## 网页客户端和无需命令行的安装
 
 1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
@@ -133,7 +145,9 @@ opencode
 
 请直接完成安装，用客户端的技能列表确认识别状态，并告诉我安装位置。客户端没有技能列表时，请核对已安装的目录和 SKILL.md 并说明核对结果。如果客户端需要我手动导入或授权，请告诉我具体需要做哪一步。
 
-如果安装范围包含 huawei-network-stack，并且它已安装或已存在，请在本次安装对话中提示我选择浏览器方式。有终端时检查 Agent 实际运行环境是否能找到 ego-browser；没有终端就注明未检测，不要推断我电脑的安装情况。若我尚未选，请问我一次，让我在部署或使用 ego-browser、用客户端已获准的浏览器、由我手工操作官方网页及只用离线中选择。浏览器选择可以跳过，不影响技能安装。选定后说明怎么开始，无需代我安装外部工具、登录或批准平台条款。
+安装或更新华为技能后，请提示本次可用的本地预检方式。安装任一华为 Stack 时，可以从已审核的入口目录运行 python3 scripts/check_env.py --inventory --mode detect，两个入口装在一起时只需检查一次。若缺少该脚本，请说明当前版本不支持，按随包说明处理。单个专家按其 README 选择离线检查方式。不要在安装时运行可能联网的专家无参检查。
+
+如果安装范围包含 huawei-network-stack 或 huawei-security-stack，并且它已安装或已存在，请在本次安装对话中提示我选择浏览器方式。有终端时检查 Agent 实际运行环境是否能找到 ego-browser；没有终端就注明未检测，不要推断我电脑的安装情况。若我尚未选，请问我一次，让我在部署或使用 ego-browser、用客户端已获准的浏览器、由我手工操作官方网页及只用离线中选择。浏览器选择可以跳过，不影响技能安装。选定后说明怎么开始，无需代我安装外部工具、登录或批准平台条款。
 ```
 
 ## 手动安装

@@ -8,6 +8,8 @@
 
 ## 如何使用
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 向 Agent 提供获准处理的本地配置或去标识片段。普通聊天可按同一规则手工检查，有 Python 3.8+ 可在技能目录运行 `python scripts/audit_config.py sample.cfg --profile standard`。支持 UTF-8 的 .cfg、.txt、.conf、.log 或目录。可用 `--json` 或用 `-o` 指定新文件，`--emit-patch` 仅按需生成逐行注释的加固草案。Windows 可将 `python` 换成 `py -3`。
 
 ## 使用案例

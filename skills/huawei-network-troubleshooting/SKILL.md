@@ -13,13 +13,15 @@ license: MIT
 
 [使用指南](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 ## 1. 确定时间窗与材料
 
 询问故障影响、发生时间、设备类型和当时是否有变更。先阅读已有日志、告警或脱敏片段，再列最小补充需求。用户可查看[采集项参考](references/diag-collection-commands.md)来定位已有输出。使用本地文件开展诊断，在普通聊天中手工检查脱敏片段。
 
 ## 2. 离线解析
 
-在技能目录运行下列命令，可将文件名替换为本地日志。标准库即可处理 .txt、.log、.cfg、.diag、gzip 和 ZIP 内的文本日志，可选预检使用 `python scripts/check_env.py --diag sample.log`。
+在技能目录运行下列命令，可将文件名替换为本地日志。标准库即可处理 .txt、.log、.cfg、.diag、gzip 和 ZIP 内的文本日志，如需同时检查输入，使用 `python scripts/check_env.py --diag sample.log`。
 
 ```text
 python scripts/parse_diag.py sample.log --cpu-warn 70 --mem-warn 80 --top 20 --json

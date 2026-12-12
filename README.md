@@ -137,6 +137,8 @@
 
 首次引入或更新技能时，先在客户端不会自动加载的位置审查候选包。已发版的 ZIP 从对应 Release 的 **Assets** 下载。要用 `main` 上的最新技能，可以用下方命令安装，或从对应提交的成功构建获取 `skill-zips`（单技能）和 `huawei-stack-plugins`（两套插件）。下载 Actions 产物后，先解开外层 ZIP，再选择对应技能或客户端的 ZIP。[GitHub Releases](https://github.com/cecewu3/cece-agent-skills/releases) · [主分支构建](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain) · [安装前审查](INSTALL.md#先审查再安装)
 
+**华为环境预检**　安装新版数通或安全 Stack 后可说「检查当前华为 Stack 的本地环境」。也可在对应入口目录运行 `python3 scripts/check_env.py --inventory --mode detect`。首次调用时按所选任务检查，离线工作无需 Ego Lite。[安装提示与命令](INSTALL.md#华为环境预检) · [按任务检查与修复](skills/huawei-network-stack/references/preflight.md)
+
 ### 单独安装技能
 
 先安装 Node.js（含 npm 和 `npx`）。在目标项目目录打开终端，挑一条命令执行，按提示选择客户端。`--skill` 后可换成[分类表](#按用途查找技能)中的技能名。要安装已经审查的本地副本，将命令里的 `cecewu3/cece-agent-skills` 换成该副本的本地路径。

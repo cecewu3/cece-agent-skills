@@ -13,13 +13,15 @@ license: MIT
 
 [使用指南与案例](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 Use the supplied export for an offline task. For a live request, establish the exact controller, port, tenant, approved site/device scope and purpose. The two catalog APIs return the inventory visible to the account. Use an existing account whose visible scope is no wider than the approved scope. If only a subset of its visible inventory is authorized, ask the operator for a scoped export and work locally.
 
 ## Phase 0 · 确认输入与授权
 
 1. 先从已指定材料识别任务。离线需一份站点或设备 JSON；在线还需确认该版本支持对应接口、目标控制器来源和授权范围。记录输入、数据时间、许可范围及输出目标。[范围确认表](assets/nce-ops-intake-template.md)
 2. 在线读取使用可验证的 HTTPS，私有 CA 由管理员提供。账号和口令由操作人员在可信终端本机输入，或使用现有凭据提供机制向进程注入 NCE_USERNAME / NCE_PASSWORD。认证令牌只在进程内用于同一控制器。遇到 401、403、证书错误或跳转时，停止并交由管理员核对。[权限与传输说明](references/api-safety-and-rbac-guide.md)
-3. 用户只提供网页/聊天环境时，可以手工核对脱敏导出中字段的含义、计数和缺项。可选的[本地环境检查](scripts/check_env.py)核对 Python、TLS 库与已安装的相关技能。它不探测服务端。
+3. 用户只提供网页/聊天环境时，可以手工核对脱敏导出中字段的含义、计数和缺项。[本地环境检查](scripts/check_env.py)核对 Python、TLS 库与已安装的相关技能。它不探测服务端。
 
 ## Phase 1 · 预览、读取或离线汇总
 

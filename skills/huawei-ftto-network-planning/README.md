@@ -24,6 +24,8 @@ huawei-ftto-network-planning/
 
 ## 如何使用
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py --offline`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。只有选用 Ego Lite 时才改用 `--skip-network` 检查版本。仅在获准检查华为站点连通性时才省略这两个参数。
+
 ### 安装与环境预检
 
 保留整个技能目录及其相对路径，按客户端文档将其放入该客户端支持的技能目录。只做人工或对话式评审时，直接打开技能指令与需求表即可。
@@ -39,7 +41,7 @@ huawei-ftto-network-planning/
 
 ```bash
 python3 scripts/check_env.py --skip-network
-python3 scripts/check_env.py --skip-network --check-drawing "building.dxf"
+python3 scripts/check_env.py --offline --check-drawing "building.dxf"
 ```
 
 去掉 `--skip-network` 才会测试华为站点 HTTPS 连通性。脚本把找不到 `ego-browser` 报为失败，这项只影响相应自动化路径；访问权限需由本人在官方工作台确认。图纸预检可识别 DWG/DXF 版本并抽查 DXF 坐标；PDF 比例尺须人工核对。

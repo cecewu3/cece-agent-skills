@@ -14,6 +14,8 @@ license: MIT
 
 [使用说明](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py --offline`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。只有选用 Ego Lite 时才改用 `--skip-network` 检查版本。仅在获准检查华为站点连通性时才省略这两个参数。
+
 Use this skill to plan a Huawei enterprise campus network and export an official, detailed **LLD** package (**Excel LLD / Word LLD / Visio `.vsdx` / ZTP Excel / NCE-Campus & CampusInsight deployment files / VRP `.cfg` scripts**) through Huawei O3 Community's cloud tool **园区网规划设计@eN Master** (`GT2021113011`).
 
 ## Prerequisites, Tool Limits & Compliance Guardrails
@@ -51,7 +53,7 @@ Use this skill to plan a Huawei enterprise campus network and export an official
 For the optional local checker, use Python 3.8+ from this skill directory (the launcher may be `python` or `py` on Windows). `--skip-network` suppresses the HTTP probes. The checker tests the `ego-browser` CLI specifically. Offline interviewing and human-operated browsing do not require this CLI.
 
 ```bash
-python3 scripts/check_env.py
+python3 scripts/check_env.py --skip-network
 ```
 
 Online mode uses the following resources.

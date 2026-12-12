@@ -31,6 +31,8 @@ huawei-boq-review/
 
 ## 如何使用
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 保留完整技能目录。在对话中点名 `huawei-boq-review`，给出获准本地读取的配单、工作表与冗余要求；也可粘贴脱敏物料行，由人工按[八项检查表](references/boq-audit-checklist.md)审阅。客户名称、站点、折扣和价格保留在获准环境。在线核验只使用获准查询的公共型号、编码和版本。
 
 以下命令从技能目录执行，需要 Python 3.8+ 标准库，Windows 可将 `python3` 改为 `py` 或 `python`。

@@ -13,6 +13,8 @@ license: MIT
 
 [中文使用指南](README.md) · [来源与改编说明](UPSTREAM.md)
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 **Local advisory workflow.** Use only specifically authorized, sanitized local copies. When a CLI is unavailable, compare pasted sanitized excerpts using the same rules; record that the comparison was manual. Produce a draft or recommendation. Authorized change personnel own production approval, deployment, restarts, rollback and scheduling. Do not connect to devices, start remote collection, run device commands, or request secrets in chat.
 
 

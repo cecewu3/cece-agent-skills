@@ -31,6 +31,8 @@ huawei-cloudfabric-dcn-planning/
 
 ## 如何使用
 
+首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
+
 点名 `huawei-cloudfabric-dcn-planning`，说明是 EVPN-VXLAN 云数据中心还是 RoCEv2 智算网络，给出设备数量、互联方式、上下联速率及地址池。普通对话可以整理需求与缺项。有 Python 时可运行 `python3 scripts/check_env.py` 及下列离线计算器。控制器仿真、ZTP 与上线需交给获独立变更授权的实施人员。
 
 以下命令从技能目录执行，需要 Python 3.8+ 标准库，Windows 可将 `python3` 改为 `py` 或 `python`。
