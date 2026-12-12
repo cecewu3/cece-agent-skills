@@ -1,0 +1,282 @@
+{
+  "lang": "zh-CN",
+  "pageTitle": "华为安全 Stack · 专家技能关系图",
+  "title": "华为安全 Stack 关系图",
+  "width": 816,
+  "theme": "terminal",
+  "flows": [
+    {
+      "id": "call",
+      "label": "按任务调用",
+      "color": "blue",
+      "dash": false
+    },
+    {
+      "id": "deliver",
+      "label": "形成交付物",
+      "color": "cyan",
+      "dash": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "route-planning",
+      "label": "{w:{b:选型与规划}}",
+      "x": 242,
+      "y": 105,
+      "w": 338,
+      "h": 64,
+      "color": "dim",
+      "solid": true
+    },
+    {
+      "id": "route-access",
+      "label": "{w:{b:准入与互联}}",
+      "x": 242,
+      "y": 195,
+      "w": 338,
+      "h": 64,
+      "color": "dim",
+      "solid": true
+    },
+    {
+      "id": "route-perimeter",
+      "label": "{w:{b:出口与防护}}",
+      "x": 242,
+      "y": 285,
+      "w": 338,
+      "h": 64,
+      "color": "dim",
+      "solid": true
+    },
+    {
+      "id": "route-operations",
+      "label": "{w:{b:策略与运营}}",
+      "x": 242,
+      "y": 375,
+      "w": 338,
+      "h": 64,
+      "color": "dim",
+      "solid": true
+    }
+  ],
+  "notes": [
+    {
+      "id": "label-entry",
+      "text": "统一入口",
+      "x": 4,
+      "y": 70,
+      "w": 205,
+      "align": "center",
+      "dim": true
+    },
+    {
+      "id": "label-skills",
+      "text": "8 项专家技能",
+      "x": 242,
+      "y": 70,
+      "w": 338,
+      "align": "center",
+      "dim": true
+    },
+    {
+      "id": "label-results",
+      "text": "典型交付物",
+      "x": 629,
+      "y": 70,
+      "w": 183,
+      "align": "center",
+      "dim": true
+    },
+    {
+      "id": "huawei-security-advisor",
+      "text": "{w:安全产品核参}",
+      "x": 265,
+      "y": 127,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-mlps-security-architecture",
+      "text": "{w:安全分区与等保}",
+      "x": 419,
+      "y": 127,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-nac-zerotrust-security",
+      "text": "{w:园区准入与零信任}",
+      "x": 265,
+      "y": 217,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-usg-vpn-engineering",
+      "text": "{w:USG VPN 互联}",
+      "x": 419,
+      "y": 217,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-usg-nat-routing-ha",
+      "text": "{w:USG NAT 与高可用}",
+      "x": 265,
+      "y": 307,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-antiddos-deployment",
+      "text": "{w:AntiDDoS 防护}",
+      "x": 419,
+      "y": 307,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-nip-asg-content-security",
+      "text": "{w:NIP／ASG 内容安全}",
+      "x": 265,
+      "y": 397,
+      "w": 146,
+      "align": "left"
+    },
+    {
+      "id": "huawei-hisec-threat-ops",
+      "text": "{w:HiSec 告警分析}",
+      "x": 419,
+      "y": 397,
+      "w": 146,
+      "align": "left"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "huawei-security-stack",
+      "title": "华为安全总入口",
+      "sub": "huawei-security-stack",
+      "x": 4,
+      "y": 236,
+      "w": 205,
+      "h": 72,
+      "color": "blue"
+    },
+    {
+      "id": "result-planning",
+      "text": "S03 参数与许可核验\nS04 等保差距分析",
+      "x": 629,
+      "y": 105,
+      "w": 183,
+      "h": 64,
+      "color": "faint"
+    },
+    {
+      "id": "result-access",
+      "text": "S05 准入与授权方案\nS06 远程接入评审",
+      "x": 629,
+      "y": 195,
+      "w": 183,
+      "h": 64,
+      "color": "faint"
+    },
+    {
+      "id": "result-perimeter",
+      "text": "S07 出口高可用评审\nS08 防护容量方案",
+      "x": 629,
+      "y": 285,
+      "w": 183,
+      "h": 64,
+      "color": "faint"
+    },
+    {
+      "id": "result-operations",
+      "text": "S09 内容安全策略评审\nS10 事件分析与处置",
+      "x": 629,
+      "y": 375,
+      "w": 183,
+      "h": 64,
+      "color": "faint"
+    }
+  ],
+  "edges": [
+    {
+      "from": "huawei-security-stack.r",
+      "to": "route-planning.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-planning.r",
+      "to": "result-planning.l",
+      "flow": "deliver",
+      "packet": false
+    },
+    {
+      "from": "huawei-security-stack.r",
+      "to": "route-access.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-access.r",
+      "to": "result-access.l",
+      "flow": "deliver",
+      "packet": false
+    },
+    {
+      "from": "huawei-security-stack.r",
+      "to": "route-perimeter.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-perimeter.r",
+      "to": "result-perimeter.l",
+      "flow": "deliver",
+      "packet": false
+    },
+    {
+      "from": "huawei-security-stack.r",
+      "to": "route-operations.l",
+      "flow": "call",
+      "packet": false,
+      "mid": 225
+    },
+    {
+      "from": "route-operations.r",
+      "to": "result-operations.l",
+      "flow": "deliver",
+      "packet": false
+    }
+  ],
+  "dots": [
+    {
+      "at": [
+        225,
+        227
+      ],
+      "color": "blue"
+    },
+    {
+      "at": [
+        225,
+        272
+      ],
+      "color": "blue"
+    },
+    {
+      "at": [
+        225,
+        317
+      ],
+      "color": "blue"
+    }
+  ],
+  "direction": "LR"
+}
