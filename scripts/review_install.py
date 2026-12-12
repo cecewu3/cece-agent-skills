@@ -234,10 +234,13 @@ def huawei_preflight_notice(staged):
     if not (staged / 'scripts' / script).is_file():
         return None
     command = f'scripts/{script}{flags}'
-    return {
+    notice = {
         'action': '可在已安装的技能目录按需检查本地环境。首次调用按实际任务补查。安装器未运行此命令。',
         'commands': {'linux_macos': f'python3 {command}', 'windows': f'py -3 {command}'},
     }
+    if staged.name in ('huawei-network-stack', 'huawei-security-stack') and (staged / 'scripts/setup_env.py').is_file():
+        notice['on_failure'] = '按本次任务用 scripts/setup_env.py 预览缺项。说明来源和影响，用户确认后再部署并复检。'
+    return notice
 
 
 def review(args):

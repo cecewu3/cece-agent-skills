@@ -122,6 +122,20 @@ python3 scripts/check_env.py --inventory --mode detect
 
 按实际任务再核对所选专家、浏览器或客户文件生成条件。独立技能可直接按各自 README 预检。旧版本若没有入口预检脚本，按其随包说明操作。[数通预检指南](skills/huawei-network-stack/references/preflight.md) · [安全预检指南](skills/huawei-security-stack/references/preflight.md)
 
+### 环境检查未通过时
+
+两个华为入口使用相同命令。先确认当前任务需要哪部分。在已审核的入口目录选一条预览，Windows 可把 `python3` 换成 `py -3`。
+
+```sh
+python3 scripts/setup_env.py --task word --task excel
+python3 scripts/setup_env.py --task cad --task issues
+python3 scripts/setup_env.py --all --system
+```
+
+前两条分别检查客户方案与台账、WLAN 图纸与截图。最后一条预览整套本地工具和适用的系统安装。**预览不会安装软件。** 核对软件源、下载范围和位置后，如同意，在原命令后追加 `--apply 计划摘要`。Python 依赖装进新建的个人虚拟环境，复检后沿用输出的解释器。缺 Python、Ego Lite 或专家技能时先看人工处理项。旧版本请按随包说明处理。
+
+[数通部署指南](skills/huawei-network-stack/references/deployment.md) · [安全部署指南](skills/huawei-security-stack/references/deployment.md)
+
 ## 网页客户端和无需命令行的安装
 
 1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。

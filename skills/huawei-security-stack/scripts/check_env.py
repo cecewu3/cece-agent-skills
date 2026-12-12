@@ -57,6 +57,78 @@ DOC_MODULES = {"python-docx": "docx", "openpyxl": "openpyxl", "XlsxWriter": "xls
                "PyMuPDF": "fitz", "lxml": "lxml.etree"}
 
 
+DOC_TASKS = ("excel", "word", "pdf")
+# task -> (distribution, module, expected API). Do not execute discovered skill code.
+LOCAL_TASKS = {
+    "cad": ("ezdxf", "ezdxf", "new"),
+    "issues": ("Pillow", "PIL.Image", "new"),
+    "cad-fonts": ("fonttools", "fontTools.ttLib", "TTFont"),
+    "export": ("xlrd", "xlrd", "open_workbook"),
+    "wlan-pdf": ("reportlab", "reportlab.pdfgen.canvas", "Canvas"),
+    "collect": ("netmiko", "netmiko", "ConnectHandler"),
+}
+TASKS = (*DOC_TASKS, *LOCAL_TASKS, "dwg", "cjk")
+
+
+def tool_version(name, option):
+    exe = shutil.which(name)
+    if not exe:
+        return False
+    try:
+        result = subprocess.run([exe, option], timeout=8, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        return result.returncode == 0 and bool(re.search(rb"\d+\.\d+", result.stdout))
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def chinese_fonts(add):
+    # Use the system font inventory when available. Unknown is different from missing.
+    fc = shutil.which("fc-list")
+    if fc:
+        try:
+            result = subprocess.run([fc, ":lang=zh", "family"], timeout=8, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            if result.returncode == 0:
+                if result.stdout.strip():
+                    add("DETECTED", "中文字体", "系统字体库有中文字体，正式文件仍需核对字形。")
+                else:
+                    add("FAIL", "中文字体", "字体库未找到中文字体，请安装许可允许的中文字体。")
+                return
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    candidates = [Path("/System/Library/Fonts/PingFang.ttc"),
+                  Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts/msyh.ttc",
+                  Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")]
+    if any(f.is_file() for f in candidates):
+        add("DETECTED", "中文字体", "找到常用中文字体文件。")
+    else:
+        add("UNTESTED", "中文字体", "请在系统字体设置中核实，或运行 Word / PDF 样本检查。")
+
+
+def local_tools(tasks, add):
+    for task, (package, module, api) in LOCAL_TASKS.items():
+        if task in tasks:
+            try:
+                getattr(importlib.import_module(module), api)
+            except Exception:
+                add("FAIL", package, "依赖缺失或无法导入。可使用独立环境，或先手工核对已有材料。")
+            else:
+                add("PASS", package, "所需接口可导入。")
+    if "dwg" in tasks:
+        if any(tool_version(name, "--version") for name in ("dwgread", "dwg2dxf")):
+            add("PASS", "LibreDWG", "版本命令通过，实际读图请用 WLAN 专项检查。")
+        else:
+            add("FAIL", "LibreDWG", "检查命令路径，也可用已授权 CAD 另存 DXF。")
+    if "wlan-pdf" in tasks:
+        if all(tool_version(name, "-v") for name in ("pdftoppm", "pdftotext", "pdfinfo")):
+            add("PASS", "Poppler", "渲染、读字和页数工具版本命令通过。")
+        else:
+            add("FAIL", "Poppler", "检查 Poppler 工具，也可用系统 PDF 查看器复核。")
+    if "cjk" in tasks:
+        chinese_fonts(add)
+
+
 def skill_roots(extra):
     # The active installation takes precedence. Avoid scanning arbitrary directories.
     root = HERE.parent
@@ -95,23 +167,14 @@ def check_browser(mode, add):
     if mode == "offline":
         return
     if mode in ("ego", "detect"):
-        exe = shutil.which("ego-browser")
         if mode == "detect":
+            exe = shutil.which("ego-browser")
             add("DETECTED" if exe else "INFO", "ego-browser",
                 "找到命令，选用后请用 --mode ego 验证。" if exe else "未找到命令。可选择客户端浏览器、人工或离线。")
+        elif tool_version("ego-browser", "--version"):
+            add("PASS", "ego-browser", "版本命令可用。")
         else:
-            try:
-                if not exe:
-                    raise FileNotFoundError
-                probe = subprocess.run([exe, "--version"], timeout=8, stdin=subprocess.DEVNULL,
-                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                ok = probe.returncode == 0 and re.search(rb"\d+\.\d+", probe.stdout)
-            except (OSError, subprocess.TimeoutExpired):
-                ok = False
-            if ok:
-                add("PASS", "ego-browser", "版本命令可用。")
-            else:
-                add("FAIL", "ego-browser", "请检查 Ego Lite 安装及 PATH，或改用 agent、manual、offline。")
+            add("FAIL", "ego-browser", "请检查 Ego Lite 安装及 PATH，或改用 agent、manual、offline。")
     add("UNTESTED", "在线权限", "开始在线任务前在所选浏览器核对会话、目标工程及上传下载权限。")
 
 
@@ -199,6 +262,12 @@ def check_documents(roots, tasks, cache, refresh, add):
             add("FAIL", package, "导入失败。请在数通入口目录按 scripts/proposal/requirements.txt 补齐依赖。")
         else:
             add("PASS", package, "可以导入。")
+    needs_writer = bool(tasks.intersection({"word", "pdf"}))
+    office = office_binary() if needs_writer else None
+    if needs_writer and not office:
+        add("FAIL", "LibreOffice Writer", "请安装 Writer 或设置 SOFFICE 指向可信程序。可先交付文字稿。")
+    if needs_writer and "cjk" not in tasks and (not office or len(modules) != len(DOC_MODULES)):
+        chinese_fonts(add)
     if len(modules) != len(DOC_MODULES):
         return
     if "excel" in tasks:
@@ -217,11 +286,7 @@ def check_documents(roots, tasks, cache, refresh, add):
             add("FAIL", "Excel", "示例工作簿写入或读回失败，请核对表格依赖。")
         else:
             add("PASS", "Excel", "中文单元格写入和读回成功。")
-    if not tasks.intersection({"word", "pdf"}):
-        return
-    office = office_binary()
     if not office:
-        add("FAIL", "LibreOffice Writer", "请安装 Writer 或设置 SOFFICE 指向可信程序。可先交付文字稿。")
         return
     path = None
     if cache:
@@ -260,7 +325,7 @@ def main(argv=None):
     parser.add_argument("--inventory", action="store_true", help="列出两套 Stack 的本地文件，未选成员不阻断")
     parser.add_argument("--skills-dir", type=Path, action="append", help="其他已审核的 skills 目录，可重复")
     parser.add_argument("--mode", choices=("offline", "detect", "ego", "agent", "manual"), default="offline")
-    parser.add_argument("--task", action="append", choices=("word", "excel", "pdf"), default=[])
+    parser.add_argument("--task", action="append", choices=TASKS, default=[])
     parser.add_argument("--cache-dir", type=Path, help="可选，指定个人缓存目录，只复用成功的 Writer 检测")
     parser.add_argument("--refresh", action="store_true", help="忽略旧缓存")
     parser.add_argument("--format", choices=("json", "text"), default="text")
@@ -271,8 +336,9 @@ def main(argv=None):
         checks.append(dict(status=status, item=item, detail=detail))
 
     roots = list(dict.fromkeys(skill_roots(args.skills_dir)))
-    minimum = (3, 9) if WLAN in args.expert else (3, 8)
-    if args.task or set(args.expert).intersection(SECURITY_TOOLS):
+    tasks = set(args.task)
+    minimum = (3, 9) if WLAN in args.expert or tasks.intersection(LOCAL_TASKS) else (3, 8)
+    if tasks.intersection(DOC_TASKS) or set(args.expert).intersection(SECURITY_TOOLS):
         minimum = (3, 10)
     if sys.version_info < minimum:
         add("FAIL", "Python", f"所选本地工具需要 Python 3.{minimum[1]}+，可先按文字材料复核。")
@@ -289,8 +355,9 @@ def main(argv=None):
         else:
             add("INFO", name, "未找到完整目录，本次未指定。")
     check_browser(args.mode, add)
-    if args.task and sys.version_info >= (3, 10):
-        check_documents(roots, set(args.task), args.cache_dir, args.refresh, add)
+    local_tools(tasks, add)
+    if tasks.intersection(DOC_TASKS) and sys.version_info >= (3, 10):
+        check_documents(roots, tasks, args.cache_dir, args.refresh, add)
     failed = any(c["status"] == "FAIL" for c in checks)
     status = "BLOCKED" if failed else "READY"
     if args.format == "json":
@@ -300,6 +367,8 @@ def main(argv=None):
         for row in checks:
             print("[{status}] {item}  {detail}".format(**row))
         print(status, "仅针对本次所选本地检查，不代表在线授权或实际交付完成。")
+        if failed:
+            print("如需补齐依赖，按原任务运行 scripts/setup_env.py 预览方案。预检不会安装。")
     return int(failed)
 
 

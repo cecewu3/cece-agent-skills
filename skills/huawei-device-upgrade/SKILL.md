@@ -15,6 +15,8 @@ license: MIT
 
 首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
 
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
+
 Use this skill to plan and validate **zero-surprise Huawei VRP5 / VRP8 / YunShan / USG / AC-AP / OLT software and patch upgrades**, combining deterministic local pre-upgrade readiness auditing (`scripts/check_upgrade_readiness.py`) with official version-path verification and topology-specific HA rolling/ISSU upgrade & rollback playbooks.
 
 ## Skill Boundaries & Handoff Matrix

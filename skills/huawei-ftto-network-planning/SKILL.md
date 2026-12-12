@@ -16,6 +16,8 @@ license: MIT
 
 首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py --offline`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。只有选用 Ego Lite 时才改用 `--skip-network` 检查版本。仅在获准检查华为站点连通性时才省略这两个参数。
 
+缺环境时先选已有工具或离线方式。Python 和 Ego Lite 只从可信来源按用户确认的范围补装，装后用上面的对应参数复检。已装华为 Stack 时可用入口的 `scripts/setup_env.py --mode ego` 核对所选浏览器。
+
 Use this skill to design Huawei **F5G-A FTTO / POL** all-optical campus networks end to end through Huawei O3 Community's official cloud platform **FTTO Planner@eN Master** (`tool-id: GT202511100001`, portal `fttoplanner.partner.huawei.com`), covering both **HLD Planning & Estimation** (CAD/PDF AI recognition, optical AP Wi-Fi simulation, BOM/TCO comparison, SCT quoting) and **LLD Delivery Configuration** (OLT/ONU/VLAN/Wi-Fi/service scripts & LLD Excel report).
 
 ## Prerequisites, Tool Limits & Compliance Guardrails

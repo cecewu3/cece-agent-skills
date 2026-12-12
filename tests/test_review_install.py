@@ -166,6 +166,7 @@ class ReviewInstallTests(unittest.TestCase):
         gate.invoke.reset_mock()
         code, report = self.cli(*args)
         self.assertEqual(code, 0)
+        self.assertNotIn('on_failure', report['environment_check'])
         self.assertEqual(report['environment_check']['commands']['windows'],
                          'py -3 scripts/check_env.py --inventory --mode detect')
         self.assertEqual(gate.invoke.call_count, 4)
@@ -175,6 +176,9 @@ class ReviewInstallTests(unittest.TestCase):
             with self.subTest(folder=folder.name):
                 notice = gate.huawei_preflight_notice(folder)
                 self.assertIsNotNone(notice)
+                if folder.name.endswith('-stack'):
+                    self.assertIn('setup_env.py', notice['on_failure'])
+                    self.assertNotIn('--apply', notice['on_failure'])
                 cmd = notice['commands']['linux_macos'].split()
                 source = (folder / cmd[1]).read_text(encoding='utf-8')
                 if '--skip-network' in source:

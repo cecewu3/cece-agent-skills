@@ -15,6 +15,8 @@ license: MIT
 
 首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
 
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
+
 Use this skill to design **Huawei CloudFabric SDN Data Center Networks** (**MP-BGP EVPN-VXLAN + iMaster NCE-Fabric**) and **AI Fabric lossless Ethernet (RoCEv2)** GPU/HPC fabrics, complementing **`huawei-dcn-network-planning`** (which is strictly scoped to traditional/partitioned IP DCN via O3 `GT2021113004`).
 
 ## Skill Boundaries & Handoff Matrix

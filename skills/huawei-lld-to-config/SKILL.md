@@ -15,6 +15,8 @@ license: MIT
 
 首次用本地工具或切换环境时，在技能目录运行 `python3 scripts/check_env.py`。纯问答可跳过。没有终端或 Python 时标明未检测，先做人工复核。
 
+缺环境时先找已有解释器。获准后从可信来源补齐 Python，缺随包文件则复核同版技能后补装。完成后重跑本项检查。需要文档依赖时可从已装的华为 Stack 入口用 `scripts/setup_env.py` 预览。
+
 Use this skill when a customer edits VLANs, IP addresses, interfaces, or routes in an Excel LLD **after** O3 eN Master export (or maintains a custom Excel/CSV LLD) and needs **deterministic, conflict-checked batch `.cfg` scripts, ZTP manifests, and cable-label CSVs** without re-running the cloud wizard.
 
 ## Skill Boundaries & Workflow Chain

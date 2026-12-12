@@ -139,6 +139,8 @@
 
 **华为环境预检**　安装新版数通或安全 Stack 后可说「检查当前华为 Stack 的本地环境」。也可在对应入口目录运行 `python3 scripts/check_env.py --inventory --mode detect`。首次调用时按所选任务检查，离线工作无需 Ego Lite。[安装提示与命令](INSTALL.md#华为环境预检) · [按任务检查与修复](skills/huawei-network-stack/references/preflight.md)
 
+**缺少依赖时**　可说「只补齐这次方案和台账所需的环境，先列出安装项」。两个入口都可运行 `python3 scripts/setup_env.py --task word --task excel` 预览。用户确认后按计划部署并复检，也可以沿用现有工具或跳过。[部署范围和操作步骤](skills/huawei-network-stack/references/deployment.md)
+
 ### 单独安装技能
 
 先安装 Node.js（含 npm 和 `npx`）。在目标项目目录打开终端，挑一条命令执行，按提示选择客户端。`--skill` 后可换成[分类表](#按用途查找技能)中的技能名。要安装已经审查的本地副本，将命令里的 `cecewu3/cece-agent-skills` 换成该副本的本地路径。

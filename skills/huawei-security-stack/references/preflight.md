@@ -22,9 +22,13 @@
 
 **单个技能。** 在相应专家目录按其 SKILL.md 运行专项预检。数通工具一般需要 Python 3.8+。WLAN 使用 Python 3.9+ 和 `scripts/check_tools.py --task`，如只检查 PDF 可运行 `python3 scripts/check_tools.py --task pdf`。安全专家使用 Python 3.10+，`python3 scripts/check_env.py` 检查随包脚本。涉及华为在线工作台的七个数通专家，离线用 `--offline`，选 Ego Lite 用 `--skip-network` 验证 CLI。它们原有的无参模式会访问华为站点，只在获准时使用。
 
-**客户文件。** 需同版数通入口、Python 3.10+ 和该入口 `scripts/proposal/requirements.txt` 所列模块。确认后可在独立环境中从数通入口运行 `python3 -m pip install -r scripts/proposal/requirements.txt`。Excel 用内存样本写入并读回，不需要安装 Office。Word 与 PDF 共用 Writer 转换，检查会用临时配置和合成中文样本验证导出、文字和字形。未通过时核对中文字体、LibreOffice Writer 和临时目录权限。也可通过 `SOFFICE` 指定已审核程序。最终文件仍需复核分页和字形。
+**客户文件。** 需同版数通入口、Python 3.10+ 和该入口 `scripts/proposal/requirements.txt` 所列模块。可先用 `python3 scripts/setup_env.py --task excel` 预览独立环境方案。Excel 用内存样本写入并读回，不需要安装 Office。Word 与 PDF 共用 Writer 转换，检查会用临时配置和合成中文样本验证导出、文字和字形。未通过时核对中文字体、LibreOffice Writer 和临时目录权限。也可通过 `SOFFICE` 指定已审核程序。最终文件仍需复核分页和字形。
 
 **可选缓存。** Word 或 PDF 命令可加 `--cache-dir "个人缓存目录"`，选择仓库和技能以外的个人目录。默认不持久化。缓存只记录摘要和时间，最长 15 分钟，解释器、模块、预检脚本或 Writer 的路径或文件信息变化后重检。换字体或工具配置后加 `--refresh`。每次仍检查模块导入和所选专家，浏览器、会话与授权从不缓存。
+
+## 缺项与按需部署
+
+用 `python3 scripts/setup_env.py` 加同一组任务、专家、搜索路径和浏览器参数预览。只盘点时用 `check_env.py --inventory`，无需补齐未选专家。WLAN 的 DXF、截图、字体、旧 XLS 和 PDF 分别用 `--task cad`、`issues`、`cad-fonts`、`export` 和 `wlan-pdf`。另可选 `dwg`、`cjk` 和 `collect`。先确认方案才安装，之后用实际解释器复检。详见[按需部署与手工替代](deployment.md)。
 
 ## 看懂结果
 
