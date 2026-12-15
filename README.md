@@ -1,6 +1,6 @@
 # Cece 的 Agent Skills
 
-面向学习、办公和企业网络交付的 [Agent Skills](https://agentskills.io/specification) 合集。53 个技能可独立安装，华为数通和安全也可整套使用。
+面向学习、办公、软件工程和企业网络交付的 [Agent Skills](https://agentskills.io/specification) 合集。提供 53 个独立技能、[pstack 工程插件](plugins/pstack/README.md)和华为数通、安全两套 Stack。
 
 [版本下载](https://github.com/cecewu3/cece-agent-skills/releases/latest) · [安装指南](INSTALL.md) · [技能目录](#按用途查找技能) · [华为协作](#huawei-stack-flow) · [来源](SOURCES.md)
 
@@ -78,7 +78,9 @@ python3 scripts/check_env.py --inventory --mode detect
 
 ## 按用途查找技能
 
-展开分类，点击技能名查看中文指南、调用示例和来源。也可[浏览全部技能文件](skills/)。
+**[pstack 工程插件](plugins/pstack/README.md)**　[60 个技能与 3 个自动化技能](plugins/pstack/README.md#技能目录) · [安装与调用](INSTALL.md#pstack) · [选择技能](plugins/pstack/skills/poteto-help/README.md) · [任务调度](plugins/pstack/skills/poteto-mode/README.md)
+
+下方是 [53 个独立技能](skills/)。展开分类，点击技能名查看中文指南、调用示例和来源。
 
 <details>
 <summary><strong>学习与调研</strong> · 查证原文、整理笔记、安排课程</summary>

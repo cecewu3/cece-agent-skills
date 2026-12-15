@@ -1,6 +1,8 @@
 # 技能来源索引
 
-点技能名可查看安装包内的来源说明，核对采用的提交、参考范围、本地改动及适用的许可。第二列链接到上游项目或本仓库的首次收录记录。
+**整套插件**　[pstack](plugins/pstack/README.md) 由 Lauren Tan 创作，基于 [Cursor 官方 0.15.51](https://github.com/cursor/plugins/tree/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack) 改编。详见[变更与权限](plugins/pstack/UPSTREAM.md)和 [MIT 许可](plugins/pstack/LICENSE)。
+
+**独立技能**　点技能名可查看安装包内的来源说明，核对采用的提交、参考范围、本地改动及适用的许可。第二列链接到上游项目或本仓库的首次收录记录。
 
 | 技能及来源说明 | 作者或项目 | 收录方式 |
 | --- | --- | --- |

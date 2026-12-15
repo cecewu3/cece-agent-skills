@@ -32,6 +32,24 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 
 自动检查与语义复核有不同的覆盖范围。例如，含 DWG 或 XLS 二进制夹具的技能可能通过 Cisco 的高危阈值，但本地文本检查仍会将夹具列为未覆盖，受控入口此时会暂停。先取得能独立核实的材料，或由维护者提供可完整检查的变体，再为新快照复核。仅持有摘要不能消除覆盖缺口。
 
+<a id="pstack"></a>
+
+## pstack 工程插件
+
+[pstack 中文目录](plugins/pstack/README.md)收录 60 个主技能和 3 个独立的 Benny 自动化技能。整套安装时保留目录结构。Benny 默认未启用，安装插件无需配置 Slack 或工单系统。
+
+1. 在包含本次改动的版本中下载 `pstack.zip`。使用 Actions 的 `pstack-plugin` 产物时先解开外层 ZIP。也可在仓库根目录运行 `git archive -o pstack.zip HEAD:plugins pstack`，从当前提交导出。
+2. 解压到客户端不会自动加载的位置，核对[来源、改动和权限](plugins/pstack/UPSTREAM.md)。检查插件清单、代理定义和每个子技能，保留 `.cursor-plugin/` 与 `.claude-plugin/`。
+3. 按客户端加载并新建会话。下表中的 `./pstack` 指解压后的插件目录，使用仓库副本时替换为 `./plugins/pstack`。
+
+| 客户端 | 加载 | 试用 |
+| --- | --- | --- |
+| Cursor | 将整个 `pstack/` 复制到 `~/.cursor/plugins/local/` 后重载窗口 | `/poteto-help 我应该怎样读懂一个新仓库？` |
+| Claude Code | `claude --plugin-dir ./pstack` | `/pstack:poteto-mode 只读解释这个项目如何打包。` |
+| Codex 等能读本地文件的助手 | 保留审核过的完整目录，在请求里指明路径 | `阅读 ./pstack/skills/how/SKILL.md，按它的流程追踪导出入口，只读分析。` |
+
+名称相同的两个技能用途不同。插件内的 [pstack/teach](plugins/pstack/skills/teach/README.md) 讲解实现与设计取舍，[独立 teach](skills/teach/README.md) 用于分课学习。避免把插件子目录逐项复制到同一个平铺目录。安装本地改编版时，请勿同时加载其他同名 pstack 插件。
+
 <a id="huawei-plugins"></a>
 
 ## 华为网络 Stack 整组安装
