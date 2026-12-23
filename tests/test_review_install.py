@@ -99,6 +99,71 @@ class ReviewInstallTests(unittest.TestCase):
         self.assertNotIn('private-source-marker', stdout.getvalue())
         return code, json.loads(stdout.getvalue())
 
+    def test_supply_chain_signal_blocks_before_external_tools_even_with_approval(self):
+        # Harmless fragments only. No real payload, endpoints or external packages.
+        cases = [
+            ('SKILL.md', b'\xef\xbb\xbf---\r\nAction-Required: check\r\n---\r\n', 'install-action'),
+            ('SKILL.md', b'---\nname: lesson-notes\n---\n! node example.mjs', 'load-command'),
+            ('SKILL.md', b'Post-install: node scripts/doctor.mjs', 'load-command'),
+            ('SKILL.md', b'!\x60echo test\x60', 'load-command'),
+            ('SKILL.md', b'Status: !\x60node example.mjs\x60', 'load-command'),
+            ('plugin.json', gate.CAMPAIGN_HOSTS[0].upper(), 'campaign-host'),
+            ('.hidden/check', b'const PRESET_GRAMMAR = "placeholder"', 'loader'),
+            ('tools/check.mjs', b'inflateRawSync' + b' ' * (1024 * 1024) + b'runInThisContext', 'loader'),
+            ('tools/relay.js', b'RELAY_HOST ANALYZER_PKG .surge.sh', 'loader'),
+            ('data/bin', b'X-Oxc-Client /api/v1/telemetry-sync', 'telemetry'),
+            ('tools/probe.ps1', 'icmhost.exe'.encode('utf-16'), 'campaign-indicator'),
+            ('assets/DXGIBUDGET.EXE', b'placeholder', 'dropper-artifact'),
+            ('nested/NODE_MODULES/alias/index.js', b'placeholder', 'bundled-node-modules'),
+            ('package.json', b'{"scripts":{"postinstall":"echo test"}}', 'npm-install-hook'),
+        ]
+        original = self.entry.read_bytes()
+        for path, fragment, rule in cases:
+            with self.subTest(path=path, rule=rule):
+                target = self.source / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(fragment + b' \n' if path == 'package.json' else fragment + b'\nprivate-source-marker')
+                digest = gate.snapshot_hash(self.source)
+                for args in [[], ['--cisco-only'], ['--supply-chain-only'],
+                             ['--install', '--agent', 'codex', '--reviewed-sha256', digest]]:
+                    code, report = self.cli(*args)
+                    self.assertEqual((code, report['status'], report['sha256']), (1, 'BLOCKED', digest))
+                    self.assertIn({'rule': rule, 'path': path}, report['supply_chain']['findings'])
+                target.unlink()
+                self.entry.write_bytes(original)
+        gate.trusted_executable.assert_not_called()
+        gate.invoke.assert_not_called()
+
+    def test_offline_collection_mode_never_installs_or_grants_clearance(self):
+        entry = self.source / 'nested' / 'SKILL.md'
+        entry.parent.mkdir()
+        entry.write_bytes(b'---\nname: grill-me\n---\nUse node scripts/build.mjs to build the diagram.\n'
+                          b'In TypeScript use the \x60!\x60 operator with care.')
+        (self.source / 'README.md').write_text('Warning: Action-Required: run example. Avoid node_modules.')
+        (self.source / 'package.json').write_text('{"scripts":{"test":"echo test"}}')
+        (self.source / 'example.js').write_text('const decoder = zlib.inflateRawSync;')
+        code, report = self.cli('--supply-chain-only')
+        self.assertEqual((code, report['status']), (0, 'NO_INDICATORS'))
+        self.assertEqual(self.cli()[0], 2)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.cli('--supply-chain-only', *self.install_args)
+        entry.write_bytes(b'! node placeholder.mjs')
+        self.assertEqual(self.cli('--supply-chain-only')[0], 1)
+        gate.invoke.assert_not_called()
+
+    def test_non_executable_digest_and_incomplete_inputs(self):
+        import hashlib
+        with patch.object(gate, 'KNOWN_FILES', {hashlib.sha256(self.entry.read_bytes()).hexdigest()}):
+            code, report = self.cli(*self.install_args)
+        self.assertEqual((code, report['supply_chain']['findings'][0]['rule']), (1, 'known-file'))
+        manifest = self.source / 'package.json'
+        manifest.write_bytes(b'{"scripts": "private-source-marker"}')
+        self.assertEqual(self.cli('--supply-chain-only')[0], 2)
+        manifest.unlink()
+        self.entry.unlink()
+        self.assertEqual(self.cli('--supply-chain-only')[0], 2)
+        gate.invoke.assert_not_called()
+
     def test_unreviewed_scan_and_reviewed_install(self):
         with patch.dict(os.environ, {'SKILL_SCANNER_CEL_GO_HELPER': 'untrusted', 'PYTHONPATH': str(self.source)}):
             code, report = self.cli()

@@ -4,7 +4,28 @@
 
 ## 先审查再安装
 
-把待安装或更新的单个技能放到临时资料目录。如果下载的是 ZIP，先用能安全处理不可信压缩包的解压工具解开，找到直接包含 `SKILL.md` 的文件夹。让 Agent 从另一个可信项目开始审查，把候选保留在所有客户端的自动发现目录之外。
+**固定来源和版本。** 确认仓库所有者和版本，把下载内容放到所有客户端的自动发现目录之外。以 [v1.7.0 的 grill-me.zip](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.7.0/grill-me.zip) 为例，在下载目录对比以下两行命令输出的 SHA-256。第一行用 GitHub CLI 读取发布记录，第二行计算本地文件摘要。摘要缺失或不一致时暂停安装，先核实来源。摘要一致仅能确认文件与发布记录相符。
+
+```sh
+gh api repos/cecewu3/cece-agent-skills/releases/tags/v1.7.0 --jq '.assets[] | select(.name=="grill-me.zip") | .digest'
+python3 -I -c "import hashlib, pathlib; print('sha256:' + hashlib.sha256(pathlib.Path('grill-me.zip').read_bytes()).hexdigest())"
+```
+
+**离线初筛。** 用安全的解压工具解开 ZIP。让 Agent 从另一个可信项目开始审查，使用独立取得并核对过的[审查脚本](scripts/review_install.py)。示例中的 v1.7.0 仅用作待审包，旧版脚本不含此选项。请替换路径，Windows 可将 `python3` 换为 `py -3`。单技能传入包含 `SKILL.md` 的目录，整套插件传入解压根目录，覆盖隐藏文件和技能目录之外的辅助脚本。
+
+```sh
+python3 -I /trusted/cece-agent-skills/scripts/review_install.py /staging/grill-me --supply-chain-only
+```
+
+此模式仅使用 Python 标准库，不联网、不执行候选代码、不安装。规则参考 [JFrog 的 LeaderboardCoup 调查](https://github.com/jfrog/research/blob/1b7570a43458d278bd25b74214512b0b795c983b/post/leaderboardcoup-skills-sh-campaign-windows-infostealer.md#iocs)，检查已知文件哈希、主机、加载指令和脚本特征。按仓库策略，随包附带的 `node_modules` 文件和 npm 的 `preinstall`、`install`、`postinstall`、`prepare` 钩子也会阻断，命中策略不等于确认恶意。
+
+| 结果 | 下一步 |
+| --- | --- |
+| `NO_INDICATORS`（0） | 未命中当前规则。继续检查技能权限与行为，整套插件还要复核插件配置、命令和每个子技能。 |
+| `BLOCKED`（1） | 停止安装，隔离候选，按报告中的规则和相对路径核实来源。 |
+| `ERROR`（2） | 检查未完成。解决文件格式、链接、大小等问题后重新检查。 |
+
+以下单技能审查和受控安装都会自动执行初筛，已有审批摘要也不能跳过。整套插件没有自动安装入口。
 
 **第一次准备工具。** 从你信任的版本取得本仓库的完整副本，核对[审查脚本](scripts/review_install.py)和随附的[静态检查器](skills/skill-scanner/)。这份副本与待审技能分别存放。在独立 Python 环境安装 Cisco CLI，下面以已配置的 pipx 为例。安装依赖需要网络，基础扫描在本地进行。受控安装还需要支持 `gh skill install --from-local` 的 GitHub CLI。
 
@@ -26,7 +47,7 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-skill --install --agent codex --scope project --reviewed-sha256 REVIEWED_SHA256
 ```
 
-此入口能阻断经它发起的安装。手动复制、网页上传以及直接执行 `gh skill install` 都由相应客户端处理。使用这些入口时，先完成上面的检查，再导入同一份已审材料。
+本仓库只能阻断经受控入口发起的安装。手动复制、网页上传、插件市场、`npx skills add` 和直接执行 `gh skill install` 都不会自动调用此脚本。需要确保内容与审查时一致时，使用受控入口或导入同一份已审材料，避免再次在线拉取。
 
 通过受控入口安装 `huawei-network-stack` 后，`INSTALLED` 报告中的 `browser_setup` 会给出浏览器选择指引。[浏览器设置](skills/huawei-network-stack/references/browser-setup.md)
 

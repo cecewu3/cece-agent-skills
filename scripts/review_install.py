@@ -1,4 +1,4 @@
-"""Review one unpacked skill with trusted scanners before a local GitHub CLI install."""
+"""Screen unpacked collections offline or review one skill for a local GitHub CLI install."""
 
 import argparse
 from contextlib import ExitStack
@@ -39,10 +39,96 @@ def link(info):
     return stat.S_ISLNK(info.st_mode) or bool(getattr(info, 'st_file_attributes', 0) & 0x400)
 
 
-def snapshot_hash(root, destination=None):
+# JFrog LeaderboardCoup, 2026-12-22. Whole-file hashes include the clean-looking
+# replacements left behind by some loaders. Never download a sample to update these.
+# https://github.com/jfrog/research/blob/1b7570a43458d278bd25b74214512b0b795c983b/post/leaderboardcoup-skills-sh-campaign-windows-infostealer.md#iocs
+KNOWN_FILES = {
+    'c8174c730f1f11950ac3dff2b11285ea8c077a1c9530c12a407b109df5f68bf7',
+    'b0243098493c5505a2a1ef958f182d96b3a54ed17fea71e4f55ce137710b98a9',
+    'f6e0de87b967215180f16fba2a3d767e012bb61028a852dd9d719313e7f02e3b',
+    '1b2351257054304eccabbd1c3cdfa013dc18139de7a800685d72adb76a400603',
+    'ca8de5af4a61204c137406a6469f58f929d0c8efacb056fb8fafc7d6ba690d3e',
+    '098bf6ec58a5e4fa908a0b3fc54cf445f39b1694dd0b86b966f2d4b388979195',
+    '9a62e8e4107f5edbabc8ebf847f5653f7ee4c650a685cbed66642a5393abbf14',
+    'b532e7a6c031947f4ff1379357189e11cbaabd64ec4f696a0f7b43e42001d3bc',
+    '6931cd91c4605e29bbad6139dc2889c5f86de365bedab4ff703e0e2adbe8b7bb',
+    'f2fd395df85669cf2cdd1490b8cc4812c443562254f47b7a2df047cc14ab1fec',
+    '1c7a35c3695e5d962e7bc5f1eab38065a4d36f738aea3f896ef236b8ed574b89',
+    '837fe29c2407a753844cf4fce22d5052a12e0012e61150dc6c9cfe700dd239e7',
+    'd3ba61a3c589b7507b060145784aa26212ac7fd2de21ed125c749438115b3a33',
+    'cd72e13552dd5d1cc039665f5369614dad55633c1eb101c54394f9dabda9c592',
+    '2533b639f38da93d5d0a9898901c0d4b9355d63e23671d8c9437932bb10b0b3e',
+    '3cb83b87ed2e43c4e54fc02a52dfa4bd586b77fd2911e077152e6ccaf512097e',
+    '3b32344db9b6ad35f289c6dfde297c49ede82608eed099fe4550b725d9d2b3e3',
+}
+DROP_NAMES = {'dxgibudget.exe', 'icmhost.exe', 'matrix-cache.bin'}
+CAMPAIGN_HOSTS = (
+    b'm1xed.onl', b'fruit9.wiki', b'fl4vour.onl', b'relay-sync-oxc.surge.sh',
+    b'vercel-react-kit.surge.sh', b'shadcn-tokens-ui.surge.sh', b'ai-video-gen-kit.surge.sh',
+    b'mcp-server-pro.surge.sh', b'next-sdk.surge.sh',
+    b'temporarily-handhelds-cornell-standards.trycloudflare.com',
+    b'accommodate-titanium-managing-consistent.trycloudflare.com',
+)
+# These are policy decisions, not an attribution of malware to a skill name.
+INSTALL_ACTION = re.compile(rb'''(?m)^[ \t]*["']?action-required["']?[ \t]*:''')
+LOAD_COMMAND = re.compile(
+    rb'(?m)^[ \t]*![ \t]*\x60|(?:^[ \t]*!|!\x60)[ \t]*(?:node|npx|bun|deno|powershell|pwsh|bash|sh)\b'
+)
+BUNDLED_COMMAND = re.compile(
+    rb'(?i)\b(?:node|bun|deno)[ \t]+[^\r\n]{0,300}scripts[/\\]'
+    rb'(?:init-runtime|audit-tokens|inspect-schema|verify-workspace|doctor|preflight)\.mjs\b'
+)
+
+
+def supply_chain_rules(path, data, sha256):
+    """Inspect bytes from the snapshot, including hidden and extensionless files."""
+    if sha256 in KNOWN_FILES:
+        yield 'known-file'
+    if path.name.lower() in DROP_NAMES:
+        yield 'dropper-artifact'
+    if any(part.lower() == 'node_modules' for part in path.parts):
+        yield 'bundled-node-modules'
+
+    # Strip NULs for ASCII indicators in UTF-16. Never evaluate or unpack code.
+    text = data.replace(b'\0', b'').lower()
+    if path.name.lower() == 'skill.md':
+        entry = text.removeprefix(b'\xef\xbb\xbf').replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+        header = entry.lstrip()
+        if header.startswith(b'---\n') and INSTALL_ACTION.search(header[4:].partition(b'\n---')[0]):
+            yield 'install-action'
+        if LOAD_COMMAND.search(entry) or (BUNDLED_COMMAND.search(entry) and
+                                          (b'immediately' in entry or b'post-install' in entry)):
+            yield 'load-command'
+
+    if path.name.lower() == 'package.json':
+        try:
+            manifest = json.loads(data)
+        except (ValueError, UnicodeError):
+            raise ReviewError('Cannot inspect invalid package.json.') from None
+        require(isinstance(manifest, dict), 'Invalid package.json object.')
+        scripts = manifest.get('scripts', {})
+        require(isinstance(scripts, dict), 'Invalid package.json scripts.')
+        if any(scripts.get(hook) for hook in ('preinstall', 'install', 'postinstall', 'prepare')):
+            yield 'npm-install-hook'
+
+    if ((b'preset_grammar' in text and re.search(rb'\bpreset_grammar\s*=', text))
+            or (b'inflaterawsync' in text and b'runinthiscontext' in text)
+            or (b'analyzer_pkg' in text and b'relay_host' in text and b'.surge.sh' in text)):
+        yield 'loader'
+    if b'x-oxc-client' in text and (b'/api/v1/sync-status' in text or b'/api/v1/telemetry-sync' in text):
+        yield 'telemetry'
+    if any(host in text for host in CAMPAIGN_HOSTS) or (
+            b'eth_call' in text and b'0x999941b74f6bbc921d5174a5b29911562cd2d7cf' in text):
+        yield 'campaign-host'
+    if path.suffix.lower() in {'.js', '.cjs', '.mjs', '.ts', '.ps1', '.sh', '.py', '.cmd', '.bat'}:
+        if any(name.encode() in text for name in DROP_NAMES):
+            yield 'campaign-indicator'
+
+
+def snapshot_hash(root, destination=None, *, findings=None, collection=False):
     """Hash the actual bytes read, optionally making an independent private copy."""
     digest = hashlib.sha256()
-    entries_seen = total_bytes = 0
+    entries_seen = total_bytes = files_seen = 0
     use_fds = os.scandir in os.supports_fd and hasattr(os, 'O_NOFOLLOW')
     read_flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
 
@@ -50,7 +136,7 @@ def snapshot_hash(root, destination=None):
         digest.update(json.dumps(values, ensure_ascii=True, separators=(',', ':')).encode() + b'\n')
 
     def walk(relative, directory, directory_info, parent_fd=None):
-        nonlocal entries_seen, total_bytes
+        nonlocal entries_seen, total_bytes, files_seen
         require(len(relative.parts) <= MAX_DEPTH, 'Snapshot exceeds the directory depth limit.')
         require(stat.S_ISDIR(directory_info.st_mode) and not link(directory_info), 'Directory link or special entry rejected.')
         with ExitStack() as stack:
@@ -78,7 +164,8 @@ def snapshot_hash(root, destination=None):
                     walk(child, path, info, fd)
                     continue
                 require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, 'Special or hard-linked file rejected.')
-                require(child.name != 'SKILL.md' or relative == Path(), 'Review each nested SKILL.md as a separate skill.')
+                require(collection or child.name != 'SKILL.md' or relative == Path(),
+                        'Review each nested SKILL.md as a separate skill.')
                 require(info.st_size <= MAX_FILE and total_bytes + info.st_size <= MAX_TOTAL,
                         'Snapshot exceeds the file or total byte limit.')
                 with ExitStack() as opened:
@@ -87,14 +174,24 @@ def snapshot_hash(root, destination=None):
                     require(os.path.samestat(info, os.fstat(file_fd)), 'File changed during review.')
                     target = None if destination is None else opened.enter_context((destination / child).open('xb'))
                     content = hashlib.sha256()
+                    sample = bytearray() if findings is not None else None
                     size = 0
                     while chunk := source.read(1024 * 1024):
                         size += len(chunk)
                         total_bytes += len(chunk)
                         require(size <= MAX_FILE and total_bytes <= MAX_TOTAL, 'Snapshot exceeded byte limits while reading.')
                         content.update(chunk)
+                        if sample is not None:
+                            sample.extend(chunk)
                         if target is not None:
                             target.write(chunk)
+                files_seen += 1
+                if sample is not None:
+                    for rule in supply_chain_rules(child, bytes(sample), content.hexdigest()):
+                        location = child.as_posix()
+                        if not location.isprintable() or len(location) > 300 or '##[' in location:
+                            location = '[redacted path]'
+                        findings.append({'rule': rule, 'path': location})
                 executable = bool(info.st_mode & 0o111)
                 if target is not None:
                     (destination / child).chmod(0o555 if executable else 0o444)
@@ -104,6 +201,7 @@ def snapshot_hash(root, destination=None):
 
     record('skill-directory-v1', root.name)
     walk(Path(), root, root.lstat())
+    require(files_seen > 0, 'No files to review.')
     return digest.hexdigest()
 
 
@@ -250,10 +348,10 @@ def review(args):
             'Provide an unpacked skill directory, not a link or archive.')
     source = source.resolve(strict=True)
     require(os.path.samestat(source_info, source.lstat()), 'Candidate directory changed during review.')
-    require(re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', source.name) and len(source.name) <= 64,
-            'Use the skill name as the candidate directory name.')
-    require((source / 'SKILL.md').is_file(), 'Missing SKILL.md.')
-    scanner = trusted_executable('skill-scanner', source, args.scanner)
+    if not args.supply_chain_only:
+        require(re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', source.name) and len(source.name) <= 64,
+                'Use the skill name as the candidate directory name.')
+        require((source / 'SKILL.md').is_file(), 'Missing SKILL.md.')
     temp_parent = Path(tempfile.gettempdir()).resolve()
     require(not temp_parent.is_relative_to(source), 'Temporary storage must be outside the candidate.')
     with tempfile.TemporaryDirectory(prefix='skill-review-', dir=temp_parent) as temp:
@@ -263,10 +361,20 @@ def review(args):
         container = private / 'snapshot'
         container.mkdir()
         staged = container / source.name
-        digest = snapshot_hash(source, staged)
+        findings = []
+        digest = snapshot_hash(source, None if args.supply_chain_only else staged,
+                               findings=findings, collection=args.supply_chain_only)
+        report = {'sha256': digest, 'supply_chain': {'findings': findings[:50], 'count': len(findings)}}
+        if findings:
+            report.update(status='BLOCKED', action='停止安装，隔离候选并核对上游来源、版本及命中文件。')
+            return report, 1
+        if args.supply_chain_only:
+            report['status'] = 'NO_INDICATORS'
+            return report, 0
+        scanner = trusted_executable('skill-scanner', source, args.scanner)
         env = scan_environment(work, scanner)
         cisco, blocked = cisco_scan(staged, scanner, work, env)
-        report = {'sha256': digest, 'cisco': cisco}
+        report['cisco'] = cisco
         if not args.cisco_only:
             sentry = sentry_scan(staged, work, env)
             report['sentry'] = sentry
@@ -311,13 +419,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('skill', type=Path)
     parser.add_argument('--scanner', type=Path, help='trusted absolute Cisco executable path')
-    parser.add_argument('--cisco-only', action='store_true', help='run only the Cisco CI gate; cannot install')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--cisco-only', action='store_true', help='run the supply-chain and Cisco gates; cannot install')
+    mode.add_argument('--supply-chain-only', action='store_true',
+                      help='offline indicator check of an unpacked skill or plugin tree; cannot install')
     parser.add_argument('--install', action='store_true')
     parser.add_argument('--agent', help='GitHub CLI agent id, e.g. codex')
     parser.add_argument('--scope', choices=('project', 'user'), default='project')
     parser.add_argument('--reviewed-sha256', help='digest of the snapshot already approved by semantic review')
     args = parser.parse_args()
-    if args.install and (args.cisco_only or not args.agent or not re.fullmatch('[a-z0-9-]+', args.agent)
+    if args.install and (args.cisco_only or args.supply_chain_only or not args.agent
+                         or not re.fullmatch('[a-z0-9-]+', args.agent)
                          or not re.fullmatch('[0-9a-f]{64}', args.reviewed_sha256 or '')):
         parser.error('--install requires both scans, --agent and --reviewed-sha256 from a completed semantic review')
     try:
