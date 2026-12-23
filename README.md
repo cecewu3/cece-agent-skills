@@ -6,19 +6,19 @@
 
 ## 安装与调用
 
-首次安装或更新前，在客户端不会自动加载的目录[审查技能和插件](INSTALL.md#先审查再安装)。
+首次安装或更新，推荐从 [cecewu3/cece-agent-skills 的 Releases](https://github.com/cecewu3/cece-agent-skills/releases) 选择固定版本，核对 ZIP 的 SHA-256，在客户端不会自动加载的目录[审查技能和插件](INSTALL.md#先审查再安装)。同名技能可能来自不同作者，勿凭排行榜判断来源。
 
 ### 单独安装技能
 
-安装 Node.js 后，在项目目录运行以下命令并选择客户端。可将示例中的 `grill-me` 换成[目录](#按用途查找技能)中的任意技能名。
+以 `grill-me` 为例，下载该版本的 `grill-me.zip`，审查通过后用[受控安装入口](INSTALL.md#先审查再安装)安装。也可以在客户端[导入同一份 ZIP](INSTALL.md#网页客户端和无需命令行的安装)，或[手动复制已审目录](INSTALL.md#手动安装)。
+
+**可选的 Skills CLI 方式**　安装 Node.js 后可在项目目录运行以下命令并选择客户端。此命令会在线获取内容，未锁定版本，也不会触发本仓库的安装前检查。需要安装已审版本时请使用上面的方式。
 
 ```sh
 npx skills add cecewu3/cece-agent-skills --skill grill-me
 ```
 
 > 在新会话中输入「用 grill-me 帮我梳理办公室网络改造需求。逐项问我，最后列出已确认的条件和待办事项。」
-
-从 [Release 的 Assets](https://github.com/cecewu3/cece-agent-skills/releases/latest) 下载 `grill-me.zip`，可在客户端[导入 ZIP](INSTALL.md#网页客户端和无需命令行的安装)，或解压后[手动复制完整目录](INSTALL.md#手动安装)。
 
 <a id="整套安装华为网络-stack"></a><a id="整套安装华为安全-stack"></a>
 
@@ -283,7 +283,7 @@ python3 scripts/package_huawei_stack.py --output-dir plugin-dist --version 1.0.0
 python3 scripts/package_huawei_stack.py --stack security --output-dir plugin-dist --version 1.0.0
 ```
 
-打包脚本只读取 Git 已跟踪的文件。将示例版本换成目标版本，使用干净的工作副本。推送 `v1.0.0` 格式的新标签后，CI 通过 Cisco 扫描、三平台测试和打包检查才会发布 Release。
+打包脚本只读取 Git 已跟踪的文件。将示例版本换成目标版本，使用干净的工作副本。推送 `v1.0.0` 格式的新标签后，CI 通过技能和插件目录的离线供应链检查、Cisco 扫描、三平台测试和打包检查才会发布 Release。
 
 试用 [main 构建](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain)时，解开 `skill-zips` 或 `huawei-stack-plugins` 外层压缩包，再选择单技能或客户端包。
 

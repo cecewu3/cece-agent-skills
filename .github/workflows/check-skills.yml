@@ -32,7 +32,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /skills/
-            /plugins/pstack/
+            /plugins/
             /scripts/review_install.py
       - name: Check out the trusted review tool
         uses: actions/checkout@v4
@@ -54,8 +54,9 @@ jobs:
         shell: bash
         env:
           COLLECTION: ${{ matrix.collection }}
-          # Reviewed bootstrap copy for base revisions that predate the gate.
-          BOOTSTRAP_SHA256: ce88f275b709b8f3ec76375f71635f6808552088caa3dd33d21044387b4602db
+          # Only the exact pre-gate tool may bootstrap from the pinned new copy.
+          LEGACY_SHA256: 704ce89d888638e8d397fd71f9ade408f1b7a7a7733fb03eb97a28d2662c941d
+          BOOTSTRAP_SHA256: 73d699ddabc8ec50578e123927ea785552349cdeb3298c4db7f4e4c3c9fc3577
         run: |
           set -euo pipefail
           scratch=$(mktemp -d "$RUNNER_TEMP/skill-scan.XXXXXXXX")
@@ -63,13 +64,18 @@ jobs:
           policy="$GITHUB_WORKSPACE/policy"
           candidate="$GITHUB_WORKSPACE/candidate"
           tool=scripts/review_install.py
-          policy_entry=$(git -C "$policy" ls-tree HEAD -- "$tool")
-          if [[ -n "$policy_entry" ]]; then
-            git -C "$policy" show "HEAD:$tool" > review_install.py
-          else
+          git -C "$policy" show "HEAD:$tool" > review_install.py
+          if [[ "$(sha256sum review_install.py | cut -d' ' -f1)" == "$LEGACY_SHA256" ]]; then
             git -C "$candidate" show "HEAD:$tool" > review_install.py
             printf '%s  review_install.py\n' "$BOOTSTRAP_SHA256" | sha256sum --check
           fi
+
+          # Include hidden plugin metadata, commands and helpers outside skill folders.
+          tree="$candidate/skills"
+          if [[ "$COLLECTION" == pstack ]]; then
+            tree="$candidate/plugins"
+          fi
+          python -I -B review_install.py "$tree" --supply-chain-only
 
           python -I -m venv venv
           venv/bin/python -I -m pip --isolated install --disable-pip-version-check \
