@@ -99,6 +99,90 @@ class ReviewInstallTests(unittest.TestCase):
         self.assertNotIn('private-source-marker', stdout.getvalue())
         return code, json.loads(stdout.getvalue())
 
+    def upstream_fixture(self, plugin=False):
+        trusted = self.base / 'trusted'
+        tools = trusted / 'scripts'
+        tools.mkdir(parents=True)
+        patch.object(gate, '__file__', str(tools / 'review_install.py')).start()
+        path = 'skills/lesson-notes'
+        name = 'pstack' if plugin else self.source.name
+        sha = 'a' * 40
+        repo = 'example/upstream'
+        item = {'condition': 'only trusted inputs', 'sha256': self.digest, 'windows_sha256': self.digest,
+                'findings': [{'severity': 'HIGH', 'rule': 'TEST', 'file': 'SKILL.md', 'lines': [1]}]}
+        if plugin:
+            dest = self.base / name / path
+            dest.parent.mkdir(parents=True)
+            self.source.rename(dest)
+            self.source = dest
+        group_digest = gate.snapshot_hash(self.base / name, collection=True)
+        group = {'repo': repo, 'base': sha, 'name': name, 'path': name if plugin else path,
+                 'sha256': group_digest, 'windows_sha256': group_digest,
+                 'skills': {path if plugin else '.': item}}
+        policy = {'scanner': gate.CISCO_VERSION, 'reviews': [group]}
+        pins = {'blocked': {}, 'sources': [{'repo': repo, 'base': sha, 'targets': {name: [group['path']]}}]}
+        (tools / 'upstream-reviews.json').write_text(json.dumps(policy))
+        (trusted / 'upstreams.json').write_text(json.dumps(pins))
+        self.failure = 'high'
+        return trusted, policy, pins
+
+    def test_review_record_does_not_approve_install_or_change_raw_scan(self):
+        self.upstream_fixture()
+        self.assertEqual(self.cli()[0], 1)
+        self.assertEqual(self.cli('--cisco-only')[0], 1)
+        code, report = self.cli('--upstream')
+        self.assertEqual((code, report['status']), (0, 'REVIEW_REQUIRED'))
+        self.assertEqual(report['cisco']['max_severity'], 'HIGH')
+        self.assertEqual(report['conditional_review']['matched'], 1)
+        self.assertEqual(self.installs, [])
+        self.assertEqual(self.cli('--upstream', *self.install_args[:-1], '0' * 64)[0], 2)
+        self.assertEqual(self.installs, [])
+        self.assertEqual(self.cli('--upstream', *self.install_args)[0], 0)
+        self.assertEqual(len(self.installs), 1)
+
+    def test_review_record_pinned_to_source_snapshot_and_findings(self):
+        trusted, policy, pins = self.upstream_fixture()
+        file = trusted / 'scripts/upstream-reviews.json'
+        group = policy['reviews'][0]
+        finding = group['skills']['.']['findings'][0]
+        for obj, field, changed in [(policy, 'scanner', '0.1'), (group, 'repo', 'another/repo'),
+                                    (group, 'path', 'wrong'), (group, 'base', 'b' * 40),
+                                    (finding, 'severity', 'CRITICAL'), (finding, 'file', 'other'),
+                                    (finding, 'rule', 'OTHER'), (finding, 'lines', [1, 1]),
+                                    (finding, 'lines', [2])]:
+            with self.subTest(field=field):
+                before = obj[field]
+                obj[field] = changed
+                file.write_text(json.dumps(policy))
+                self.assertEqual(self.cli('--upstream')[0], 1)
+                obj[field] = before
+        file.write_text(json.dumps(policy))
+        self.failure = 'critical'
+        self.assertEqual(self.cli('--upstream')[0], 1)
+        self.failure = 'high'
+        self.entry.write_text('changed')
+        self.assertEqual(self.cli('--upstream')[0], 1)
+        self.assertEqual(self.installs, [])
+
+    def test_reviewed_plugin_requires_whole_bundle_and_never_installs_nested_skill(self):
+        self.upstream_fixture(plugin=True)
+        self.assertEqual(self.cli('--upstream')[0], 0)
+        self.assertEqual(self.cli('--upstream', *self.install_args)[0], 1)
+        (self.source.parent.parent / 'plugin.json').write_text('{}')
+        self.assertEqual(self.cli('--upstream')[0], 1)
+        self.assertEqual(self.installs, [])
+
+    def test_upstream_mode_keeps_coverage_and_indicator_gates(self):
+        self.upstream_fixture()
+        with patch.object(gate, 'sentry_scan', return_value={'coverage': {'complete': False}}):
+            self.assertEqual(self.cli('--upstream')[0], 1)
+        self.entry.write_text('---\nAction-Required: check\n---\n')
+        with patch.object(gate, 'reviewed_upstream') as match:
+            code, report = self.cli('--upstream')
+            self.assertEqual(code, 1)
+            self.assertNotIn('cisco', report)
+            match.assert_not_called()
+
     def test_supply_chain_signal_blocks_before_external_tools_even_with_approval(self):
         # Harmless fragments only. No real payload, endpoints or external packages.
         cases = [

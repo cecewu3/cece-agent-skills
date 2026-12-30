@@ -47,7 +47,7 @@ jobs:
         env:
           # Only the exact pre-gate tool may bootstrap from the pinned new copy.
           LEGACY_SHA256: 704ce89d888638e8d397fd71f9ade408f1b7a7a7733fb03eb97a28d2662c941d
-          BOOTSTRAP_SHA256: c82e9776e71b30d8267fff12a6d78dc995a2cf8d1a90dcdf0b9116360f98a9e8
+          BOOTSTRAP_SHA256: 1e5d4163cf2ebfbf41ecfdf6a5b68e8586e8021d7e0ea530c43f38dde26b6f1a
         run: |
           set -euo pipefail
           scratch=$(mktemp -d "$RUNNER_TEMP/skill-scan.XXXXXXXX")

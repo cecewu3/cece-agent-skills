@@ -87,10 +87,12 @@ def review(directory, digest):
         raise ValueError("No skill to review")
     for entry in entries:
         result = subprocess.run([sys.executable, "-I", "-B", str(HERE / "review_install.py"),
-                                 str(entry.parent)], capture_output=True, timeout=420)
+                                 str(entry.parent), "--upstream"], capture_output=True, timeout=420)
         report = json.loads(result.stdout)
         print(json.dumps({"path": entry.relative_to(directory.parent).as_posix(), "review": report}),
               flush=True)
+        if "conditional_review" in report:
+            print("有条件放行 ·", report["conditional_review"]["condition"], flush=True)
         if result.returncode or report.get("status") != "REVIEW_REQUIRED":
             return 1 if result.returncode == 1 else 2
     if snapshot_hash(directory, collection=True) != digest:

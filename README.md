@@ -12,7 +12,7 @@
 python3 -I scripts/prepare_upstream.py grill-me
 ```
 
-**暂停安装**　pstack 两个客户端版本及 5 个独立技能触发静态扫描高危规则，见[固定版本检查结果](docs/upstreams.md#holds)。
+**上游安全复核**　pstack 两版、brainstorming、arch-diagram 和 skill-scanner 已有条件放行。docx 和 skill-creator 暂停安装。[逐项依据和适用条件](docs/upstreams.md#holds)
 
 [上游版本与更新检查](docs/upstreams.md) · [pstack 说明](INSTALL.md#pstack) · [旧改编版 v1.7.0](https://github.com/cecewu3/cece-agent-skills/releases/tag/v1.7.0)
 
@@ -115,9 +115,9 @@ python3 scripts/check_env.py --inventory --mode detect
 | --- | --- |
 | [grill-me](docs/upstream/grill-me.md) | 分轮追问关键取舍，整理决定和待确认项。 |
 | [to-questionnaire](docs/upstream/to-questionnaire.md) | 把缺失的信息整理成可发给客户或同事的问卷。 |
-| [brainstorming](docs/upstream/brainstorming.md) | **暂停安装** · 比较可行方案，明确范围、成本、风险和验收条件。 |
+| [brainstorming](docs/upstream/brainstorming.md) | **条件放行** · 比较可行方案，明确范围、成本、风险和验收条件。 |
 | [grill-with-docs](docs/upstream/grill-with-docs.md) | 结合项目资料访谈，按授权更新术语表和架构决策记录。 |
-| [arch-diagram](docs/upstream/arch-diagram.md) | **暂停安装** · 从组件、阶段和数据流生成可编辑的架构图或流程图。 |
+| [arch-diagram](docs/upstream/arch-diagram.md) | **条件放行** · 从组件、阶段和数据流生成可编辑的架构图或流程图。 |
 
 </details>
 
@@ -212,7 +212,7 @@ python3 scripts/check_env.py --inventory --mode detect
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [skill-scanner](docs/upstream/skill-scanner.md) | **暂停安装** · 按 Sentry 原版流程检查技能并复核静态发现。 |
+| [skill-scanner](docs/upstream/skill-scanner.md) | **条件放行** · 按 Sentry 原版流程检查技能并复核静态发现。 |
 | [check-skills-zh](docs/upstream/check-skills-zh.md) | 结合用途和权限复核风险，区分误报、越权和未检查项。 |
 | [cisco-skill-scanner](docs/upstream/cisco-skill-scanner.md) | 用 Cisco CLI 在本地或 CI 阻断高危发现和扫描失败。 |
 

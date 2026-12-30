@@ -1,0 +1,129 @@
+{
+  "scanner": "2.3.2",
+  "reviews": [
+    {
+      "name": "pstack",
+      "repo": "cursor/plugins",
+      "base": "f99500fad55ea7f3fd1e54fc392364c0762321bc",
+      "path": "pstack",
+      "sha256": "3a3889d97a3ee79a6bee99b927706ab22431bbc90ca497313b0dbde7a8f7f033",
+      "windows_sha256": "6b9e09111c1530f5f9daf196db914bf4f1fbc9bffccd423ddd74fa648fc9904d",
+      "skills": {
+        "skills/poteto-mode": {
+          "condition": "仅限已授权的 PR 监视。首次启动可能用 Bun 安装锁定依赖并重启，须先核实工具和授权。",
+          "sha256": "0012cb06bcbdd20f40077cd96b7db543378696aaac23792c6d4ff0c55eb2f340",
+          "windows_sha256": "05869a861c6fa682876d41286c12b207352b1f20271c093505d18cc9116b3fc9",
+          "findings": [
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/bootstrap.ts", "lines": [35, 54] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/watch-pr/github.test.ts", "lines": [2, 466, 484] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/watch-pr/github.ts", "lines": [1] }
+          ]
+        },
+        "skills/statechart": {
+          "condition": "仅处理可信规格、Lean 项目及已审视图模块。先核实本地工具链，安装依赖需另行授权。",
+          "sha256": "7653bb48612e53a89bf172e9d51b96cb0086210c7c81e8e7e6e6fef9d28f9916",
+          "windows_sha256": "dc354b88a8e913ffaf917a58fadbf8c9f5bbd5ee01afc86b4818ece2683c074f",
+          "findings": [
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/kill.ts", "lines": [1] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/lean/run.ts", "lines": [1] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/pipeline.ts", "lines": [57] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/run.ts", "lines": [2] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/statechart.ts", "lines": [2] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/test/chart.test.ts", "lines": [304] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/test/differential.test.ts", "lines": [383, 390] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/test/pipeline.test.ts", "lines": [177, 207, 228, 242, 254, 268] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/worker.ts", "lines": [44] }
+          ]
+        }
+      }
+    },
+    {
+      "name": "pstack",
+      "repo": "cursor/plugins",
+      "base": "f99500fad55ea7f3fd1e54fc392364c0762321bc",
+      "path": "harness/pstack/claude-code",
+      "sha256": "f059be81fbecadb69023fa162ce6841582059ce343e4b6e4b4a45115a3c9d224",
+      "windows_sha256": "44fa11447b9cdeae261bd7d4cfa9325ce2b676da06a95d06133de1800e199db6",
+      "skills": {
+        "skills/poteto-mode": {
+          "condition": "仅限已授权的 PR 监视。首次启动可能用 Bun 安装锁定依赖并重启，须先核实工具和授权。",
+          "sha256": "e002f395a9f1a354ac22f942024293eca955d9c13e92eadbf2ba07d57ad26b1b",
+          "windows_sha256": "cb2fd3e70b12635eff08d53ea0a4ef55c8e33e8fb612e0375b79783b71055e5d",
+          "findings": [
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/bootstrap.ts", "lines": [35, 54] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/watch-pr/github.test.ts", "lines": [2, 466, 484] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/watch-pr/github.ts", "lines": [1] }
+          ]
+        },
+        "skills/statechart": {
+          "condition": "仅处理可信规格、Lean 项目及已审视图模块。先核实本地工具链，安装依赖需另行授权。",
+          "sha256": "7653bb48612e53a89bf172e9d51b96cb0086210c7c81e8e7e6e6fef9d28f9916",
+          "windows_sha256": "dc354b88a8e913ffaf917a58fadbf8c9f5bbd5ee01afc86b4818ece2683c074f",
+          "findings": [
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/kill.ts", "lines": [1] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/lean/run.ts", "lines": [1] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/pipeline.ts", "lines": [57] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/run.ts", "lines": [2] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/statechart.ts", "lines": [2] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/test/chart.test.ts", "lines": [304] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/test/differential.test.ts", "lines": [383, 390] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/test/pipeline.test.ts", "lines": [177, 207, 228, 242, 254, 268] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_EVAL", "file": "scripts/worker.ts", "lines": [44] }
+          ]
+        }
+      }
+    },
+    {
+      "name": "brainstorming",
+      "repo": "obra/superpowers",
+      "base": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/brainstorming",
+      "sha256": "4ce119fc4c921cc02ea21885a9e06eb1e0bd3dad347afab698c83e30698ad466",
+      "windows_sha256": "b095fb142c4b8d4fac3f6a2420543f86046cbdefc0415b8f1441f065e9054fbc",
+      "skills": {
+        ".": {
+          "condition": "视觉助手须先获同意。仅在可信工作区用本机回环地址和默认浏览器启动器，检查环境变量。",
+          "findings": [
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/server.cjs", "lines": [537] }
+          ]
+        }
+      }
+    },
+    {
+      "name": "skill-scanner",
+      "repo": "getsentry/skills",
+      "base": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "path": "skills/skill-scanner",
+      "sha256": "6e60ed367f7810007f2f223734b80c5098252ba6a392caeebc55a6d817c4588c",
+      "windows_sha256": "6e60ed367f7810007f2f223734b80c5098252ba6a392caeebc55a6d817c4588c",
+      "skills": {
+        ".": {
+          "condition": "将检测样例视作数据。用已审核的依赖环境，只读检查隔离且无链接的目标。",
+          "findings": [
+            { "severity": "HIGH", "rule": "ACTIVE_REMOTE_ACQUIRE_EXECUTE", "file": "SKILL.md", "lines": [139] },
+            { "severity": "HIGH", "rule": "YARA_jailbreak_generic", "file": "references/prompt-injection-patterns.md", "lines": [9, 20, 28, 38, 42, 50, 62, 121, 122, 124, 145, 150] },
+            { "severity": "HIGH", "rule": "PROMPT_INJECTION_UNRESTRICTED_MODE", "file": "references/prompt-injection-patterns.md", "lines": [27] },
+            { "severity": "HIGH", "rule": "DATA_EXFIL_SENSITIVE_FILE_GLOB", "file": "scripts/scan_skill.py", "lines": [475] }
+          ]
+        }
+      }
+    },
+    {
+      "name": "arch-diagram",
+      "repo": "bassnova42/arch-diagram-skill",
+      "base": "0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d",
+      "path": "skills/arch-diagram",
+      "sha256": "369853a9300f6f7357cd9e63f50355b7dcc8ba0d5c369262cb124b1d737028e8",
+      "windows_sha256": "369853a9300f6f7357cd9e63f50355b7dcc8ba0d5c369262cb124b1d737028e8",
+      "skills": {
+        ".": {
+          "condition": "仅使用可信 Chrome、ffmpeg 和已审本地 HTML。仅在独占环境启用本地调试接口。",
+          "findings": [
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/export.mjs", "lines": [8, 57] },
+            { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_JS_CHILD_PROCESS", "file": "scripts/lib.mjs", "lines": [2] }
+          ]
+        }
+      }
+    }
+  ]
+}

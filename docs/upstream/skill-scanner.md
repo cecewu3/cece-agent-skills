@@ -1,6 +1,6 @@
 # skill-scanner
 
-> **暂停安装** · 当前固定版本触发高危规则，已阻断。以下仅介绍原版用法。[检查结果与范围](../upstreams.md#holds)
+> **条件放行** · 限定隔离目录，先核实依赖。引用的攻击示例只能作为检测数据。[复核依据](../upstreams.md#holds)
 
 [作者原版 · getsentry/skills](https://github.com/getsentry/skills/tree/a582c51ee29d0f35e6ac321340796f77d43da733/skills/skill-scanner) · [中文安装说明](../../INSTALL.md#upstream)
 

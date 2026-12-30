@@ -1,6 +1,6 @@
 # pstack 中文使用指南
 
-> **暂停安装** · 当前固定版本触发高危规则，已阻断。以下仅介绍原版用法。[检查结果与范围](../upstreams.md#holds)
+> **条件放行** · 仅适用于分别核验过的 Cursor 和 Claude Code 整包。监视 PR、安装工具及加载视图模块前需单独确认授权。[复核依据](../upstreams.md#holds)
 
 Lauren Tan（poteto）创作的 [Cursor 官方 pstack 0.15.51](https://github.com/cursor/plugins/tree/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack)。这里提供 60 个主技能和 3 个 Benny 技能的中文用法，原始指令、代理、工作流和脚本由作者仓库提供。[英文指南](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/docs/guide/README.md) · [许可](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/LICENSE)
 

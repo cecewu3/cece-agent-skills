@@ -1,6 +1,7 @@
 """Offline contracts for upstream pinning, isolation, and metadata-only PRs."""
 
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -156,6 +157,32 @@ class UpstreamTests(unittest.TestCase):
                 temp.mkdtemp.return_value = str(root)
                 self.assertEqual(stage.prepare("demo", {"repo": "owner/repo", "base": BASE}, ["."]), 1)
             self.assertFalse(root.exists())
+
+    def test_conditional_reviews_are_scoped_to_current_pins(self):
+        manifest = sync.read_manifest()
+        policy = json.loads((ROOT / "scripts/upstream-reviews.json").read_text(encoding="utf-8"))
+        pins = {name: source for source in manifest["sources"] for name in source["targets"]}
+        seen = set()
+        for group in policy["reviews"]:
+            name = group["name"]
+            source = pins[name]
+            self.assertEqual((source["repo"], source["base"]), (group["repo"], group["base"]))
+            self.assertNotEqual(manifest["blocked"].get(name), source["base"])
+            self.assertTrue(any(sync.matches(group["path"], prefix) for prefix in source["targets"][name]))
+            for rel, item in group["skills"].items():
+                key = (name, group["path"], rel)
+                self.assertNotIn(key, seen)
+                seen.add(key)
+                self.assertTrue(item["condition"].strip())
+                for digest in ("sha256", "windows_sha256"):
+                    self.assertRegex(group[digest], "^[0-9a-f]{64}$")
+                    if rel != ".":
+                        self.assertRegex(item[digest], "^[0-9a-f]{64}$")
+                self.assertTrue(item["findings"])
+                for f in item["findings"]:
+                    self.assertIn(f["severity"], ("HIGH", "CRITICAL"))
+                    self.assertTrue(f["lines"] and all(type(n) is int and n > 0 for n in f["lines"]))
+                    self.assertNotIn("*", f["file"] + f["rule"])
 
     def test_blocked_pins_stop_before_fetch(self):
         with patch.object(stage, "prepare") as prepare:

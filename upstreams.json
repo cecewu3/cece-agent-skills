@@ -1,12 +1,8 @@
 {
   "reference_only": ["check-skills-zh", "cisco-skill-scanner"],
   "blocked": {
-    "pstack": "f99500fad55ea7f3fd1e54fc392364c0762321bc",
-    "brainstorming": "22f0b463e7a5e579904dd6211a520321035526f7",
     "skill-creator": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-    "skill-scanner": "a582c51ee29d0f35e6ac321340796f77d43da733",
-    "docx": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-    "arch-diagram": "0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d"
+    "docx": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
   },
   "sources": [
     {

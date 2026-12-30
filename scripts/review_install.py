@@ -341,6 +341,51 @@ def huawei_preflight_notice(staged):
     return notice
 
 
+def reviewed_upstream(source, digest, cisco, install):
+    """Match an audited snapshot and the entire multiset of high findings, never a rule alone."""
+    here = Path(__file__).resolve().parent
+    try:
+        policy = json.loads((here / 'upstream-reviews.json').read_text(encoding='utf-8'))
+        pins = json.loads((here.parent / 'upstreams.json').read_text(encoding='utf-8'))
+        if policy['scanner'] != CISCO_VERSION:
+            return None
+        key = 'windows_sha256' if os.name == 'nt' else 'sha256'
+        findings = [(f['severity'], f['rule_id'], f['file_path'], f['line_number'])
+                    for f in cisco['findings'] if f['severity'] in ('HIGH', 'CRITICAL')]
+        if not findings or any(not path or not line for _, _, path, line in findings):
+            return None
+        for group in policy['reviews']:
+            name = group['name']
+            plugin = name == 'pstack'
+            if plugin and (install or source.parent.name != 'skills' or source.parent.parent.name != name):
+                continue
+            if not plugin and name != source.name:
+                continue
+            relative = 'skills/' + source.name if plugin else '.'
+            item = group['skills'].get(relative)
+            if not item or (item if plugin else group)[key] != digest:
+                continue
+            active = [s for s in pins['sources'] if name in s['targets']]
+            if len(active) != 1 or pins['blocked'].get(name) == group['base']:
+                continue
+            pin = active[0]
+            if pin['repo'] != group['repo'] or pin['base'] != group['base']:
+                continue
+            if not any(group['path'] == path or group['path'].startswith(path + '/')
+                       for path in pin['targets'][name]):
+                continue
+            if plugin and snapshot_hash(source.parent.parent, collection=True) != group[key]:
+                continue
+            expected = [(f['severity'], f['rule'], f['file'], line)
+                        for f in item['findings'] for line in f['lines']]
+            if sorted(expected) == sorted(findings):
+                return {'repo': group['repo'], 'commit': group['base'], 'path': group['path'],
+                        'matched': len(expected), 'condition': item['condition']}
+    except (KeyError, ValueError, TypeError, AttributeError):
+        raise ReviewError('Invalid upstream review data.')
+    return None
+
+
 def review(args):
     source = args.skill.absolute()
     source_info = source.lstat()
@@ -378,6 +423,11 @@ def review(args):
         if not args.cisco_only:
             sentry = sentry_scan(staged, work, env)
             report['sentry'] = sentry
+            if blocked and args.upstream and sentry['coverage']['complete']:
+                decision = reviewed_upstream(source, digest, cisco, args.install)
+                if decision:
+                    report['conditional_review'] = decision
+                    blocked = False
             blocked = blocked or not sentry['coverage']['complete']
         require(snapshot_hash(staged) == digest, 'Staged files changed after copying or scanning.')
         if blocked:
@@ -423,6 +473,8 @@ def main():
     mode.add_argument('--cisco-only', action='store_true', help='run the supply-chain and Cisco gates; cannot install')
     mode.add_argument('--supply-chain-only', action='store_true',
                       help='offline indicator check of an unpacked skill or plugin tree; cannot install')
+    mode.add_argument('--upstream', action='store_true',
+                      help='apply exact pinned review records during a full scan or controlled install')
     parser.add_argument('--install', action='store_true')
     parser.add_argument('--agent', help='GitHub CLI agent id, e.g. codex')
     parser.add_argument('--scope', choices=('project', 'user'), default='project')

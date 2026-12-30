@@ -8,19 +8,37 @@
 
 <a id="holds"></a>
 
-## 首次检查及暂停范围
+## 原版安装前复核
 
-对本次迁移的 21 组独立原版及 pstack 的两份客户端目录做了隔离检查。23 组均未命中现有投毒特征。再用 Cisco CLI 2.3.2 的 balanced 策略和本地检查器扫描其中 148 个技能目录，含重复依赖和两个客户端中的同名技能。139 个进入人工复核，9 个被阻断。以下结果只适用于表中提交，不能证明存在投毒，也不代表其余版本没有风险。
+初筛 23 组原版均未命中当时的已知投毒特征。Cisco CLI 2.3.2（balanced）与本地检查器检查了 148 个技能目录，含重复依赖和两个客户端的同名技能。以下 9 个目录触发了 65 条高危或严重告警。逐项只读核对代码后，7 个目录的 61 条告警可在限定条件下接受，另外 2 个目录的 4 条告警保留阻断。未执行候选脚本，也未验证第三方运行时、下载的依赖或用户环境。
 
-| 暂停项 | 提交前缀 | 静态检查提示 |
-| --- | --- | --- |
-| pstack · Cursor 和 Claude Code | `f99500fad55e` | 两版的 poteto-mode 和 statechart 均涉及子进程调用或动态求值，整套暂停 |
-| brainstorming | `22f0b463e7a5` | 子进程调用 |
-| skill-creator、docx | `e4bb5d960d87` | 系统命令，docx 另有解包与执行组合告警 |
-| skill-scanner | `a582c51ee29d` | 远程获取与执行、敏感文件及提示词规则，检测器内的规则文本也可能产生误报 |
-| arch-diagram | `0fccfd4e4cf2` | 子进程调用 |
+| 原版目录 | Linux 目录 SHA-256 前缀 | 告警数 | 结论与使用条件 |
+| --- | --- | ---: | --- |
+| Cursor · poteto-mode | `0012cb06bcbd` | 6 | 条件放行。监视 PR 前核实 GitHub 权限、Bun 和依赖安装授权。 |
+| Claude Code · poteto-mode | `e002f395a9f1` | 6 | 条件放行。另核对 Claude Code 适配说明及实际工具权限。 |
+| Cursor · statechart | `7653bb48612e` | 15 | 条件放行。只处理可信规格、Lean 工程与已审视图模块。 |
+| Claude Code · statechart | `7653bb48612e` | 15 | 条件放行。相同代码，单独绑定 Claude Code 整包。 |
+| brainstorming | `4ce119fc4c92` | 1 | 条件放行。视觉助手需事先授权，仅使用默认启动器及本机回环地址。 |
+| arch-diagram | `369853a9300f` | 3 | 条件放行。使用可信浏览器、ffmpeg 和已审本地 HTML，录制时独占本机调试环境。 |
+| skill-scanner | `6e60ed367f78` | 15 | 条件放行。使用已审依赖。隔离待审材料，拒绝链接，检测样例只作为数据。 |
+| skill-creator | `c48659384820` | 1 | **暂停**。预览服务可能终止无关进程。 |
+| docx | `37b372f597ce` | 3 | **暂停**。不能验证复用的临时宏和兼容库是否来自当前原版。 |
 
-清单的 `blocked` 按技能名和完整提交阻断取回。上游后续提交仍会进入更新检查。仅在隔离副本对新候选完成全套检查与人工复核后，才可通过 PR 变更固定版本。即使新版本未列入暂停清单，取回时也必须通过扫描。原有改编版和已经安装的文件没有参与这次原版检查。
+### 复核依据
+
+- **pstack**　[Cursor](https://github.com/cursor/plugins/tree/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack) 和 [Claude Code](https://github.com/cursor/plugins/tree/f99500fad55ea7f3fd1e54fc392364c0762321bc/harness/pstack/claude-code) 的 `poteto-mode` 只有入口说明不同。`scripts/bootstrap.ts` 第 35、54 行按锁文件安装 Bun 依赖并重启工具。`scripts/watch-pr/github.ts` 用参数列表启动 GitHub CLI 查询 PR，另三处来自同目录的回归测试。依赖安装与持续监视须单独获准。
+- **statechart**　两版目录摘要相同。每版 11 条动态求值告警对应 `scripts/pipeline.ts` 第 57 行的图表编译函数、调用方与测试辅助函数。另 4 条来自启动工具链、工作进程和清理进程组的模块。注意 `scripts/worker.ts` 第 22、41 行确实会导入可选的视图模块，`scripts/run.ts` 第 195 行可能安装工具，运行前必须确认来源和权限。
+- **[brainstorming](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/brainstorming/scripts/server.cjs#L530-L548)**　可视化助手在用户选择打开后启动浏览器。默认启动器按参数传递 URL。自定义 `BRAINSTORM_OPEN_CMD` 会执行环境指定的命令，此用法不在放行范围。
+- **[arch-diagram](https://github.com/bassnova42/arch-diagram-skill/blob/0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d/skills/arch-diagram/scripts/export.mjs#L57-L96)**　`export.mjs` 和 `lib.mjs` 用 Chrome 渲染、ffmpeg 比较画面和编码。录制通过本机回环地址连接浏览器调试端口。仅对用户指定的可信内容使用。
+- **[skill-scanner](https://github.com/getsentry/skills/tree/a582c51ee29d0f35e6ac321340796f77d43da733/skills/skill-scanner)**　13 条出自提示注入检测样例。入口第 139 行是要求检查下载风险的文字。`scripts/scan_skill.py` 第 475 行遍历候选内 PNG 检查元数据。该处未见外发动作。运行时的 PyYAML 依赖须另行核实。
+- **[skill-creator](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/skill-creator/eval-viewer/generate_review.py#L288-L304)**　动态预览在第 440 行调用端口清理函数，按端口查找进程后直接发送终止信号，没有核对进程归属。静态导出分支会提前返回，但安装整个技能无法保证只走该分支。
+- **[docx](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/docx/scripts)**　入口第 47、53 行附近是编辑和解包说明。`accept_changes.py` 第 99 行启动 LibreOffice 初始化，符合正常用途。但同文件第 91–96 行可复用已有宏，`office/soffice.py` 第 38、146–154 行在受限环境可能复用临时动态库。固定包摘要不能覆盖这些运行时文件。等待上游调整或另行核实隔离方案。
+
+### 放行边界
+
+[复核记录](../scripts/upstream-reviews.json)仅由可信副本读取。完整扫描时匹配固定仓库、提交、路径、目录摘要、Cisco 版本和每一条高危或严重告警的级别、规则、文件、行号与次数。Windows 单列不含 Unix 执行位的预期摘要。pstack 还需匹配对应客户端整包摘要，禁止用该记录单装子技能。原始告警仍保留在报告中。无匹配记录时执行常规阻断规则。已知投毒特征、扫描错误、覆盖缺口仍会阻断。
+
+条件放行允许进入[安装前复核](../INSTALL.md#upstream)。脚本不强制控制运行时的工具和权限，使用者需核实上述条件。不会自动安装，也不会代替用户批准联网、进程操作或外部写入。上游换版时移除过期记录，重新复核。清单的 `blocked` 阻止取回对应提交，仍会检查新版本。
 
 ## 检查更新
 

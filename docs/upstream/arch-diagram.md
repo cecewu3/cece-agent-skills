@@ -1,6 +1,6 @@
 # arch-diagram
 
-> **暂停安装** · 当前固定版本触发高危规则，已阻断。以下仅介绍原版用法。[检查结果与范围](../upstreams.md#holds)
+> **条件放行** · 核实 Chrome 和 ffmpeg，使用可信 HTML。录制时需独占本机调试环境。[复核依据](../upstreams.md#holds)
 
 [作者原版 · bassnova42/arch-diagram-skill](https://github.com/bassnova42/arch-diagram-skill/tree/0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d/skills/arch-diagram) · [中文安装说明](../../INSTALL.md#upstream)
 

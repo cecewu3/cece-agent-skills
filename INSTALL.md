@@ -64,8 +64,15 @@ python3 -I scripts/prepare_upstream.py grill-me
 ```
 
 1. 从[固定清单](upstreams.json)指定的 GitHub 仓库和完整提交取出原始文件，核验 Git 对象和文件路径。不会检出工作树、运行作者脚本、自动安装或更改原版。
-2. 对完整目录初筛，再逐个扫描其中的 Skill。遇到高危、覆盖不全或检查出错时停止并清理本次暂存，整组暂停。不要删文件、改指令或改用在线安装绕过检查。
+2. 对完整目录初筛，再逐个扫描其中的 Skill。遇到未获复核放行的高危告警、覆盖不全或检查出错时停止并清理本次暂存，整组暂停。不要删文件、改指令或改用在线安装绕过检查。
 3. 成功仅表示 `REVIEW_REQUIRED`。在命令最后给出的临时目录**只读复核**所有指令、脚本、联网、依赖及授权。单独检查自动运行、动态下载和涉及凭据的操作。依赖或权限无法核实时暂停。复核通过后，按[受控安装](#先审查再安装)分别使用各自的目录与摘要，保留原始结构。完成后清理临时副本。
+
+**报告中出现 `conditional_review` 时**，先核对[逐项条件](docs/upstreams.md#holds)。准备脚本自动使用 `--upstream` 匹配可信记录。单独复扫和受控安装有条件放行的独立技能时也要加该参数。普通扫描和 CI 保留原始高危结论。只有在条件满足、人工复核通过后，才能执行下例第二条命令。将示例路径和摘要替换为实际值。
+
+```sh
+python3 -I /trusted/cece-agent-skills/scripts/review_install.py /staging/brainstorming --upstream
+python3 -I /trusted/cece-agent-skills/scripts/review_install.py /staging/brainstorming --upstream --install --agent codex --scope project --reviewed-sha256 REVIEWED_SHA256
+```
 
 [OpenAI check-skills](docs/upstream/check-skills-zh.md) 和 [Cisco CLI](docs/upstream/cisco-skill-scanner.md) 使用各自官方渠道，清单中的版本用于对照。检查实际版本和权限后再使用，不通过本脚本安装。其他工具和额外依赖也须单独确认来源与版本。
 
@@ -73,7 +80,7 @@ python3 -I scripts/prepare_upstream.py grill-me
 
 ## pstack 工程插件
 
-> **当前两个原版均暂停安装**。下列流程仅供后续通过审查的版本使用，当前命令会在下载前停止。[查看检查结果](docs/upstreams.md#holds)
+> **两个客户端固定版均有条件放行**。仅在整包及命中记录完全匹配时生效。首次使用前核实工具安装、PR 监视、可信工程和视图模块的授权。[查看检查结果](docs/upstreams.md#holds)
 
 从 [pstack 中文目录](docs/upstream/pstack.md)查找 60 个主技能和 3 个 Benny 自动化技能。按客户端二选一，两个目录都直接来自 Cursor 的固定提交。
 
@@ -222,7 +229,7 @@ python3 scripts/setup_env.py --all --system
 
 若我给了本地仓库、分支或 PR，使用指定副本或提交。否则读取默认分支并记录提交。默认仅安装本仓库 skills/ 目录里的技能。若我指定了名称或分类，只安装所选项。第三方项按中文指南和 INSTALL.md 的第三方原版流程取固定版本，保留作者文件原样。不要用同名搜索结果、旧改编包或浮动版本代替。插件和依赖须整组复核。
 
-先把候选放在不会被客户端加载的地方，按可信副本 INSTALL.md 的「先审查再安装」逐个扫描并复核。高危或复核未通过、扫描出错、覆盖不全时暂停该技能，列出原因和修复建议。对通过项安装同一已审快照；手动导入时告诉我该选哪一个包。
+先把候选放在不会被客户端加载的地方，按可信副本 INSTALL.md 的「先审查再安装」逐个扫描并复核。高危告警无匹配复核记录、复核未通过、扫描出错、覆盖不全时暂停该技能，列出原因和修复建议。对通过项安装同一已审快照；手动导入时告诉我该选哪一个包。
 
 识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
 

@@ -1,6 +1,6 @@
 # brainstorming
 
-> **暂停安装** · 当前固定版本触发高危规则，已阻断。以下仅介绍原版用法。[检查结果与范围](../upstreams.md#holds)
+> **条件放行** · 浏览器助手需征得同意。只在可信工作区使用本机回环地址和默认启动器。[复核依据](../upstreams.md#holds)
 
 [作者原版 · obra/superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/brainstorming) · [中文安装说明](../../INSTALL.md#upstream)
 

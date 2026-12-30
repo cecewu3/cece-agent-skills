@@ -1,6 +1,6 @@
 # docx
 
-> **暂停安装** · 当前固定版本触发高危规则，已阻断。以下仅介绍原版用法。[检查结果与范围](../upstreams.md#holds)
+> **暂停安装** · 文档转换可能加载来自临时目录的宏或兼容库，其来源无法由固定包确认。[复核依据](../upstreams.md#holds)
 
 [作者原版 · anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/docx) · [中文安装说明](../../INSTALL.md#upstream)
 
