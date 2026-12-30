@@ -1,12 +1,33 @@
 # 安装与调用
 
-从[首页分类表](README.md#按用途查找技能)选一个技能。已发版的技能可从 Release 的 **Assets** 下载同名 ZIP。要用最新合并的技能，可用 [README 的 Skills CLI 命令](README.md#单独安装技能)、下载 [main 的成功构建产物](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain)或安装源码副本。试用未合并改动时，取对应 PR 的构建产物或源码副本。入口、脚本、模板和参考资料都应取自所选版本。
+从[首页分类表](README.md#按用途查找技能)选择技能。链接指向 `skills/` 的是本仓库技能，按下文审查同一版本的源码或 Release 包。链接指向 `docs/upstream/` 的是[第三方原版](#upstream)，包括 [pstack](#pstack)，只提供中文用法与固定来源。历史版本 [v1.7.0](https://github.com/cecewu3/cece-agent-skills/releases/tag/v1.7.0) 的第三方 ZIP 是旧改编版。已有安装不会被自动替换，迁移时先备份，避免同时启用同名版本。
 
 ## 先审查再安装
 
-把待安装或更新的单个技能放到临时资料目录。如果下载的是 ZIP，先用能安全处理不可信压缩包的解压工具解开，找到直接包含 `SKILL.md` 的文件夹。让 Agent 从另一个可信项目开始审查，把候选保留在所有客户端的自动发现目录之外。
+**固定来源和版本。** 确认仓库所有者和版本，把下载内容放到所有客户端的自动发现目录之外。以 [v1.7.0 的 study-notion-skill.zip](https://github.com/cecewu3/cece-agent-skills/releases/download/v1.7.0/study-notion-skill.zip) 为例，在下载目录对比以下两行命令输出的 SHA-256。第一行用 GitHub CLI 读取发布记录，第二行计算本地文件摘要。摘要缺失或不一致时暂停安装，先核实来源。摘要一致仅能确认文件与发布记录相符。
 
-**第一次准备工具。** 从你信任的版本取得本仓库的完整副本，核对[审查脚本](scripts/review_install.py)和随附的[静态检查器](skills/skill-scanner/)。这份副本与待审技能分别存放。在独立 Python 环境安装 Cisco CLI，下面以已配置的 pipx 为例。安装依赖需要网络，基础扫描在本地进行。受控安装还需要支持 `gh skill install --from-local` 的 GitHub CLI。
+```sh
+gh api repos/cecewu3/cece-agent-skills/releases/tags/v1.7.0 --jq '.assets[] | select(.name=="study-notion-skill.zip") | .digest'
+python3 -I -c "import hashlib, pathlib; print('sha256:' + hashlib.sha256(pathlib.Path('study-notion-skill.zip').read_bytes()).hexdigest())"
+```
+
+**离线初筛。** 用安全的解压工具解开 ZIP。让 Agent 从另一个可信项目开始审查，使用独立取得并核对过的[审查脚本](scripts/review_install.py)。示例中的 v1.7.0 仅用作待审包，旧版脚本不含此选项。请替换路径，Windows 可将 `python3` 换为 `py -3`。单技能传入包含 `SKILL.md` 的目录，整套插件传入解压根目录，覆盖隐藏文件和技能目录之外的辅助脚本。
+
+```sh
+python3 -I /trusted/cece-agent-skills/scripts/review_install.py /staging/study-notion-skill --supply-chain-only
+```
+
+此模式仅使用 Python 标准库，不联网、不执行候选代码、不安装。规则参考 [JFrog 的 LeaderboardCoup 调查](https://github.com/jfrog/research/blob/1b7570a43458d278bd25b74214512b0b795c983b/post/leaderboardcoup-skills-sh-campaign-windows-infostealer.md#iocs)，检查已知文件哈希、主机、加载指令和脚本特征。按仓库策略，随包附带的 `node_modules` 文件和 npm 的 `preinstall`、`install`、`postinstall`、`prepare` 钩子也会阻断，命中策略不等于确认恶意。
+
+| 结果 | 下一步 |
+| --- | --- |
+| `NO_INDICATORS`（0） | 未命中当前规则。继续检查技能权限与行为，整套插件还要复核插件配置、命令和每个子技能。 |
+| `BLOCKED`（1） | 停止安装，隔离候选，按报告中的规则和相对路径核实来源。 |
+| `ERROR`（2） | 检查未完成。解决文件格式、链接、大小等问题后重新检查。 |
+
+以下单技能审查和受控安装都会自动执行初筛，已有审批摘要也不能跳过。整套插件没有自动安装入口。
+
+**第一次准备工具。** 从你信任的版本取得本仓库的完整副本，核对[审查脚本](scripts/review_install.py)和随附的[静态检查器](scripts/local_review/)。这份副本与待审技能分别存放。在独立 Python 环境安装 Cisco CLI，下面以已配置的 pipx 为例。安装依赖需要网络，基础扫描在本地进行。受控安装还需要支持 `gh skill install --from-local` 的 GitHub CLI。
 
 ```sh
 pipx install --python python3.12 "cisco-ai-skill-scanner==2.3.2"
@@ -18,7 +39,7 @@ pipx install --python python3.12 "cisco-ai-skill-scanner==2.3.2"
 python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-skill
 ```
 
-先看静态检查列出的文件和位置，再让审查者结合授权范围给出结论。可使用随包的[中文复核流程](skills/check-skills-zh/README.md)或已启用的 OpenAI 官方 `check-skills`。例如，查询用的 Skill 要写全局配置，就应说明具体用途、改动位置和原因；需要收窄权限时，在候选副本中修改，再从头扫描。缺失文件、未检查的内容及扫描失败要单列。云端 Agent 复核时，提交给模型的文件内容受该客户端的数据设置约束。
+先看静态检查列出的文件和位置，再让审查者结合授权范围给出结论。可使用[中文复核指南](docs/upstream/check-skills-zh.md)或已启用的 OpenAI 官方 `check-skills`。例如，查询用的 Skill 要写全局配置，就应说明具体用途、改动位置和原因。权限超出需求时停止使用，等待作者提供合适版本。缺失文件、未检查的内容及扫描失败要单列。云端 Agent 复核时，提交给模型的文件内容受该客户端的数据设置约束。
 
 **安装已复核的版本。** 确认复核结论为 `PASS` 后，把该次审查的目录摘要填入下方命令。这个摘要绑定技能内容，和下载 ZIP 本身的哈希有区别。安装入口会再次检查临时快照，并使用同一份快照调用 GitHub CLI。以后更新时重新审查新版本。
 
@@ -26,29 +47,92 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-skill --install --agent codex --scope project --reviewed-sha256 REVIEWED_SHA256
 ```
 
-此入口能阻断经它发起的安装。手动复制、网页上传以及直接执行 `gh skill install` 都由相应客户端处理。使用这些入口时，先完成上面的检查，再导入同一份已审材料。
+本仓库只能阻断经受控入口发起的安装。手动复制、网页上传、插件市场、`npx skills add` 和直接执行 `gh skill install` 都不会自动调用此脚本。需要确保内容与审查时一致时，使用受控入口或导入同一份已审材料，避免再次在线拉取。
 
 通过受控入口安装 `huawei-network-stack` 后，`INSTALLED` 报告中的 `browser_setup` 会给出浏览器选择指引。[浏览器设置](skills/huawei-network-stack/references/browser-setup.md)
 
 自动检查与语义复核有不同的覆盖范围。例如，含 DWG 或 XLS 二进制夹具的技能可能通过 Cisco 的高危阈值，但本地文本检查仍会将夹具列为未覆盖，受控入口此时会暂停。先取得能独立核实的材料，或由维护者提供可完整检查的变体，再为新快照复核。仅持有摘要不能消除覆盖缺口。
 
+<a id="upstream"></a>
+
+## 第三方原版
+
+**docx 和 skill-creator** 请直接使用[隔离运行入口](#isolated)。其他第三方原版按下列流程复核。
+
+准备 Git、Python 3.9+ 和[上文的 Cisco CLI](#先审查再安装)，确认可信的 `skill-scanner` 在 PATH 中，系统临时目录位于客户端自动发现范围之外。在可信的本仓库副本根目录运行，Windows 可以用 `py -3`。示例会取回 grill-me 和配套的 grilling。
+
+```sh
+python3 -I scripts/prepare_upstream.py grill-me
+```
+
+1. 从[固定清单](upstreams.json)指定的 GitHub 仓库和完整提交取出原始文件，核验 Git 对象和文件路径。不会检出工作树、运行作者脚本、自动安装或更改原版。
+2. 对完整目录初筛，再逐个扫描其中的 Skill。遇到未获复核放行的高危告警、覆盖不全或检查出错时停止并清理本次暂存，整组暂停。不要删文件、改指令或改用在线安装绕过检查。
+3. 成功仅表示 `REVIEW_REQUIRED`。在命令最后给出的临时目录**只读复核**所有指令、脚本、联网、依赖及授权。单独检查自动运行、动态下载和涉及凭据的操作。依赖或权限无法核实时暂停。复核通过后，按[受控安装](#先审查再安装)分别使用各自的目录与摘要，保留原始结构。完成后清理临时副本。
+
+**报告中出现 `conditional_review` 时**，先核对[逐项条件](docs/upstreams.md#holds)。准备脚本自动使用 `--upstream` 匹配可信记录。单独复扫和受控安装有条件放行的独立技能时也要加该参数。普通扫描和 CI 保留原始高危结论。只有在条件满足、人工复核通过后，才能执行下例第二条命令。将示例路径和摘要替换为实际值。
+
+```sh
+python3 -I /trusted/cece-agent-skills/scripts/review_install.py /staging/brainstorming --upstream
+python3 -I /trusted/cece-agent-skills/scripts/review_install.py /staging/brainstorming --upstream --install --agent codex --scope project --reviewed-sha256 REVIEWED_SHA256
+```
+
+[OpenAI check-skills](docs/upstream/check-skills-zh.md) 和 [Cisco CLI](docs/upstream/cisco-skill-scanner.md) 使用各自官方渠道，清单中的版本用于对照。检查实际版本和权限后再使用，不通过本脚本安装。其他工具和额外依赖也须单独确认来源与版本。
+
+<a id="isolated"></a>
+
+## docx 和 skill-creator 的隔离运行
+
+这两个原版只通过 [run_isolated.py](scripts/run_isolated.py) 调用。无需把原版放入 Agent 技能目录。普通取回、受控安装和原始扫描仍会阻断。若客户端只支持上传 Skill ZIP，无法提供这里的隔离保证。已安装的旧副本不受此工具控制。
+
+### 准备环境
+
+在可信副本的仓库根目录运行，准备 Git、Python 3.9+、[Cisco CLI 2.3.2](#先审查再安装) 和本机 Docker Engine 或 Docker Desktop。切换至 Linux 容器和本机 Docker context，清除 `DOCKER_HOST` 覆盖。Windows 可用 `py -3` 替代 `python3`。没有本机容器服务时停止，不回退到宿主机执行。
+
+首次准备镜像需要联网下载固定摘要的 Debian 基础镜像和 Debian 签名仓库中的 Python、LibreOffice、字体等软件包。系统软件包按构建时的软件源解析，Docker 会保留镜像缓存。每次任务都需要联网取回固定的官方 Git 提交并在本机扫描，不上传工作文档。构建时只传 [Dockerfile](scripts/isolated/Dockerfile)。
+
+### 选择一项操作
+
+下列示例使用相对路径，请换成实际文件。目标文件须为新文件，父目录须已存在。
+
+```sh
+python3 -I scripts/run_isolated.py docx validate proposal.docx validation.txt
+python3 -I scripts/run_isolated.py docx pdf proposal.docx preview.pdf
+python3 -I scripts/run_isolated.py docx accept-changes draft.docx accepted.docx
+python3 -I scripts/run_isolated.py skill-creator validate my-skill/SKILL.md skill-check.txt
+python3 -I scripts/run_isolated.py skill-creator static eval-workspace review.html
+```
+
+- **Word**　接受修订会生成新副本，使用前请核实所有修订都应被接受。导出后核对中文字体、分页和批注。只接收普通 DOCX，不接受启用宏的格式。文档校验失败时查看文本报告。
+- **技能**　校验只读取指定的 `SKILL.md`。静态报告请用独立评估目录，例如 `eval-workspace/case-1/outputs/answer.md`，可在同一级案例目录放 `eval_metadata.json`、`grading.json` 或 `transcript.md`。目录仅放已脱敏的评估材料，勿指向整个仓库。只导出提示、评分和文本结果。外层从官方 `--static` 产物提取数据并生成无脚本的只读 HTML，不含交互反馈、远程资源及二进制附件。不会启动网页服务、清理端口或调用模型。
+- **失败处理**　两项 `validate` 正常通过时返回 0。校验不通过时返回非零，报告以 `FAIL` 开头。扫描、运行或环境异常也会返回非零。先核对终端提示，不要把存在输出文件视为通过。
+
+### 安全边界
+
+[固定版本复核](docs/upstreams.md#holds)通过后，每次只给新容器传入本次核验的原版字节和指定输入。容器以非 root 用户运行，禁用外部网络，根文件系统只读，使用独立进程空间和空的内存临时目录。没有宿主目录挂载。容器退出后自动移除。脚本只接受上表操作，不接受任意命令、端口、脚本或附加参数。
+
+运行入口不提供通用的宿主机安装，也不限制手工下载、其他安装器或其他 Agent 的直接执行。请勿把任意客户材料交给未获授权的系统。
+
 <a id="pstack"></a>
 
 ## pstack 工程插件
 
-[pstack 中文目录](plugins/pstack/README.md)收录 60 个主技能和 3 个独立的 Benny 自动化技能。整套安装时保留目录结构。Benny 默认未启用，安装插件无需配置 Slack 或工单系统。
+> **两个客户端固定版均有条件放行**。仅在整包及命中记录完全匹配时生效。首次使用前核实工具安装、PR 监视、可信工程和视图模块的授权。[查看检查结果](docs/upstreams.md#holds)
 
-1. 在包含本次改动的版本中下载 `pstack.zip`。使用 Actions 的 `pstack-plugin` 产物时先解开外层 ZIP。也可在仓库根目录运行 `git archive -o pstack.zip HEAD:plugins pstack`，从当前提交导出。
-2. 解压到客户端不会自动加载的位置，核对[来源、改动和权限](plugins/pstack/UPSTREAM.md)。检查插件清单、代理定义和每个子技能，保留 `.cursor-plugin/` 与 `.claude-plugin/`。
-3. 按客户端加载并新建会话。下表中的 `./pstack` 指解压后的插件目录，使用仓库副本时替换为 `./plugins/pstack`。
+从 [pstack 中文目录](docs/upstream/pstack.md)查找 60 个主技能和 3 个 Benny 自动化技能。按客户端二选一，两个目录都直接来自 Cursor 的固定提交。
 
-| 客户端 | 加载 | 试用 |
+```sh
+python3 -I scripts/prepare_upstream.py pstack
+python3 -I scripts/prepare_upstream.py pstack --claude
+```
+
+按[第三方原版](#upstream)复核整组。逐项检查插件清单、代理、辅助脚本、工作流及 Benny 的外部操作。子技能扫描不能覆盖插件的所有行为。仅在整组通过后，用 `review_install.py <插件路径> --supply-chain-only` 重新核对整包摘要，使用同一份完整目录。以下 `./pstack` 指已审查的暂存目录中的插件文件夹。
+
+| 客户端 | 已审原版的加载方式 | 调用示例 |
 | --- | --- | --- |
-| Cursor | 将整个 `pstack/` 复制到 `~/.cursor/plugins/local/` 后重载窗口 | `/poteto-help 我应该怎样读懂一个新仓库？` |
+| Cursor | 将完整 `pstack/` 复制到 `~/.cursor/plugins/local/` 后重载窗口 | `/poteto-help 我应该怎样读懂一个新仓库？` |
 | Claude Code | `claude --plugin-dir ./pstack` | `/pstack:poteto-mode 只读解释这个项目如何打包。` |
-| Codex 等能读本地文件的助手 | 保留审核过的完整目录，在请求里指明路径 | `阅读 ./pstack/skills/how/SKILL.md，按它的流程追踪导出入口，只读分析。` |
 
-名称相同的两个技能用途不同。插件内的 [pstack/teach](plugins/pstack/skills/teach/README.md) 讲解实现与设计取舍，[独立 teach](skills/teach/README.md) 用于分课学习。避免把插件子目录逐项复制到同一个平铺目录。安装本地改编版时，请勿同时加载其他同名 pstack 插件。
+插件内的 [pstack/teach](docs/pstack/teach.md) 讲解实现与设计取舍，[独立 teach](docs/upstream/teach.md) 用于分课学习。不要把插件子目录逐项平铺到同一目录。
 
 <a id="huawei-plugins"></a>
 
@@ -166,7 +250,7 @@ python3 scripts/setup_env.py --all --system
 
 ## 网页客户端和无需命令行的安装
 
-1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `tavily-search.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
+1. **下载一个技能包。** 打开[最新正式版](https://github.com/cecewu3/cece-agent-skills/releases/latest)，在 **Assets** 中下载与分类表里技能同名的 ZIP，例如 `study-notion-skill.zip`，即可单独导入。试用尚未发布的 PR 时，在对应提交的 GitHub Actions 成功运行中下载 `skill-zips`，先解开外层 ZIP，再选择所需的技能包。
 2. **也可以自己压缩。** 解压[默认分支源码 ZIP](https://github.com/cecewu3/cece-agent-skills/archive/refs/heads/main.zip)，或打开已有本地副本。从所选版本的分类表定位技能目录。在本版中进入 `skills/`，选中需要的**单个技能文件夹**，使用系统文件管理器的“压缩为 ZIP”。打开包检查，第一层应为技能名文件夹，下一层能看到 `SKILL.md` 和随附资源。
 3. **导入并验证。** 例如在 Claude 网页版打开 **Customize → Skills**，上传选好的单技能 ZIP 并启用。开启新对话，明确点名该技能并尝试该技能使用指南里的案例。其他支持 ZIP 导入的客户端按其技能管理页的提示操作。[Claude 技能包说明](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
 
@@ -174,14 +258,14 @@ python3 scripts/setup_env.py --all --system
 
 ## 复制提示词安装
 
-将下面整段复制到你正在使用的 Agent 对话中。默认把仓库提供的全部 Skill 安装到当前项目。没有项目时，安装到客户端的个人技能目录。可以在末尾限定范围，例如 `只安装 study-notion-skill` 或 `只安装“资料检索与调研”分类`。
+将下面整段复制到你正在使用的 Agent 对话中。默认把本仓库 skills/ 下的全部 Skill 安装到当前项目。没有项目时，安装到客户端的个人技能目录。可以在末尾限定范围，例如 `只安装 study-notion-skill` 或 `只安装“资料检索与调研”分类`。
 
 ```text
 请从 https://github.com/cecewu3/cece-agent-skills 为我当前使用的 Agent 安装 Skill。
 
-若我给了本地仓库、分支或 PR，使用指定副本或提交；否则读取仓库默认分支，并记录本次读取的提交。从所选版本 README 的「按用途查找技能」打开技能链接，定位同目录的 SKILL.md。同一次安装使用同一份源码。默认安装全部 Skill。如果我指定了名称或分类，只安装所选技能。仅在我明确要求复现历史版本时使用旧提交或标签。
+若我给了本地仓库、分支或 PR，使用指定副本或提交。否则读取默认分支并记录提交。默认仅安装本仓库 skills/ 目录里的技能。若我指定了名称或分类，只安装所选项。第三方项按中文指南和 INSTALL.md 的第三方原版流程取固定版本，保留作者文件原样。不要用同名搜索结果、旧改编包或浮动版本代替。插件和依赖须整组复核。docx 和 skill-creator 只使用 INSTALL.md 的隔离运行入口，不要把这两个原版直接安装或复制到自动发现目录。
 
-先把候选放在不会被客户端加载的地方，按可信副本 INSTALL.md 的「先审查再安装」逐个扫描并复核。高危或复核未通过、扫描出错、覆盖不全时暂停该技能，列出原因和修复建议。对通过项安装同一已审快照；手动导入时告诉我该选哪一个包。
+先把候选放在不会被客户端加载的地方，按可信副本 INSTALL.md 的「先审查再安装」逐个扫描并复核。高危告警无匹配复核记录、复核未通过、扫描出错、覆盖不全时暂停该技能，列出原因和修复建议。对通过项安装同一已审快照；手动导入时告诉我该选哪一个包。
 
 识别当前客户端，按它支持的方式安装完整的 Skill 目录。默认安装到当前项目。没有当前项目时，使用该客户端的个人技能目录。已有同名 Skill 时，保留现有版本并告诉我。
 
@@ -218,24 +302,24 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 | 有待讨论的方案和读者问题 | 用 doc-coauthoring 在对话或 Markdown 里起草、请读者试读 | 让读者指出要做的决定、依据和下一步，记录仍答不出的问题 |
 | 有想法、方案草稿或需要客户确认的信息 | 用 grill-me 分轮讨论。需要别人补充事实时用 to-questionnaire 生成问卷。要选定做法时用 brainstorming 比较方案并整理设计说明 | 确认建议、已决定事项和待回答问题各自有据可查，设计说明里能找到验收条件 |
 | 需要为团队项目保留术语和长期决策 | 用 grill-with-docs 对照现有仓库访谈，再按授权更新术语表或架构决策记录。仅能聊天时可先拟出文档草稿 | 对照代码与原文核对术语，并确认决策记录写明选择、替代方案和理由 |
-| Agent 或本机软件能编辑 Office 文件 | 用 xlsx、pptx、docx 生成文件或修改副本；仅能聊天时可先取得公式、逐页提纲或正文 | 重新打开输出，核对公式结果、演示备注或 Word 段落。排版检查需打开文件查看或渲染页面 |
+| Agent 或本机软件能编辑 Office 文件 | 用 xlsx、pptx 处理表格和演示，Word 校验、接受修订与导出 PDF 使用 [隔离入口](#isolated) | 重新打开输出，核对公式结果、演示备注或 Word 段落。排版检查需打开文件查看或渲染页面 |
 | 有可读学习材料 | 生成 Markdown 学习笔记，自行导入或交给拥有 Notion 权限的同事 | 对照来源核对章节、示例及习题，注明草稿状态 |
 | 想跨多次对话学习同一主题 | 用 teach 在独立目录保存目标、资料、短课和学习记录。仅能聊天时可保存进度摘要，在下一次对话中提供 | 核对课程引用，完成一题新情境练习，并确认下次能从记录里继续 |
 | 客户端能读写指定 Notion 页面 | 写入笔记并保留原有学习记录 | 重新读取保存后的页面，核对正文和个人记录 |
 | 能查看图纸或已有图片 | 由本机 CAD 工具、桌面查看器或人工识图，整理带位置的客户问题 | 对照原图检查楼层、尺寸和截图位置，记录无法辨认的部分 |
 | 有可操作的浏览器及获授权的华为工程 | 保存点位、运行仿真，或由有权限的工程师按步骤操作 | 重新打开目标工程，核对点位、热力图和导出结果 |
 | 要核对华为数通参数，或已有待审的项目资料 | 用 huawei-datacom-advisor 查规格和适用版本，再选相应的规划、翻译或巡检技能核对脱敏材料 | 核对查询结果的型号、版本和出处。需要在线建项或上传时，先核对实际账号权限、目标项目和文件范围 |
-| 不确定该用哪个华为网络技能，或任务涉及多个生命周期阶段 | 点名 huawei-network-stack，给出问题和已有材料，由入口判断从审单、规划、配置、变更或运维的哪一步开始 | 核对已调用技能、证据和待确认项。整组安装后，列表应有一个入口和 17 项能力。[Stack 安装指南](skills/huawei-network-stack/README.md) |
+| 不确定该用哪个华为网络技能，或任务涉及多个生命周期阶段 | 点名 huawei-network-stack，给出问题和已有材料，由入口判断从审单、规划、配置、变更或运维的哪一步开始 | 核对已调用技能、证据和待确认项。整组安装后，列表应有一个入口和 19 项能力。[Stack 安装指南](skills/huawei-network-stack/README.md) |
 
 ## 使用 GitHub CLI 安装
 
-在目标 Git 项目内运行下面的示例。第一个参数指向本地仓库根目录，第二个参数填分类表中的技能名。本地安装使用当前检出的版本，需要支持 `gh skill install --from-local` 的 GitHub CLI。[GitHub CLI 安装手册](https://cli.github.com/manual/gh_skill_install)
+在目标 Git 项目内运行下面的示例。第一个参数指向本地仓库根目录，第二个参数填本仓库 skills/ 下已审查的技能名。本地安装使用当前检出的版本，需要支持 `gh skill install --from-local` 的 GitHub CLI。[GitHub CLI 安装手册](https://cli.github.com/manual/gh_skill_install)
 
 ```sh
-gh skill install "../cece-agent-skills" tavily-search --from-local --agent codex --scope project
+gh skill install "../cece-agent-skills" study-notion-skill --from-local --agent codex --scope project
 ```
 
-要把本地副本中的全部技能安装到这个项目，用 `--all` 替换上例的 `tavily-search`。安装后可在 `.agents/skills/<技能名>/README.md` 阅读对应案例。
+已逐一审查本地副本中的全部技能且确需整批安装时，用 `--all` 替换上例的 `study-notion-skill`。安装后可在 `.agents/skills/<技能名>/README.md` 阅读对应案例。
 
 **复现历史版本**时才使用下列两条固定版本命令。如果 `gh` 提示需要登录，先运行 `gh auth login`。
 

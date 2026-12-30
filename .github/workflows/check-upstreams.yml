@@ -1,0 +1,46 @@
+name: Check upstreams
+
+on:
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+    inputs:
+      open_pr:
+        description: "发现变化时创建一份待审草稿 PR"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-reviews
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.repository == 'cecewu3/cece-agent-skills' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check_upstreams.py
+            /upstreams.json
+            /docs/upstream/
+      - name: Compare pinned paths and propose a review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPEN_PR: ${{ github.event_name == 'schedule' || inputs.open_pr }}
+        run: |
+          args=()
+          if [[ "$OPEN_PR" == true ]]; then
+            args+=(--open-pr)
+          fi
+          python3 -I -B scripts/check_upstreams.py "${args[@]}"
