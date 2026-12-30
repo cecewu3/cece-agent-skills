@@ -12,7 +12,7 @@
 python3 -I scripts/prepare_upstream.py grill-me
 ```
 
-**上游安全复核**　pstack 两版、brainstorming、arch-diagram 和 skill-scanner 已有条件放行。docx 和 skill-creator 暂停安装。[逐项依据和适用条件](docs/upstreams.md#holds)
+**上游安全复核**　pstack 两版、brainstorming、arch-diagram 和 skill-scanner 已有条件放行。docx 和 skill-creator [仅限隔离运行](INSTALL.md#isolated)。[逐项依据和适用条件](docs/upstreams.md#holds)
 
 [上游版本与更新检查](docs/upstreams.md) · [pstack 说明](INSTALL.md#pstack) · [旧改编版 v1.7.0](https://github.com/cecewu3/cece-agent-skills/releases/tag/v1.7.0)
 
@@ -138,7 +138,7 @@ python3 scripts/check_env.py --inventory --mode detect
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [docx](docs/upstream/docx.md) | **暂停安装** · 套用 Word 模板，编辑段落和表格，核对版式。 |
+| [docx](docs/upstream/docx.md) | **隔离运行** · 校验 Word 文档、导出 PDF 或在副本上接受修订。 |
 | [xlsx](docs/upstream/xlsx.md) | 把清单或 CSV 整理成 Excel 预算表，检查公式和汇总值。 |
 | [pptx](docs/upstream/pptx.md) | 按模板制作 PowerPoint 汇报，核对版式和演讲者备注。 |
 | [pdf](docs/upstream/pdf.md) | 提取带页码的资料，处理扫描件、拆分附件或填写表单。 |
@@ -205,7 +205,7 @@ python3 scripts/check_env.py --inventory --mode detect
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [skill-creator](docs/upstream/skill-creator.md) | **暂停安装** · 编写或改进技能，用相同任务对比改版前后的效果。 |
+| [skill-creator](docs/upstream/skill-creator.md) | **隔离运行** · 校验技能入口，从评估结果生成离线静态报告。 |
 | [mcp-builder](docs/upstream/mcp-builder.md) | 把 API 或本地数据封装成 MCP 工具，验证客户端调用。 |
 
 ### 安装前安全审查

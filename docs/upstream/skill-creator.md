@@ -1,21 +1,24 @@
 # skill-creator
 
-> **暂停安装** · 动态预览可能终止占用端口的无关进程。[复核依据](../upstreams.md#holds)
+> **仅限隔离运行** · 保留原版，阻止直接安装。[复核依据](../upstreams.md#holds)
 
-[作者原版 · anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/skill-creator) · [中文安装说明](../../INSTALL.md#upstream)
+[作者原版 · anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/skill-creator) · [环境、限制和输入格式](../../INSTALL.md#isolated)
 
 ## 介绍
 
-编写或改进技能，用相同任务对比改版前后的效果。
+校验技能的 SKILL.md，并将已有评估结果汇总为离线只读报告。此入口不启动动态预览，也不运行待评估技能。
 
 ## 如何使用
 
-在本仓库根目录运行 `python3 -I scripts/prepare_upstream.py skill-creator`，按[安装说明](../../INSTALL.md#upstream)完成复核。
+在可信仓库根目录执行。需本机 Docker 的 Linux 容器、Git、Python 和 Cisco CLI。目标文件必须尚不存在。
 
-提供一个典型需求、应触发和不应触发的例子。确认评估脚本、模型调用及费用后再运行。
+```sh
+python3 -I scripts/run_isolated.py skill-creator validate my-skill/SKILL.md report.txt
+python3 -I scripts/run_isolated.py skill-creator static eval-workspace review.html
+```
 
 ## 使用案例
 
 ```text
-使用 skill-creator。为设备清单复核设计技能，先列出三个正例和两个反例。
+请用隔离入口检查 my-skill/SKILL.md，再将 eval-workspace 里的文本评估结果导出为 review.html。不启动服务或调用模型。
 ```

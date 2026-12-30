@@ -125,7 +125,7 @@ def supply_chain_rules(path, data, sha256):
             yield 'campaign-indicator'
 
 
-def snapshot_hash(root, destination=None, *, findings=None, collection=False):
+def snapshot_hash(root, destination=None, *, findings=None, collection=False, capture=None):
     """Hash the actual bytes read, optionally making an independent private copy."""
     digest = hashlib.sha256()
     entries_seen = total_bytes = files_seen = 0
@@ -174,7 +174,7 @@ def snapshot_hash(root, destination=None, *, findings=None, collection=False):
                     require(os.path.samestat(info, os.fstat(file_fd)), 'File changed during review.')
                     target = None if destination is None else opened.enter_context((destination / child).open('xb'))
                     content = hashlib.sha256()
-                    sample = bytearray() if findings is not None else None
+                    sample = bytearray() if findings is not None or capture is not None else None
                     size = 0
                     while chunk := source.read(1024 * 1024):
                         size += len(chunk)
@@ -186,7 +186,9 @@ def snapshot_hash(root, destination=None, *, findings=None, collection=False):
                         if target is not None:
                             target.write(chunk)
                 files_seen += 1
-                if sample is not None:
+                if capture is not None:
+                    capture[child.as_posix()] = bytes(sample)
+                if findings is not None:
                     for rule in supply_chain_rules(child, bytes(sample), content.hexdigest()):
                         location = child.as_posix()
                         if not location.isprintable() or len(location) > 300 or '##[' in location:
@@ -341,6 +343,16 @@ def huawei_preflight_notice(staged):
     return notice
 
 
+def exact_findings(cisco, item):
+    actual = [(f['severity'], f['rule_id'], f['file_path'], f['line_number'])
+              for f in cisco['findings'] if f['severity'] in ('HIGH', 'CRITICAL')]
+    if not actual or any(not path or not line for _, _, path, line in actual):
+        return 0
+    expected = [(f['severity'], f['rule'], f['file'], line)
+                for f in item['findings'] for line in f['lines']]
+    return len(expected) if sorted(expected) == sorted(actual) else 0
+
+
 def reviewed_upstream(source, digest, cisco, install):
     """Match an audited snapshot and the entire multiset of high findings, never a rule alone."""
     here = Path(__file__).resolve().parent
@@ -350,10 +362,6 @@ def reviewed_upstream(source, digest, cisco, install):
         if policy['scanner'] != CISCO_VERSION:
             return None
         key = 'windows_sha256' if os.name == 'nt' else 'sha256'
-        findings = [(f['severity'], f['rule_id'], f['file_path'], f['line_number'])
-                    for f in cisco['findings'] if f['severity'] in ('HIGH', 'CRITICAL')]
-        if not findings or any(not path or not line for _, _, path, line in findings):
-            return None
         for group in policy['reviews']:
             name = group['name']
             plugin = name == 'pstack'
@@ -376,11 +384,10 @@ def reviewed_upstream(source, digest, cisco, install):
                 continue
             if plugin and snapshot_hash(source.parent.parent, collection=True) != group[key]:
                 continue
-            expected = [(f['severity'], f['rule'], f['file'], line)
-                        for f in item['findings'] for line in f['lines']]
-            if sorted(expected) == sorted(findings):
+            matched = exact_findings(cisco, item)
+            if matched:
                 return {'repo': group['repo'], 'commit': group['base'], 'path': group['path'],
-                        'matched': len(expected), 'condition': item['condition']}
+                        'matched': matched, 'condition': item['condition']}
     except (KeyError, ValueError, TypeError, AttributeError):
         raise ReviewError('Invalid upstream review data.')
     return None
@@ -388,6 +395,8 @@ def reviewed_upstream(source, digest, cisco, install):
 
 def review(args):
     source = args.skill.absolute()
+    require(not args.install or source.name.casefold() not in ('docx', 'skill-creator'),
+            'This skill is restricted to scripts/run_isolated.py.')
     source_info = source.lstat()
     require(not link(source_info) and stat.S_ISDIR(source_info.st_mode),
             'Provide an unpacked skill directory, not a link or archive.')

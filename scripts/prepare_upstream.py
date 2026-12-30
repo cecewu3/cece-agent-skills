@@ -1,6 +1,7 @@
 """Stage pinned upstream Git blobs outside the project. No checkout, hooks or installation."""
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -100,17 +101,24 @@ def review(directory, digest):
     return 0
 
 
+@contextmanager
+def pinned_repo(source):
+    with tempfile.TemporaryDirectory(prefix="upstream-objects-") as tmp:
+        git(tmp, "init", "--bare", "--template=")
+        base = source["base"]
+        git(tmp, "-c", "fetch.fsckObjects=true", "fetch", "--no-tags", "--depth=1",
+            "https://github.com/" + source["repo"] + ".git", base)
+        if git(tmp, "rev-parse", "FETCH_HEAD^{commit}").decode().strip() != base:
+            raise ValueError("Wrong upstream commit")
+        yield tmp
+
+
 def prepare(name, source, paths):
     stage = Path(tempfile.mkdtemp(prefix="upstream-review-")).resolve()
     try:
         candidates = []
-        with tempfile.TemporaryDirectory(prefix="upstream-objects-") as tmp:
-            git(tmp, "init", "--bare", "--template=")
-            base = source["base"]
-            git(tmp, "-c", "fetch.fsckObjects=true", "fetch", "--no-tags", "--depth=1",
-                "https://github.com/" + source["repo"] + ".git", base)
-            if git(tmp, "rev-parse", "FETCH_HEAD^{commit}").decode().strip() != base:
-                raise ValueError("Wrong upstream commit")
+        base = source["base"]
+        with pinned_repo(source) as tmp:
             for path in paths:
                 directory = stage / (name if path == "." or name == "pstack" else path.rsplit("/", 1)[-1])
                 count = materialize(tmp, base if path == "." else base + ":" + path, directory)
@@ -148,6 +156,9 @@ def main():
     source, paths = targets[args.name]
     if args.claude and args.name != "pstack":
         parser.error("--claude is for pstack only")
+    if args.name in ("docx", "skill-creator"):
+        print("BLOCKED · 仅允许使用 scripts/run_isolated.py 的隔离操作。详见 INSTALL.md#isolated", file=sys.stderr)
+        return 1
     if manifest["blocked"].get(args.name) == source["base"]:
         print(f"BLOCKED · {args.name} 当前固定提交暂停使用。详见 docs/upstreams.md。", file=sys.stderr)
         return 1

@@ -1,5 +1,27 @@
 {
   "scanner": "2.3.2",
+  "isolated_only": {
+    "repo": "anthropics/skills",
+    "base": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+    "skills": {
+      "docx": {
+        "sha256": "37b372f597ce1e4048ab8e2fac48dbab5def5cb3e3078406b9419d1b7071a23f",
+        "windows_sha256": "5cbce9fcf60568b04f333c1964d8710ade0f5bcd32ff7dd300d396662827e4d6",
+        "findings": [
+          { "severity": "HIGH", "rule": "COMPOUND_EXTRACT_EXECUTE", "file": "SKILL.md", "lines": [47] },
+          { "severity": "HIGH", "rule": "COMPOUND_EXTRACT_EXECUTE", "file": "SKILL.md", "lines": [53] },
+          { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_OS_SYSTEM", "file": "scripts/accept_changes.py", "lines": [99] }
+        ]
+      },
+      "skill-creator": {
+        "sha256": "c48659384820a3ab555fb2561427c3090b6df31245a538da3ab984415cc05e75",
+        "windows_sha256": "1c676c0e545d521c21be4ffa0e7b0520dfb6c1d73486dcabdc4a8b92d01b78b2",
+        "findings": [
+          { "severity": "CRITICAL", "rule": "COMMAND_INJECTION_OS_SYSTEM", "file": "eval-viewer/generate_review.py", "lines": [291] }
+        ]
+      }
+    }
+  },
   "reviews": [
     {
       "name": "pstack",

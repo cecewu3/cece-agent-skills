@@ -1,21 +1,25 @@
 # docx
 
-> **暂停安装** · 文档转换可能加载来自临时目录的宏或兼容库，其来源无法由固定包确认。[复核依据](../upstreams.md#holds)
+> **仅限隔离运行** · 保留原版，阻止直接安装。[复核依据](../upstreams.md#holds)
 
-[作者原版 · anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/docx) · [中文安装说明](../../INSTALL.md#upstream)
+[作者原版 · anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/docx) · [环境、限制和输入格式](../../INSTALL.md#isolated)
 
 ## 介绍
 
-套用 Word 模板，编辑段落和表格，核对版式。
+Word 文档结构校验、导出 PDF 和接受修订。每次通过独立的 LibreOffice 环境处理文档副本。
 
 ## 如何使用
 
-在本仓库根目录运行 `python3 -I scripts/prepare_upstream.py docx`，按[安装说明](../../INSTALL.md#upstream)完成复核。
+在可信仓库根目录执行。需本机 Docker 的 Linux 容器、Git、Python 和 Cisco CLI。目标文件必须尚不存在。
 
-提供模板副本、需修改的位置和版式要求，先核对可用的编辑与渲染工具。
+```sh
+python3 -I scripts/run_isolated.py docx validate proposal.docx report.txt
+python3 -I scripts/run_isolated.py docx pdf proposal.docx preview.pdf
+python3 -I scripts/run_isolated.py docx accept-changes draft.docx accepted.docx
+```
 
 ## 使用案例
 
 ```text
-使用 docx。保持原页眉和编号，在副本中加入施工范围，导出后核对表格是否跨页。
+请通过仓库隔离入口校验 proposal.docx，通过后生成 preview.pdf。保留原文和修订，不要在宿主机执行原版脚本。
 ```

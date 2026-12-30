@@ -57,6 +57,8 @@ python -I /trusted/cece-agent-skills/scripts/review_install.py /staging/example-
 
 ## 第三方原版
 
+**docx 和 skill-creator** 请直接使用[隔离运行入口](#isolated)。其他第三方原版按下列流程复核。
+
 准备 Git、Python 3.9+ 和[上文的 Cisco CLI](#先审查再安装)，确认可信的 `skill-scanner` 在 PATH 中，系统临时目录位于客户端自动发现范围之外。在可信的本仓库副本根目录运行，Windows 可以用 `py -3`。示例会取回 grill-me 和配套的 grilling。
 
 ```sh
@@ -75,6 +77,40 @@ python3 -I /trusted/cece-agent-skills/scripts/review_install.py /staging/brainst
 ```
 
 [OpenAI check-skills](docs/upstream/check-skills-zh.md) 和 [Cisco CLI](docs/upstream/cisco-skill-scanner.md) 使用各自官方渠道，清单中的版本用于对照。检查实际版本和权限后再使用，不通过本脚本安装。其他工具和额外依赖也须单独确认来源与版本。
+
+<a id="isolated"></a>
+
+## docx 和 skill-creator 的隔离运行
+
+这两个原版只通过 [run_isolated.py](scripts/run_isolated.py) 调用。无需把原版放入 Agent 技能目录。普通取回、受控安装和原始扫描仍会阻断。若客户端只支持上传 Skill ZIP，无法提供这里的隔离保证。已安装的旧副本不受此工具控制。
+
+### 准备环境
+
+在可信副本的仓库根目录运行，准备 Git、Python 3.9+、[Cisco CLI 2.3.2](#先审查再安装) 和本机 Docker Engine 或 Docker Desktop。切换至 Linux 容器和本机 Docker context，清除 `DOCKER_HOST` 覆盖。Windows 可用 `py -3` 替代 `python3`。没有本机容器服务时停止，不回退到宿主机执行。
+
+首次准备镜像需要联网下载固定摘要的 Debian 基础镜像和 Debian 签名仓库中的 Python、LibreOffice、字体等软件包。系统软件包按构建时的软件源解析，Docker 会保留镜像缓存。每次任务都需要联网取回固定的官方 Git 提交并在本机扫描，不上传工作文档。构建时只传 [Dockerfile](scripts/isolated/Dockerfile)。
+
+### 选择一项操作
+
+下列示例使用相对路径，请换成实际文件。目标文件须为新文件，父目录须已存在。
+
+```sh
+python3 -I scripts/run_isolated.py docx validate proposal.docx validation.txt
+python3 -I scripts/run_isolated.py docx pdf proposal.docx preview.pdf
+python3 -I scripts/run_isolated.py docx accept-changes draft.docx accepted.docx
+python3 -I scripts/run_isolated.py skill-creator validate my-skill/SKILL.md skill-check.txt
+python3 -I scripts/run_isolated.py skill-creator static eval-workspace review.html
+```
+
+- **Word**　接受修订会生成新副本，使用前请核实所有修订都应被接受。导出后核对中文字体、分页和批注。只接收普通 DOCX，不接受启用宏的格式。文档校验失败时查看文本报告。
+- **技能**　校验只读取指定的 `SKILL.md`。静态报告请用独立评估目录，例如 `eval-workspace/case-1/outputs/answer.md`，可在同一级案例目录放 `eval_metadata.json`、`grading.json` 或 `transcript.md`。目录仅放已脱敏的评估材料，勿指向整个仓库。只导出提示、评分和文本结果。外层从官方 `--static` 产物提取数据并生成无脚本的只读 HTML，不含交互反馈、远程资源及二进制附件。不会启动网页服务、清理端口或调用模型。
+- **失败处理**　两项 `validate` 正常通过时返回 0。校验不通过时返回非零，报告以 `FAIL` 开头。扫描、运行或环境异常也会返回非零。先核对终端提示，不要把存在输出文件视为通过。
+
+### 安全边界
+
+[固定版本复核](docs/upstreams.md#holds)通过后，每次只给新容器传入本次核验的原版字节和指定输入。容器以非 root 用户运行，禁用外部网络，根文件系统只读，使用独立进程空间和空的内存临时目录。没有宿主目录挂载。容器退出后自动移除。脚本只接受上表操作，不接受任意命令、端口、脚本或附加参数。
+
+运行入口不提供通用的宿主机安装，也不限制手工下载、其他安装器或其他 Agent 的直接执行。请勿把任意客户材料交给未获授权的系统。
 
 <a id="pstack"></a>
 
@@ -227,7 +263,7 @@ python3 scripts/setup_env.py --all --system
 ```text
 请从 https://github.com/cecewu3/cece-agent-skills 为我当前使用的 Agent 安装 Skill。
 
-若我给了本地仓库、分支或 PR，使用指定副本或提交。否则读取默认分支并记录提交。默认仅安装本仓库 skills/ 目录里的技能。若我指定了名称或分类，只安装所选项。第三方项按中文指南和 INSTALL.md 的第三方原版流程取固定版本，保留作者文件原样。不要用同名搜索结果、旧改编包或浮动版本代替。插件和依赖须整组复核。
+若我给了本地仓库、分支或 PR，使用指定副本或提交。否则读取默认分支并记录提交。默认仅安装本仓库 skills/ 目录里的技能。若我指定了名称或分类，只安装所选项。第三方项按中文指南和 INSTALL.md 的第三方原版流程取固定版本，保留作者文件原样。不要用同名搜索结果、旧改编包或浮动版本代替。插件和依赖须整组复核。docx 和 skill-creator 只使用 INSTALL.md 的隔离运行入口，不要把这两个原版直接安装或复制到自动发现目录。
 
 先把候选放在不会被客户端加载的地方，按可信副本 INSTALL.md 的「先审查再安装」逐个扫描并复核。高危告警无匹配复核记录、复核未通过、扫描出错、覆盖不全时暂停该技能，列出原因和修复建议。对通过项安装同一已审快照；手动导入时告诉我该选哪一个包。
 
@@ -266,7 +302,7 @@ Codex、Gemini CLI、OpenCode 和 Pi 都可以从 `~/.agents/skills/` 读取同�
 | 有待讨论的方案和读者问题 | 用 doc-coauthoring 在对话或 Markdown 里起草、请读者试读 | 让读者指出要做的决定、依据和下一步，记录仍答不出的问题 |
 | 有想法、方案草稿或需要客户确认的信息 | 用 grill-me 分轮讨论。需要别人补充事实时用 to-questionnaire 生成问卷。要选定做法时用 brainstorming 比较方案并整理设计说明 | 确认建议、已决定事项和待回答问题各自有据可查，设计说明里能找到验收条件 |
 | 需要为团队项目保留术语和长期决策 | 用 grill-with-docs 对照现有仓库访谈，再按授权更新术语表或架构决策记录。仅能聊天时可先拟出文档草稿 | 对照代码与原文核对术语，并确认决策记录写明选择、替代方案和理由 |
-| Agent 或本机软件能编辑 Office 文件 | 用 xlsx、pptx、docx 生成文件或修改副本；仅能聊天时可先取得公式、逐页提纲或正文 | 重新打开输出，核对公式结果、演示备注或 Word 段落。排版检查需打开文件查看或渲染页面 |
+| Agent 或本机软件能编辑 Office 文件 | 用 xlsx、pptx 处理表格和演示，Word 校验、接受修订与导出 PDF 使用 [隔离入口](#isolated) | 重新打开输出，核对公式结果、演示备注或 Word 段落。排版检查需打开文件查看或渲染页面 |
 | 有可读学习材料 | 生成 Markdown 学习笔记，自行导入或交给拥有 Notion 权限的同事 | 对照来源核对章节、示例及习题，注明草稿状态 |
 | 想跨多次对话学习同一主题 | 用 teach 在独立目录保存目标、资料、短课和学习记录。仅能聊天时可保存进度摘要，在下一次对话中提供 | 核对课程引用，完成一题新情境练习，并确认下次能从记录里继续 |
 | 客户端能读写指定 Notion 页面 | 写入笔记并保留原有学习记录 | 重新读取保存后的页面，核对正文和个人记录 |
