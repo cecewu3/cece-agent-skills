@@ -1,24 +1,28 @@
 # Cece 的 Agent Skills
 
-面向学习、办公、软件工程和企业网络交付的 [Agent Skills](https://agentskills.io/specification) 合集。提供 53 个独立技能、[pstack 工程插件](plugins/pstack/README.md)和华为数通、安全两套 Stack。
+面向学习、办公、软件工程和企业网络交付的 [Agent Skills](https://agentskills.io/specification) 合集。维护 30 个本仓库技能（含华为数通、安全两套 Stack），另提供 23 份上游使用说明和[pstack 工程插件](docs/upstream/pstack.md)的中文指南。
 
 [版本下载](https://github.com/cecewu3/cece-agent-skills/releases/latest) · [安装指南](INSTALL.md) · [技能目录](#按用途查找技能) · [华为协作](#huawei-stack-flow) · [来源](SOURCES.md)
 
 ## 安装与调用
 
-首次安装或更新，推荐从 [cecewu3/cece-agent-skills 的 Releases](https://github.com/cecewu3/cece-agent-skills/releases) 选择固定版本，核对 ZIP 的 SHA-256，在客户端不会自动加载的目录[审查技能和插件](INSTALL.md#先审查再安装)。同名技能可能来自不同作者，勿凭排行榜判断来源。
+**第三方原版**　从[分类目录](#按用途查找技能)选择中文指南。准备 Python 3.9+、Git 和 [Cisco CLI](INSTALL.md#先审查再安装)，在可信仓库根目录按固定提交取原版，隔离扫描后[人工复核和安装](INSTALL.md#upstream)。下方命令不会安装或运行上游脚本。
+
+```sh
+python3 -I scripts/prepare_upstream.py grill-me
+```
+
+**暂停安装**　pstack 两个客户端版本及 5 个独立技能触发静态扫描高危规则，见[固定版本检查结果](docs/upstreams.md#holds)。
+
+[上游版本与更新检查](docs/upstreams.md) · [pstack 说明](INSTALL.md#pstack) · [旧改编版 v1.7.0](https://github.com/cecewu3/cece-agent-skills/releases/tag/v1.7.0)
 
 ### 单独安装技能
 
-以 `grill-me` 为例，下载该版本的 `grill-me.zip`，审查通过后用[受控安装入口](INSTALL.md#先审查再安装)安装。也可以在客户端[导入同一份 ZIP](INSTALL.md#网页客户端和无需命令行的安装)，或[手动复制已审目录](INSTALL.md#手动安装)。
-
-**可选的 Skills CLI 方式**　安装 Node.js 后可在项目目录运行以下命令并选择客户端。此命令会在线获取内容，未锁定版本，也不会触发本仓库的安装前检查。需要安装已审版本时请使用上面的方式。
+**本仓库技能**　从 [Releases](https://github.com/cecewu3/cece-agent-skills/releases) 选择固定版本，下载 `study-notion-skill.zip` 等本仓库技能包，先[核对摘要并审查](INSTALL.md#先审查再安装)。也可使用以下在线命令，它会重新获取内容，无法保证版本固定或自动触发检查。
 
 ```sh
-npx skills add cecewu3/cece-agent-skills --skill grill-me
+npx skills add cecewu3/cece-agent-skills --skill study-notion-skill
 ```
-
-> 在新会话中输入「用 grill-me 帮我梳理办公室网络改造需求。逐项问我，最后列出已确认的条件和待办事项。」
 
 <a id="整套安装华为网络-stack"></a><a id="整套安装华为安全-stack"></a>
 
@@ -78,9 +82,9 @@ python3 scripts/check_env.py --inventory --mode detect
 
 ## 按用途查找技能
 
-**[pstack 工程插件](plugins/pstack/README.md)**　[60 个技能与 3 个自动化技能](plugins/pstack/README.md#技能目录) · [安装与调用](INSTALL.md#pstack) · [选择技能](plugins/pstack/skills/poteto-help/README.md) · [任务调度](plugins/pstack/skills/poteto-mode/README.md)
+**[pstack 工程插件](docs/upstream/pstack.md)**　[60 个技能与 3 个自动化技能](docs/upstream/pstack.md#技能目录) · [安装与调用](INSTALL.md#pstack) · [选择技能](docs/pstack/poteto-help.md) · [任务调度](docs/pstack/poteto-mode.md)
 
-下方是 [53 个独立技能](skills/)。展开分类，点击技能名查看中文指南、调用示例和来源。
+下方包含 [30 个本仓库技能](skills/)及 [23 份上游指南](docs/upstream/)。展开分类，点击技能名查看中文指南、调用示例和来源。
 
 <details>
 <summary><strong>学习与调研</strong> · 查证原文、整理笔记、安排课程</summary>
@@ -89,16 +93,16 @@ python3 scripts/check_env.py --inventory --mode detect
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [tavily-search](skills/tavily-search/README.md) | 查证具体问题，核对原文、日期和适用范围。 |
-| [tavily-research](skills/tavily-research/README.md) | 综合多份材料，写出带引文、分歧和待核项的研究报告。 |
+| [tavily-search](docs/upstream/tavily-search.md) | 查证具体问题，核对原文、日期和适用范围。 |
+| [tavily-research](docs/upstream/tavily-research.md) | 综合多份材料，写出带引文、分歧和待核项的研究报告。 |
 
 ### 学习与笔记
 
 | 技能 | 适用场景 |
 | --- | --- |
 | [study-notion-skill](skills/study-notion-skill/README.md) | 把网页、书籍或课程整理成 Markdown 笔记，按需写入 Notion。 |
-| [academy-guide](skills/academy-guide/README.md) | 查找适合个人学习或团队培训的 Claude 官方课程。 |
-| [teach](skills/teach/README.md) | 把学习目标拆成短课，用练习和复习记录跟踪进度。 |
+| [academy-guide](docs/upstream/academy-guide.md) | 查找适合个人学习或团队培训的 Claude 官方课程。 |
+| [teach](docs/upstream/teach.md) | 把学习目标拆成短课，用练习和复习记录跟踪进度。 |
 
 </details>
 
@@ -109,11 +113,11 @@ python3 scripts/check_env.py --inventory --mode detect
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [grill-me](skills/grill-me/README.md) | 分轮追问关键取舍，整理决定和待确认项。 |
-| [to-questionnaire](skills/to-questionnaire/README.md) | 把缺失的信息整理成可发给客户或同事的问卷。 |
-| [brainstorming](skills/brainstorming/README.md) | 比较可行方案，明确范围、成本、风险和验收条件。 |
-| [grill-with-docs](skills/grill-with-docs/README.md) | 结合项目资料访谈，按授权更新术语表和架构决策记录。 |
-| [arch-diagram](skills/arch-diagram/README.md) | 从组件、阶段和数据流生成可编辑的架构图或流程图。 |
+| [grill-me](docs/upstream/grill-me.md) | 分轮追问关键取舍，整理决定和待确认项。 |
+| [to-questionnaire](docs/upstream/to-questionnaire.md) | 把缺失的信息整理成可发给客户或同事的问卷。 |
+| [brainstorming](docs/upstream/brainstorming.md) | **暂停安装** · 比较可行方案，明确范围、成本、风险和验收条件。 |
+| [grill-with-docs](docs/upstream/grill-with-docs.md) | 结合项目资料访谈，按授权更新术语表和架构决策记录。 |
+| [arch-diagram](docs/upstream/arch-diagram.md) | **暂停安装** · 从组件、阶段和数据流生成可编辑的架构图或流程图。 |
 
 </details>
 
@@ -124,20 +128,20 @@ python3 scripts/check_env.py --inventory --mode detect
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [doc-coauthoring](skills/doc-coauthoring/README.md) | 协作起草提案、决策说明或讲义，检查读者能否理解。 |
-| [internal-comms](skills/internal-comms/README.md) | 把工作记录整理成周报、管理简报或团队 FAQ。 |
-| [humanizer-zh](skills/humanizer-zh/README.md) | 润色中文稿，保留事实、引文和结论的确定程度。 |
-| [humanizer](skills/humanizer/README.md) | 润色英文邮件和技术说明，保留原有语气、术语和数据。 |
-| [ux-writing](skills/ux-writing/README.md) | 核对界面提示、报错、命令行帮助和 README。 |
+| [doc-coauthoring](docs/upstream/doc-coauthoring.md) | 协作起草提案、决策说明或讲义，检查读者能否理解。 |
+| [internal-comms](docs/upstream/internal-comms.md) | 把工作记录整理成周报、管理简报或团队 FAQ。 |
+| [humanizer-zh](docs/upstream/humanizer-zh.md) | 润色中文稿，保留事实、引文和结论的确定程度。 |
+| [humanizer](docs/upstream/humanizer.md) | 润色英文邮件和技术说明，保留原有语气、术语和数据。 |
+| [ux-writing](docs/upstream/ux-writing.md) | 核对界面提示、报错、命令行帮助和 README。 |
 
 ### 办公文件
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [docx](skills/docx/README.md) | 套用 Word 模板，编辑段落和表格，核对版式。 |
-| [xlsx](skills/xlsx/README.md) | 把清单或 CSV 整理成 Excel 预算表，检查公式和汇总值。 |
-| [pptx](skills/pptx/README.md) | 按模板制作 PowerPoint 汇报，核对版式和演讲者备注。 |
-| [pdf](skills/pdf/README.md) | 提取带页码的资料，处理扫描件、拆分附件或填写表单。 |
+| [docx](docs/upstream/docx.md) | **暂停安装** · 套用 Word 模板，编辑段落和表格，核对版式。 |
+| [xlsx](docs/upstream/xlsx.md) | 把清单或 CSV 整理成 Excel 预算表，检查公式和汇总值。 |
+| [pptx](docs/upstream/pptx.md) | 按模板制作 PowerPoint 汇报，核对版式和演讲者备注。 |
+| [pdf](docs/upstream/pdf.md) | 提取带页码的资料，处理扫描件、拆分附件或填写表单。 |
 
 </details>
 
@@ -201,16 +205,16 @@ python3 scripts/check_env.py --inventory --mode detect
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [skill-creator](skills/skill-creator/README.md) | 编写或改进技能，用相同任务对比改版前后的效果。 |
-| [mcp-builder](skills/mcp-builder/README.md) | 把 API 或本地数据封装成 MCP 工具，验证客户端调用。 |
+| [skill-creator](docs/upstream/skill-creator.md) | **暂停安装** · 编写或改进技能，用相同任务对比改版前后的效果。 |
+| [mcp-builder](docs/upstream/mcp-builder.md) | 把 API 或本地数据封装成 MCP 工具，验证客户端调用。 |
 
 ### 安装前安全审查
 
 | 技能 | 适用场景 |
 | --- | --- |
-| [skill-scanner](skills/skill-scanner/README.md) | 按 Sentry 方法做本地静态检查，生成中文修复建议。 |
-| [check-skills-zh](skills/check-skills-zh/README.md) | 结合用途和权限复核风险，区分误报、越权和未检查项。 |
-| [cisco-skill-scanner](skills/cisco-skill-scanner/README.md) | 用 Cisco CLI 在本地或 CI 阻断高危发现和扫描失败。 |
+| [skill-scanner](docs/upstream/skill-scanner.md) | **暂停安装** · 按 Sentry 原版流程检查技能并复核静态发现。 |
+| [check-skills-zh](docs/upstream/check-skills-zh.md) | 结合用途和权限复核风险，区分误报、越权和未检查项。 |
+| [cisco-skill-scanner](docs/upstream/cisco-skill-scanner.md) | 用 Cisco CLI 在本地或 CI 阻断高危发现和扫描失败。 |
 
 </details>
 
@@ -220,7 +224,7 @@ python3 scripts/check_env.py --inventory --mode detect
 - **做学习笔记**　用 `tavily-search` 找原文，`tavily-research` 对比不同观点，再用 `study-notion-skill` 整理笔记和自测题。
 - **写客户方案**　用 `grill-me` 梳理需求，`to-questionnaire` 整理客户问卷，再用 `doc-coauthoring` 把已确认的决定写进方案。
 - **做预算汇报**　用 `pdf` 从规格书提取带页码的参数，`xlsx` 汇总数量与预算，核对后交给 `pptx` 制作演示文稿。
-- **接入设备清单**　用 `mcp-builder` 创建只读查询工具，按[样本](skills/mcp-builder/examples/ap-inventory.json)验证找到记录、查无记录和编号错误三种情况。
+- **接入设备清单**　用 `mcp-builder` 创建只读查询工具，用虚构数据验证找到记录、查无记录和编号错误三种情况。
 
 </details>
 
@@ -266,6 +270,8 @@ python3 scripts/check_env.py --inventory --mode detect
 
 ## 维护与贡献
 
+第三方技能只维护[固定来源清单](upstreams.json)及[独立中文指南](docs/upstreams.md)。本仓库的安装包和插件不包含第三方原版。
+
 <details>
 <summary><strong>贡献指南</strong> · 新增技能、校验、打包与发布</summary>
 
@@ -292,13 +298,7 @@ python3 scripts/package_huawei_stack.py --stack security --output-dir plugin-dis
 <details>
 <summary><strong>关系图源文件</strong> · 编辑与重建</summary>
 
-按 [arch-diagram 指南](skills/arch-diagram/README.md)准备环境。编辑[双向调用](docs/images/huawei-stack-handoff.spec.json)、[数通](docs/images/huawei-stack-flow.spec.json)或[安全](docs/images/huawei-security-stack-flow.spec.json)图稿，在仓库根目录生成新图，核对后再替换原图。
-
-```sh
-python3 skills/arch-diagram/scripts/render.py docs/images/huawei-stack-handoff.spec.json handoff-new.png --scale 2
-python3 skills/arch-diagram/scripts/render.py docs/images/huawei-stack-flow.spec.json network-new.png --scale 2
-python3 skills/arch-diagram/scripts/render.py docs/images/huawei-security-stack-flow.spec.json security-new.png --scale 2
-```
+[双向调用](docs/images/huawei-stack-handoff.spec.json) · [数通](docs/images/huawei-stack-flow.spec.json) · [安全](docs/images/huawei-security-stack-flow.spec.json)。旧图由 [v1.7.0 改编工具](https://github.com/cecewu3/cece-agent-skills/tree/v1.7.0/skills/arch-diagram) 生成。使用 [arch-diagram 原版](docs/upstream/arch-diagram.md) 重建时请按原版 Node.js 工具说明核对图稿格式，先预览再替换。
 
 </details>
 

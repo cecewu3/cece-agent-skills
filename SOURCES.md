@@ -1,20 +1,30 @@
 # 技能来源索引
 
-**整套插件**　[pstack](plugins/pstack/README.md) 由 Lauren Tan 创作，基于 [Cursor 官方 0.15.51](https://github.com/cursor/plugins/tree/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack) 改编。详见[变更与权限](plugins/pstack/UPSTREAM.md)和 [MIT 许可](plugins/pstack/LICENSE)。
+## 第三方原版
 
-**独立技能**　点技能名可查看安装包内的来源说明，核对采用的提交、参考范围、本地改动及适用的许可。第二列链接到上游项目或本仓库的首次收录记录。
+[原版安装与检查](INSTALL.md#upstream) · [固定版本与更新策略](docs/upstreams.md) · [旧改编版来源](https://github.com/cecewu3/cece-agent-skills/blob/v1.7.0/SOURCES.md)
+
+| 固定来源 | 中文使用说明 |
+| --- | --- |
+| [cursor/plugins](https://github.com/cursor/plugins/tree/f99500fad55ea7f3fd1e54fc392364c0762321bc) | [pstack](docs/upstream/pstack.md) |
+| [anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba) | [academy-guide](docs/upstream/academy-guide.md) · [doc-coauthoring](docs/upstream/doc-coauthoring.md) · [docx](docs/upstream/docx.md) · [internal-comms](docs/upstream/internal-comms.md) · [mcp-builder](docs/upstream/mcp-builder.md) · [pdf](docs/upstream/pdf.md) · [pptx](docs/upstream/pptx.md) · [skill-creator](docs/upstream/skill-creator.md) · [xlsx](docs/upstream/xlsx.md) |
+| [bassnova42/arch-diagram-skill](https://github.com/bassnova42/arch-diagram-skill/tree/0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d) | [arch-diagram](docs/upstream/arch-diagram.md) |
+| [blader/humanizer](https://github.com/blader/humanizer/tree/b48c832f0f809c1b5658edbb838c2521b72f2413) | [humanizer](docs/upstream/humanizer.md) |
+| [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh/tree/f4518a8eab97b8bfebc66a89d34320a89bef6930) | [humanizer-zh](docs/upstream/humanizer-zh.md) |
+| [getsentry/skills](https://github.com/getsentry/skills/tree/a582c51ee29d0f35e6ac321340796f77d43da733) | [skill-scanner](docs/upstream/skill-scanner.md) |
+| [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643) | [grill-me](docs/upstream/grill-me.md) · [grill-with-docs](docs/upstream/grill-with-docs.md) · [teach](docs/upstream/teach.md) · [to-questionnaire](docs/upstream/to-questionnaire.md) |
+| [obra/superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7) | [brainstorming](docs/upstream/brainstorming.md) |
+| [scarletkc/agents](https://github.com/scarletkc/agents/tree/8e149b335e963954e9c4bafba00eedbd7de060ed) | [ux-writing](docs/upstream/ux-writing.md) |
+| [tavily-ai/skills](https://github.com/tavily-ai/skills/tree/ec39437f3b4abe9b3ae52604f2c95cb852927ce6) | [tavily-research](docs/upstream/tavily-research.md) · [tavily-search](docs/upstream/tavily-search.md) |
+| [openai/plugins](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40) | [check-skills-zh](docs/upstream/check-skills-zh.md) |
+| [cisco-ai-defense/skill-scanner](https://github.com/cisco-ai-defense/skill-scanner/tree/f7824651ffeb9b89f7682ddd97d6fba8fe9c10b1) | [cisco-skill-scanner](docs/upstream/cisco-skill-scanner.md) |
+
+OpenAI 的 check-skills 和 Cisco CLI 使用官方入口。check-skills-zh 及 cisco-skill-scanner 为旧目录名。本仓库的[安装前检查工具](scripts/local_review/UPSTREAM.md)单独维护，不改写原版文件。
+
+## 本仓库技能
 
 | 技能及来源说明 | 作者或项目 | 收录方式 |
 | --- | --- | --- |
-| [academy-guide](skills/academy-guide/UPSTREAM.md) | [Anthropic][anthropic] | 改编官方 Academy 学习资源指引。 |
-| [arch-diagram](skills/arch-diagram/UPSTREAM.md) | [bassnova42 · RokoAI](https://github.com/bassnova42/arch-diagram-skill/tree/0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d) | 改编 v1.3.0 的架构梳理与主题渲染，补充中文指南和离线校验。 |
-| [brainstorming](skills/brainstorming/UPSTREAM.md) | [Jesse Vincent · Superpowers][superpowers] | 改编目标访谈、方案比较和设计确认流程，支持独立使用。 |
-| [check-skills-zh](skills/check-skills-zh/UPSTREAM.md) | Cece Agent Skills，参考 [OpenAI Codex Security](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/codex-security) | 本仓库独立编写的中文安装审查流程，出处链接到官方原版。 |
-| [cisco-skill-scanner](skills/cisco-skill-scanner/UPSTREAM.md) | Cece Agent Skills，工具来自 [Cisco AI Defense](https://github.com/cisco-ai-defense/skill-scanner) | 本仓库为独立发布的 Cisco CLI 编写使用指南，记录固定发行版及阻断条件。 |
-| [doc-coauthoring](skills/doc-coauthoring/UPSTREAM.md) | Cece Agent Skills，方法参考 [Anthropic][anthropic] | 本仓库独立编写协作流程和示例。 |
-| [docx](skills/docx/UPSTREAM.md) | [Anthropic][anthropic] | 改编 Word 文档工作流。 |
-| [grill-me](skills/grill-me/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 合并原入口与分轮访谈流程，提供可单独安装的版本。 |
-| [grill-with-docs](skills/grill-with-docs/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 整合分轮访谈、项目术语表和架构决策记录流程。 |
 | [huawei-boq-review](skills/huawei-boq-review/UPSTREAM.md) | wuchenchen | 用户提供的售前配单审核和参数核验工作流。 |
 | [huawei-campus-network-planning](skills/huawei-campus-network-planning/UPSTREAM.md) | wuchenchen · Gemini 4 Neon | 用户提供的 eN Master 园区网规划技能。 |
 | [huawei-cloudfabric-dcn-planning](skills/huawei-cloudfabric-dcn-planning/UPSTREAM.md) | wuchenchen | 用户提供的 CloudFabric 与智算网络离线规划工具。 |
@@ -44,23 +54,4 @@
 | [huawei-nip-asg-content-security](skills/huawei-nip-asg-content-security/UPSTREAM.md) | wuchenchen | 审查 IPS、应用管控和 TLS 检查范围与误报。 |
 | [huawei-hisec-threat-ops](skills/huawei-hisec-threat-ops/UPSTREAM.md) | wuchenchen | 归并现有安全告警和日志，整理需人工核验的处置线索。 |
 | [huawei-nac-zerotrust-security](skills/huawei-nac-zerotrust-security/UPSTREAM.md) | wuchenchen | 复核 802.1X、MAB、Portal、RADIUS 和园区准入。 |
-| [humanizer](skills/humanizer/UPSTREAM.md) | [Siqi Chen（blader）](https://github.com/blader/humanizer) | 改编英文 Humanizer v4.0.0。 |
-| [humanizer-zh](skills/humanizer-zh/UPSTREAM.md) | [歸藏（op7418）](https://github.com/op7418/Humanizer-zh) | 改编中文版，其上游参考英文 Humanizer v3.0.0。 |
-| [internal-comms](skills/internal-comms/UPSTREAM.md) | [Anthropic][anthropic] | 改编团队沟通工作流和四类模板。 |
-| [mcp-builder](skills/mcp-builder/UPSTREAM.md) | [Anthropic][anthropic] | 改编 MCP 服务设计与验收指南，加入合成 AP 清单、只读示例服务和离线用例。 |
-| [pdf](skills/pdf/UPSTREAM.md) | [Anthropic][anthropic] | 改编 PDF 处理与表单工作流。 |
-| [pptx](skills/pptx/UPSTREAM.md) | [Anthropic][anthropic] | 改编演示文稿工作流和幻灯片文本读取脚本。 |
-| [skill-creator](skills/skill-creator/UPSTREAM.md) | [Anthropic][anthropic] | 改编技能编写、校验与评估方法。 |
-| [skill-scanner](skills/skill-scanner/UPSTREAM.md) | [Sentry](https://github.com/getsentry/skills) | 根据上游安装前扫描工作流提供本地静态检查与中文修复报告。 |
 | [study-notion-skill](skills/study-notion-skill/UPSTREAM.md) | Cece · [首次收录](https://github.com/cecewu3/cece-agent-skills/commit/a1e2fe9b2eea014612a3d6d2c12093363dcbb85d) | 本仓库维护的学习资料审阅与笔记工作流。 |
-| [tavily-research](skills/tavily-research/UPSTREAM.md) | [Tavily][tavily] | 改编多轮检索、核实分歧和撰写调研报告的流程。 |
-| [tavily-search](skills/tavily-search/UPSTREAM.md) | [Tavily][tavily] | 改编搜索技能，参考同项目的网页提取与站点检索指引。 |
-| [teach](skills/teach/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 改编跨会话学习、资料核对、短课和学习记录流程。 |
-| [to-questionnaire](skills/to-questionnaire/UPSTREAM.md) | [Matt Pocock][matt-pocock] | 改编面向指定收件人的需求问卷流程和模板。 |
-| [ux-writing](skills/ux-writing/UPSTREAM.md) | [scarletkc/agents](https://github.com/scarletkc/agents) | 改编用户可见文案与文档审校指引。 |
-| [xlsx](skills/xlsx/UPSTREAM.md) | [Anthropic][anthropic] | 改编工作簿编制、公式与结果校验流程。 |
-
-[anthropic]: https://github.com/anthropics/skills
-[matt-pocock]: https://github.com/mattpocock/skills
-[superpowers]: https://github.com/obra/superpowers
-[tavily]: https://github.com/tavily-ai/skills

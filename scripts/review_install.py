@@ -16,7 +16,7 @@ import tempfile
 
 
 CISCO_VERSION = '2.3.2'
-SENTRY = Path(__file__).resolve().parents[1] / 'skills/skill-scanner/scripts/scan_skill.py'
+SENTRY = Path(__file__).resolve().parent / 'local_review/scan_skill.py'
 LEVELS = ('SAFE', 'INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL')
 TIMEOUT = 180
 MAX_ENTRIES = 4096

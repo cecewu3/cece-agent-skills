@@ -1,0 +1,133 @@
+{
+  "reference_only": ["check-skills-zh", "cisco-skill-scanner"],
+  "blocked": {
+    "pstack": "f99500fad55ea7f3fd1e54fc392364c0762321bc",
+    "brainstorming": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "skill-creator": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+    "skill-scanner": "a582c51ee29d0f35e6ac321340796f77d43da733",
+    "docx": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+    "arch-diagram": "0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d"
+  },
+  "sources": [
+    {
+      "repo": "cursor/plugins",
+      "id": 1140229822,
+      "base": "f99500fad55ea7f3fd1e54fc392364c0762321bc",
+      "channel": "main",
+      "targets": {
+        "pstack": ["pstack", "harness/pstack"]
+      }
+    },
+    {
+      "repo": "anthropics/skills",
+      "id": 1061953414,
+      "base": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "channel": "main",
+      "targets": {
+        "academy-guide": ["skills/academy-guide"],
+        "doc-coauthoring": ["skills/doc-coauthoring"],
+        "docx": ["skills/docx"],
+        "internal-comms": ["skills/internal-comms"],
+        "mcp-builder": ["skills/mcp-builder"],
+        "pdf": ["skills/pdf"],
+        "pptx": ["skills/pptx"],
+        "skill-creator": ["skills/skill-creator"],
+        "xlsx": ["skills/xlsx"]
+      }
+    },
+    {
+      "repo": "bassnova42/arch-diagram-skill",
+      "id": 1436775112,
+      "base": "0fccfd4e4cf20a91a3041b53a8e5fd3a93d0bc0d",
+      "channel": "main",
+      "targets": {
+        "arch-diagram": ["skills/arch-diagram"]
+      }
+    },
+    {
+      "repo": "blader/humanizer",
+      "id": 1136666433,
+      "base": "b48c832f0f809c1b5658edbb838c2521b72f2413",
+      "channel": "main",
+      "targets": {
+        "humanizer": ["."]
+      }
+    },
+    {
+      "repo": "op7418/Humanizer-zh",
+      "id": 1137212306,
+      "base": "f4518a8eab97b8bfebc66a89d34320a89bef6930",
+      "channel": "main",
+      "targets": {
+        "humanizer-zh": ["."]
+      }
+    },
+    {
+      "repo": "getsentry/skills",
+      "id": 1128612043,
+      "base": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "channel": "main",
+      "targets": {
+        "skill-scanner": ["skills/skill-scanner"]
+      }
+    },
+    {
+      "repo": "mattpocock/skills",
+      "id": 1148788086,
+      "base": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "channel": "main",
+      "targets": {
+        "grill-me": ["skills/productivity/grill-me", "skills/productivity/grilling"],
+        "grill-with-docs": ["skills/engineering/grill-with-docs", "skills/productivity/grilling", "skills/engineering/domain-modeling"],
+        "teach": ["skills/productivity/teach"],
+        "to-questionnaire": ["skills/productivity/to-questionnaire", "docs/productivity/to-questionnaire.md"]
+      }
+    },
+    {
+      "repo": "obra/superpowers",
+      "id": 1073224795,
+      "base": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "channel": "main",
+      "targets": {
+        "brainstorming": ["skills/brainstorming"]
+      }
+    },
+    {
+      "repo": "scarletkc/agents",
+      "id": 1297980145,
+      "base": "8e149b335e963954e9c4bafba00eedbd7de060ed",
+      "channel": "main",
+      "targets": {
+        "ux-writing": ["skills/ux-writing"]
+      }
+    },
+    {
+      "repo": "tavily-ai/skills",
+      "id": 1140169825,
+      "base": "ec39437f3b4abe9b3ae52604f2c95cb852927ce6",
+      "channel": "main",
+      "targets": {
+        "tavily-research": ["skills/tasks/tavily-research", "skills/core/tavily-search"],
+        "tavily-search": ["skills/core/tavily-search"]
+      }
+    },
+    {
+      "repo": "openai/plugins",
+      "id": 1172963839,
+      "base": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "channel": "main",
+      "targets": {
+        "check-skills-zh": ["plugins/codex-security/skills/check-skills", "plugins/codex-security/.codex-plugin/plugin.json"]
+      }
+    },
+    {
+      "repo": "cisco-ai-defense/skill-scanner",
+      "id": 1144727401,
+      "base": "f7824651ffeb9b89f7682ddd97d6fba8fe9c10b1",
+      "channel": "release",
+      "targets": {
+        "cisco-skill-scanner": ["."]
+      }
+    }
+  ]
+}

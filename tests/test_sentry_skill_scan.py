@@ -1,4 +1,4 @@
-"""Review a synthetic candidate through the distributed scanner's actual CLI."""
+"""Review a synthetic candidate through the repository scanner's actual CLI."""
 
 import json
 import os
@@ -9,8 +9,7 @@ import tempfile
 import unittest
 
 
-SCANNER = (Path(__file__).resolve().parents[1] / "skills" / "skill-scanner"
-           / "scripts" / "scan_skill.py")
+SCANNER = Path(__file__).resolve().parents[1] / "scripts/local_review/scan_skill.py"
 
 
 class LocalSkillReview(unittest.TestCase):

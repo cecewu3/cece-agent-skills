@@ -12,15 +12,7 @@ permissions:
 
 jobs:
   scan:
-    name: ${{ matrix.scan_name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - scan_name: Cisco skill security scan
-            collection: skills
-          - scan_name: Cisco pstack security scan
-            collection: pstack
+    name: Cisco skill security scan
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -53,10 +45,9 @@ jobs:
       - name: Scan every skill before running repository code
         shell: bash
         env:
-          COLLECTION: ${{ matrix.collection }}
           # Only the exact pre-gate tool may bootstrap from the pinned new copy.
           LEGACY_SHA256: 704ce89d888638e8d397fd71f9ade408f1b7a7a7733fb03eb97a28d2662c941d
-          BOOTSTRAP_SHA256: 73d699ddabc8ec50578e123927ea785552349cdeb3298c4db7f4e4c3c9fc3577
+          BOOTSTRAP_SHA256: c82e9776e71b30d8267fff12a6d78dc995a2cf8d1a90dcdf0b9116360f98a9e8
         run: |
           set -euo pipefail
           scratch=$(mktemp -d "$RUNNER_TEMP/skill-scan.XXXXXXXX")
@@ -71,30 +62,15 @@ jobs:
           fi
 
           # Include hidden plugin metadata, commands and helpers outside skill folders.
-          tree="$candidate/skills"
-          if [[ "$COLLECTION" == pstack ]]; then
-            tree="$candidate/plugins"
-          fi
-          python -I -B review_install.py "$tree" --supply-chain-only
+          python -I -B review_install.py "$candidate/skills" --supply-chain-only
+          python -I -B review_install.py "$candidate/plugins" --supply-chain-only
 
           python -I -m venv venv
           venv/bin/python -I -m pip --isolated install --disable-pip-version-check \
             --index-url https://pypi.org/simple cisco-ai-skill-scanner==2.3.2
 
           shopt -s nullglob dotglob
-          roots=("$candidate/skills")
-          if [[ "$COLLECTION" == pstack ]]; then
-            plugin="$candidate/plugins/pstack"
-            for parent in "$candidate/plugins" "$plugin" "$plugin/automations" "$plugin/automations/benny"; do
-              [[ -d "$parent" && ! -L "$parent" ]]
-            done
-            roots=("$plugin/skills" "$plugin/automations/benny/skills")
-          fi
-          targets=()
-          for root in "${roots[@]}"; do
-            [[ -d "$root" && ! -L "$root" ]]
-            targets+=("$root"/*)
-          done
+          targets=("$candidate/skills"/*)
           count=0
           status=0
           for skill in "${targets[@]}"; do
@@ -134,7 +110,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python -m pip install PyYAML ezdxf "Pillow>=10.1" xlrd openpyxl python-docx python-pptx pypdf pdfplumber reportlab "mcp>=1.12,<2"
+        run: python -m pip install PyYAML ezdxf "Pillow>=10.1" xlrd openpyxl python-docx reportlab
       - name: Test skill packages and offline workflows
         run: python -m unittest discover -s tests -v
 
@@ -167,14 +143,6 @@ jobs:
           path: plugin-dist/*.zip
           if-no-files-found: error
 
-      - name: Bundle pstack as a single plugin
-        run: git archive -o pstack.zip HEAD:plugins pstack
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pstack-plugin
-          path: pstack.zip
-          if-no-files-found: error
-
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: package
@@ -189,10 +157,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: huawei-stack-plugins
-          path: dist
-      - uses: actions/download-artifact@v4
-        with:
-          name: pstack-plugin
           path: dist
       - name: Publish the tested skill packages
         env:
