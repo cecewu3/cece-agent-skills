@@ -121,26 +121,57 @@ jobs:
   package:
     needs: check
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      previous: ${{ steps.plan.outputs.previous }}
+      digests: ${{ steps.assets.outputs.digests }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: ${{ github.ref == 'refs/heads/main' && '0' || '1' }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/package_skills.py --output-dir dist
+      - name: Decide version on main (manual runs only preview)
+        id: plan
+        if: >-
+          github.repository == 'cecewu3/cece-agent-skills' &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            args+=(--before "$BEFORE")
+          fi
+          python3 -I -B scripts/release_plan.py --previous "$previous" --head "$GITHUB_SHA" \
+            "${args[@]}" --output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build and verify all release ZIPs
+        id: assets
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          version="${version:-0.0.0}"
+          python scripts/package_skills.py --output-dir dist
+          python scripts/package_huawei_stack.py --version "$version" --output-dir plugin-dist
+          python scripts/package_huawei_stack.py --stack security --version "$version" --output-dir plugin-dist
+          python3 -I -B scripts/release_assets.py --version "$version" --output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: skill-zips
           path: dist/*.zip
           if-no-files-found: error
-      - name: Build the Huawei Stack plugins
-        shell: bash
-        run: |
-          version=0.0.0
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            version="${GITHUB_REF_NAME#v}"
-          fi
-          python scripts/package_huawei_stack.py --version "$version" --output-dir plugin-dist
-          python scripts/package_huawei_stack.py --stack security --version "$version" --output-dir plugin-dist
       - uses: actions/upload-artifact@v4
         with:
           name: huawei-stack-plugins
@@ -148,12 +179,29 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: package
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref_type == 'tag' ||
+       (github.repository == 'cecewu3/cece-agent-skills' &&
+        github.ref == 'refs/heads/main' && needs.package.outputs.tag != ''))
+    concurrency:
+      group: publish-skills
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        if: github.ref == 'refs/heads/main'
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/release_plan.py
+            /scripts/publish_release.py
       - uses: actions/download-artifact@v4
         with:
           name: skill-zips
@@ -162,7 +210,17 @@ jobs:
         with:
           name: huawei-stack-plugins
           path: dist
-      - name: Publish the tested skill packages
+      - name: Publish from the verified main commit
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          PREVIOUS: ${{ needs.package.outputs.previous }}
+          RELEASE_TAG: ${{ needs.package.outputs.tag }}
+          DIGESTS: ${{ needs.package.outputs.digests }}
+        run: python3 -I -B scripts/publish_release.py
+      - name: Publish a maintainer-supplied tag
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
