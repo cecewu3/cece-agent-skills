@@ -187,6 +187,25 @@ def child(tasks, library):
         probe("xlrd", test_xlrd, missing="xlrd")
 
 
+def _run_worker(command, work, env):
+    work = Path(work)
+    work.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="wlan-python-", dir=work) as scratch:
+        child_env = dict(env, XDG_CACHE_HOME=scratch, MPLCONFIGDIR=scratch,
+                         TEMP=scratch, TMP=scratch, TMPDIR=scratch, PYTHONUTF8="1")
+        return subprocess.run(command, capture_output=True, timeout=45, cwd=scratch, env=child_env)
+
+
+def _collect_rows(result, keys, by_key):
+    for line in result.splitlines():
+        try:
+            item = json.loads(line)
+        except (ValueError, UnicodeError):
+            continue
+        if isinstance(item, dict) and item.get("key") in keys and "detail" in item and "status" in item:
+            by_key.setdefault(item["key"], item)
+
+
 def check_python(executable, tasks, work, env, sheetjs=None):
     """在独立临时目录运行，保留 venv 的解释器路径和成功完成的逐项结果。"""
     keys = ["python"] + [key for task, group in TASK_KEYS.items() if task in tasks for key in group]
@@ -195,38 +214,37 @@ def check_python(executable, tasks, work, env, sheetjs=None):
         executable = os.path.abspath(executable)
     else:
         executable = shutil.which(executable, path=env.get("PATH", "")) or executable
-    command = [executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), "--worker",
-               ",".join(sorted(tasks)), os.path.abspath(sheetjs) if sheetjs else ""]
-    result = b""
-    reason = "解释器未完成该项检查"
+    worker = [executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), "--worker"]
+    library = os.path.abspath(sheetjs) if sheetjs else ""
+    pending = set(tasks)
+    by_key = {}
     failure = "FAILED"
-    try:
-        work = Path(work)
-        work.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(prefix="wlan-python-", dir=work) as scratch:
-            child_env = dict(env, XDG_CACHE_HOME=scratch, MPLCONFIGDIR=scratch,
-                             TEMP=scratch, TMP=scratch, TMPDIR=scratch, PYTHONUTF8="1")
-            run = subprocess.run(command, capture_output=True, timeout=45, cwd=scratch, env=child_env)
-            result = run.stdout
+    for attempt in range(2):
+        reason = "解释器未完成该项检查"
+        command = worker + [",".join(sorted(pending)), library if "sheetjs" not in by_key else ""]
+        try:
+            run = _run_worker(command, work, env)
+        except subprocess.TimeoutExpired as exc:
+            _collect_rows(exc.stdout or b"", keys, by_key)
+            reason = "解释器或探测步骤超时"
+            # Only retry unfinished task groups. Keep every reported result, including failures.
+            pending = {task for task in pending if any(k not in by_key for k in TASK_KEYS[task])}
+            if not pending or ("python" in by_key and by_key["python"]["status"] != "PASS"):
+                break
+            continue
+        except FileNotFoundError:
+            failure, reason = "MISSING", "找不到指定解释器或其启动所需文件"
+        except OSError as exc:
+            reason = f"无法运行探测（{type(exc).__name__}）"
+        else:
+            _collect_rows(run.stdout, keys, by_key)
             if run.returncode:
                 reason = f"解释器未正常完成，退出码 {run.returncode}"
-    except subprocess.TimeoutExpired as exc:
-        result = exc.stdout or b""
-        reason = "解释器或探测步骤超时"
-    except FileNotFoundError:
-        failure, reason = "MISSING", "找不到指定解释器或其启动所需文件"
-    except OSError as exc:
-        reason = f"无法运行探测（{type(exc).__name__}）"
-    by_key = {}
-    for line in result.splitlines():
-        try:
-            item = json.loads(line)
-        except (ValueError, UnicodeError):
-            continue
-        if isinstance(item, dict) and item.get("key") in keys and "detail" in item and "status" in item:
-            by_key[item["key"]] = item
+        break
     found = by_key.setdefault("python", row("python", failure, reason))
     found["path"] = executable
+    if attempt:
+        found["detail"] = f"{found['detail']}（首次探测超时，已重试一次）"
     if found["status"] != "PASS":
         reason = "所选 Python 解释器未通过启动或版本检查（需要 3.9+）"
     return [by_key.get(key, row(key, "UNTESTED", reason)) for key in keys]
