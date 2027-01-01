@@ -283,7 +283,7 @@ python3 scripts/check_env.py --inventory --mode detect
 
 **Codex 复核**　连接 GitHub 后，在 Codex 的 Code review 设置中为本仓库启用自动审查。需要复核草稿时，可由维护者评论 `@codex review 请按仓库规则用中文审查`。详见[审查约定](AGENTS.md)。规则报告、Codex 意见和 CI 结果分别核对。
 
-**[低风险自动合并](docs/auto-merge.md)**　只处理维护者的小范围文字勘误和可重建的机器人差异清单。须同步主分支、审查无发现且全部适用检查通过。草稿或带标签的 PR 保留人工处理，不自动发布。
+**[低风险自动合并](docs/auto-merge.md)**　只处理维护者的小范围文字勘误和可重建的机器人差异清单。须同步主分支、审查无发现且全部适用检查通过。草稿或带标签的 PR 保留人工处理。
 
 在 Git 工作副本根目录运行。测试使用 Python 3.9+，完整依赖见[检查工作流](.github/workflows/check-skills.yml)。Windows 可将 `python3` 换成 `py -3`。
 
@@ -295,7 +295,7 @@ python3 scripts/package_huawei_stack.py --output-dir plugin-dist --version 1.0.0
 python3 scripts/package_huawei_stack.py --stack security --output-dir plugin-dist --version 1.0.0
 ```
 
-打包脚本只读取 Git 已跟踪的文件。将示例版本换成目标版本，使用干净的工作副本。推送 `v1.0.0` 格式的新标签后，CI 通过技能和插件目录的离线供应链检查、Cisco 扫描、三平台测试和打包检查才会发布 Release。
+**[自动版本发布](docs/releases.md)**　纯文档、测试和仓库流程变更不发版。推送到 `main` 后，新增技能等入口升次版本，修订已有功能升补丁版本，移除入口交由维护者决定。发布前须通过供应链检查、Cisco 扫描、三平台测试和打包校验。打包只读取 Git 跟踪的文件，使用干净的工作副本并将示例版本换成目标版本。
 
 试用 [main 构建](https://github.com/cecewu3/cece-agent-skills/actions/workflows/check-skills.yml?query=branch%3Amain)时，解开 `skill-zips` 或 `huawei-stack-plugins` 外层压缩包，再选择单技能或客户端包。
 

@@ -168,7 +168,7 @@ def checks(head, branch):
             require(check["app"]["id"] == 15368, "检查来源不是 GitHub Actions")
             suite[1].add(check["name"])
             if suite[0] == CI and check["name"] == "release" and check["conclusion"] == "skipped":
-                continue  # Only the tag-only release job is inapplicable.
+                continue  # Release is inapplicable to PRs and topic branches.
         require(check["conclusion"] == "success", "检查未通过或意外跳过")
     for path, names in suites.values():
         require((REQUIRED_JOBS if path == CI else {"request"}) <= names, "必要检查项不完整")
