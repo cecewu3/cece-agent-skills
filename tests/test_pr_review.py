@@ -120,6 +120,37 @@ class TestReview(unittest.TestCase):
             review.main()
             inspect.assert_called_once_with(25, True)
 
+    def test_pr_event_matches_head_only(self):
+        current = sample()
+        current["number"] = 25
+        old = deepcopy(current)
+        old["number"] = 99
+        old["head"]["sha"] = BASE
+        with patch.dict("os.environ", {"GITHUB_REF": "refs/heads/main",
+                                      "GITHUB_REPOSITORY": review.REPO,
+                                      "GITHUB_EVENT_NAME": "workflow_run"}, clear=True), \
+                patch.object(sys, "argv", ["review", "--post", "--head", HEAD]), \
+                patch.object(review, "get", return_value=[old, current]), \
+                patch.object(review, "inspect") as inspect:
+            review.main()
+            inspect.assert_called_once_with(25, True, expected_head=HEAD)
+
+    def test_changed_since_listing_does_not_comment(self):
+        with patch.object(review, "get", side_effect=[sample()]), patch.object(up, "api") as post:
+            review.inspect(25, True, expected_head=BASE)
+            post.assert_not_called()
+
+    def test_untrusted_events_cannot_post(self):
+        for event in ("pull_request", "pull_request_target", "push"):
+            with patch.dict("os.environ", {"GITHUB_REF": "refs/heads/main",
+                                          "GITHUB_REPOSITORY": review.REPO,
+                                          "GITHUB_EVENT_NAME": event}, clear=True), \
+                    patch.object(sys, "argv", ["review", "--post", "25"]), \
+                    patch.object(review, "inspect") as inspect, patch.object(sys, "stderr", StringIO()), \
+                    self.assertRaises(SystemExit):
+                review.main()
+            inspect.assert_not_called()
+
     def test_pagination(self):
         with patch.object(review, "get", side_effect=[list(range(100)), [100]]) as get:
             self.assertEqual(list(review.pages("pulls?state=open")), list(range(101)))
