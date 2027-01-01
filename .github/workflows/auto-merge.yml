@@ -1,0 +1,60 @@
+name: Low-risk PR merge
+
+on:
+  workflow_run:
+    workflows: ["Check skills", "PR review report"]
+    types: [completed]
+  # Codex may finish after CI. Never process a command from a comment.
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  evaluate:
+    if: >-
+      github.repository == 'cecewu3/cece-agent-skills' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        (github.event.workflow_run.path == '.github/workflows/pr-review.yml' ||
+         (github.event.workflow_run.path == '.github/workflows/check-skills.yml' &&
+          github.event.workflow_run.head_branch != 'main'))) ||
+       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+        github.event.comment.user.id == 199175422))
+    # Re-evaluate the whole open list. Only qualifying events may replace a pending job.
+    concurrency:
+      group: low-risk-pr-merge
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      issues: read
+      pull-requests: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/auto_merge.py
+            /scripts/review_pr.py
+            /scripts/check_upstreams.py
+            /upstreams.json
+            /docs/upstream/
+      - name: Recheck evidence and merge eligible documentation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            args+=(--merge)
+          fi
+          python3 -I -B scripts/auto_merge.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
