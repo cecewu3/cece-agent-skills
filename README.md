@@ -279,6 +279,10 @@ python3 scripts/check_env.py --inventory --mode detect
 2. 在首页最相关的分类表中登记一次，第一列用技能名链接指南。在 `UPSTREAM.md` 记录作者、版本、许可和改动，从 `SKILL.md` 和[来源索引](SOURCES.md)链接到它。保留上游要求的许可和署名文件。
 3. 修改华为整套插件成员时，同步[数通清单](plugins/huawei/stack.json)或[安全清单](plugins/huawei-security/stack.json)。仅提交可公开的说明、模板和合成样本。
 
+**PR 审核**　面向 `main` 的 PR 由 [Actions](.github/workflows/pr-review.yml) 按文件范围生成中文初审评论。上游机器人草稿在更新检查成功后补查。维护者可在 Actions 中选择 PR review report，使用 `main` 和 PR 编号手动复查。同一基线与候选提交已有机器人报告时跳过。
+
+**Codex 复核**　连接 GitHub 后，在 Codex 的 Code review 设置中为本仓库启用自动审查。需要复核草稿时，可由维护者评论 `@codex review 请按仓库规则用中文审查`。详见[审查约定](AGENTS.md)。规则报告、Codex 意见和 CI 结果分别核对，不自动批准、合并或发布。
+
 在 Git 工作副本根目录运行。测试使用 Python 3.9+，完整依赖见[检查工作流](.github/workflows/check-skills.yml)。Windows 可将 `python3` 换成 `py -3`。
 
 ```sh

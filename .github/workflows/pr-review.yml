@@ -1,0 +1,57 @@
+name: PR review report
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  # A PR created by GITHUB_TOKEN may have no pull_request run.
+  workflow_run:
+    workflows: ["Check upstreams"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: "要复核的 PR 编号"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  report:
+    if: >-
+      github.repository == 'cecewu3/cece-agent-skills' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pr-review-${{ github.event.pull_request.number || inputs.number || 'upstreams' }}
+      cancel-in-progress: false
+    steps:
+      # Privileged comment job. Never use head.ref, head.sha, PR artifacts or caches.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check_upstreams.py
+            /scripts/review_pr.py
+            /upstreams.json
+            /docs/upstream/
+      - name: Summarize trusted metadata in Chinese
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.number }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            python3 -I -B scripts/review_pr.py --post
+          else
+            [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+            python3 -I -B scripts/review_pr.py --post "$PR_NUMBER"
+          fi
