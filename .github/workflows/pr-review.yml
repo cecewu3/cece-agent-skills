@@ -1,13 +1,9 @@
 name: PR review report
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
-  # A PR created by GITHUB_TOKEN may have no pull_request run.
+  # Only the default branch handles comments. Ignore PR artifacts and caches.
   workflow_run:
-    workflows: ["Check upstreams"]
-    branches: [main]
+    workflows: ["PR review request", "Check upstreams"]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -18,19 +14,24 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
-  issues: write
+  pull-requests: write
 
 jobs:
   report:
     if: >-
       github.repository == 'cecewu3/cece-agent-skills' &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        ((github.event.workflow_run.path == '.github/workflows/pr-review-request.yml' &&
+          github.event.workflow_run.event == 'pull_request') ||
+         (github.event.workflow_run.path == '.github/workflows/check-upstreams.yml' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          contains(fromJSON('["schedule","workflow_dispatch"]'), github.event.workflow_run.event)))))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
-      group: pr-review-${{ github.event.pull_request.number || inputs.number || 'upstreams' }}
+      group: pr-review-${{ inputs.number || github.event.workflow_run.head_sha || 'upstreams' }}
       cancel-in-progress: false
     steps:
       # Privileged comment job. Never use head.ref, head.sha, PR artifacts or caches.
@@ -47,11 +48,17 @@ jobs:
       - name: Summarize trusted metadata in Chinese
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.number }}
+          PR_NUMBER: ${{ inputs.number }}
+          SOURCE_EVENT: ${{ github.event.workflow_run.event }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-            python3 -I -B scripts/review_pr.py --post
-          else
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
-            python3 -I -B scripts/review_pr.py --post "$PR_NUMBER"
+            args=("$PR_NUMBER")
+          elif [[ "$SOURCE_EVENT" == pull_request ]]; then
+            [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            args=(--head "$SOURCE_SHA")
           fi
+          python3 -I -B scripts/review_pr.py --post "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

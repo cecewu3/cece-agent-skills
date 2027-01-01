@@ -1,0 +1,16 @@
+name: PR review request
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+# Signal only. No checkout, secrets, artifacts, caches or write permissions.
+permissions: {}
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo 'Review requested'

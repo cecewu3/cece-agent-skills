@@ -93,12 +93,14 @@ def describe(pr, files):
     return notes or ["请人工核对内容、使用示例、外部链接和兼容性。"]
 
 
-def inspect(number, post=False):
+def inspect(number, post=False, expected_head=None):
     path = f"pulls/{number}"
     pr = get(path)
     if pr["state"] != "open" or pr["base"]["ref"] != "main":
         return
     head, base = (upstream.oid(pr[side]["sha"]) for side in ("head", "base"))
+    if expected_head and head != expected_head:
+        return
     marker = f"<!-- cece-pr-review:v1:{number}:{base}:{head} -->"
     comments = f"issues/{number}/comments"
     if post and any(c["user"]["login"] == BOT and c["body"].startswith(marker)
@@ -122,11 +124,13 @@ def inspect(number, post=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("number", type=int, nargs="?")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("number", type=int, nargs="?")
+    target.add_argument("--head", type=upstream.oid, help="review only open PRs with this exact head SHA")
     parser.add_argument("--post", action="store_true")
     args = parser.parse_args()
     if args.post and (os.getenv("GITHUB_REPOSITORY") != REPO or os.getenv("GITHUB_REF") != "refs/heads/main"
-                      or os.getenv("GITHUB_EVENT_NAME") not in {"pull_request_target", "workflow_run", "workflow_dispatch"}):
+                      or os.getenv("GITHUB_EVENT_NAME") not in {"workflow_run", "workflow_dispatch"}):
         parser.error("Comments restricted to trusted workflows on main")
     if args.number is not None:
         if args.number < 1:
@@ -134,7 +138,10 @@ def main():
         inspect(args.number, args.post)
     else:
         for pr in pages("pulls?state=open&base=main"):
-            if is_upstream(pr):
+            if args.head:
+                if pr["head"]["sha"] == args.head:
+                    inspect(int(pr["number"]), args.post, expected_head=args.head)
+            elif is_upstream(pr):
                 inspect(int(pr["number"]), args.post)
 
 
