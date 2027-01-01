@@ -4,6 +4,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 import base64
+import os
 import sys
 import unittest
 from unittest.mock import patch
@@ -36,6 +37,8 @@ class TestReview(unittest.TestCase):
         url, data = post.call_args.args
         self.assertEqual(url, review.REPO + "/issues/25/comments")
         self.assertEqual(list(data), ["body"])
+        if "GITHUB_RUN_ID" in os.environ:
+            self.assertIn(f"/actions/runs/{os.environ['GITHUB_RUN_ID']})", data["body"])
         for text in ("脚本", "改名", BASE, HEAD):
             self.assertIn(text, data["body"])
         for text in ("@someone", file["patch"]):
@@ -52,7 +55,7 @@ class TestReview(unittest.TestCase):
             post.assert_not_called()
 
     def test_trusted_duplicate_skips_and_forgery_does_not(self):
-        comment = {"user": {"login": review.BOT}, "body": f"<!-- cece-pr-review:v1:25:{BASE}:{HEAD} -->"}
+        comment = {"user": {"login": review.BOT}, "body": f"<!-- cece-pr-review:v2:25:{BASE}:{HEAD} -->"}
         with patch.object(review, "get", side_effect=[sample(), [comment]]) as get, redirect_stdout(StringIO()):
             review.inspect(25, True)
             self.assertEqual(get.call_count, 2)

@@ -93,6 +93,10 @@ def describe(pr, files):
     return notes or ["请人工核对内容、使用示例、外部链接和兼容性。"]
 
 
+def marker_for(number, base, head):
+    return f"<!-- cece-pr-review:v2:{number}:{base}:{head} -->"
+
+
 def inspect(number, post=False, expected_head=None):
     path = f"pulls/{number}"
     pr = get(path)
@@ -101,7 +105,7 @@ def inspect(number, post=False, expected_head=None):
     head, base = (upstream.oid(pr[side]["sha"]) for side in ("head", "base"))
     if expected_head and head != expected_head:
         return
-    marker = f"<!-- cece-pr-review:v1:{number}:{base}:{head} -->"
+    marker = marker_for(number, base, head)
     comments = f"issues/{number}/comments"
     if post and any(c["user"]["login"] == BOT and c["body"].startswith(marker)
                     for c in pages(comments)):
@@ -113,6 +117,9 @@ def inspect(number, post=False, expected_head=None):
                         f"#{number} · 基线 `{base}` · 候选 `{head}` · {len(files)} 个文件", ""]
                        + ["- " + note for note in notes]
                        + ["", "仅供复核。未运行候选代码，不代表 Codex 审查、CI 通过或批准合并。"])
+    if post and os.getenv("GITHUB_RUN_ID"):
+        run_id = int(os.environ["GITHUB_RUN_ID"])
+        report += f"\n\n[查看工作流](https://github.com/{REPO}/actions/runs/{run_id})"
     current = get(path)
     if (current["state"] != "open" or current["base"]["ref"] != "main"
             or current["head"]["sha"] != head or current["base"]["sha"] != base):
